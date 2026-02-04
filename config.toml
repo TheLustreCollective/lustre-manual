@@ -1,4 +1,4 @@
-base_url = "https://lustre.github.io/lustre-manual"
+base_url = "https://thelustrecollective.github.io/lustre-manual"
 title = "Lustre Operations Manual"
 description = "Lustre File System Release 2.x Operations Manual"
 compile_sass = true
