@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} - {{ config.title }}{% endblock %}
+
+{% block content %}
+<article>
+  <h1>{{ section.title }}</h1>
+  {{ section.content | safe }}
+
+  {% if section.pages %}
+  <div class="chapter-list">
+    {% for p in section.pages %}
+      <div class="chapter-item">
+        <a href="{{ p.permalink }}">{{ p.title }}</a>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if section.subsections %}
+  <div class="chapter-list">
+    {% for sub in section.subsections %}
+      {% set s = get_section(path=sub) %}
+      <div class="chapter-item">
+        <a href="{{ s.permalink }}">{{ s.title }}</a>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</article>
+{% endblock %}

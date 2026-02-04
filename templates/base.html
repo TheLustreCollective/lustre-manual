@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ config.title }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ get_url(path='style.css') }}">
+  <script>
+    (function() {
+      var theme = localStorage.getItem('theme');
+      if (!theme) {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      if (theme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <a href="{{ get_url(path='/') }}" class="sidebar-title">Lustre Manual</a>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
+    </div>
+    <div class="search-wrapper">
+      <input type="text" id="search-input" placeholder="Search..." aria-label="Search">
+      <div id="search-results"></div>
+    </div>
+    <div class="sidebar-nav">
+      {% set root = get_section(path="_index.md") %}
+      {% for part in root.subsections %}
+        {% set s = get_section(path=part) %}
+        <div class="nav-part">
+          <a class="nav-part-title{% if current_path is starting_with(s.path) %} active{% endif %}" href="{{ s.permalink }}">{{ s.title }}</a>
+          <ul class="nav-chapters">
+            {% for p in s.pages %}
+              <li><a {% if current_path == p.path %}class="active"{% endif %} href="{{ p.permalink }}">{{ p.title }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    </div>
+  </nav>
+
+  <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+  </button>
+
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{{ get_url(path='elasticlunr.min.js') }}"></script>
+  <script src="{{ get_url(path='search_index.en.js') }}"></script>
+
+  <script>
+    // Search
+    (function() {
+      var searchInput = document.getElementById('search-input');
+      var searchResults = document.getElementById('search-results');
+      var searchIndex;
+      var debounceTimer;
+
+      if (window.elasticlunr && window.searchIndex) {
+        searchIndex = elasticlunr.Index.load(window.searchIndex);
+      }
+
+      // Build title-to-href map from sidebar links (which have correct URLs)
+      var titleToHref = {};
+      document.querySelectorAll('.sidebar-nav a').forEach(function(a) {
+        var t = a.textContent.trim();
+        if (t) titleToHref[t] = a.getAttribute('href');
+      });
+
+      function truncate(text, len) {
+        if (!text) return '';
+        text = text.replace(/\s+/g, ' ').trim();
+        return text.length > len ? text.substring(0, len) + '...' : text;
+      }
+
+      function doSearch(query) {
+        if (!searchIndex || !query.trim()) {
+          searchResults.classList.remove('active');
+          searchResults.innerHTML = '';
+          return;
+        }
+
+        var results = searchIndex.search(query, {
+          fields: { title: { boost: 2 }, body: { boost: 1 } },
+          expand: true
+        });
+
+        if (results.length === 0) {
+          searchResults.classList.remove('active');
+          searchResults.innerHTML = '';
+          return;
+        }
+
+        var html = '';
+        var max = Math.min(results.length, 10);
+        for (var i = 0; i < max; i++) {
+          var item = results[i];
+          var doc = searchIndex.documentStore.getDoc(item.ref);
+          if (!doc) continue;
+          var title = doc.title || 'Untitled';
+          var body = truncate(doc.body || '', 120);
+          var href = titleToHref[title] || item.ref;
+          html += '<a class="search-result" href="' + href + '">' +
+            '<div class="search-result-title">' + title + '</div>' +
+            (body ? '<div class="search-result-body">' + body + '</div>' : '') +
+            '</a>';
+        }
+
+        searchResults.innerHTML = html;
+        searchResults.classList.add('active');
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          clearTimeout(debounceTimer);
+          var query = searchInput.value;
+          debounceTimer = setTimeout(function() {
+            doSearch(query);
+          }, 150);
+        });
+
+        searchInput.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape') {
+            searchInput.value = '';
+            searchResults.classList.remove('active');
+            searchResults.innerHTML = '';
+            searchInput.blur();
+          }
+        });
+
+        document.addEventListener('click', function(e) {
+          if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+            searchResults.classList.remove('active');
+          }
+        });
+      }
+    })();
+  </script>
+
+  <script>
+    // Mobile menu toggle
+    var toggle = document.getElementById('menu-toggle');
+    var sidebar = document.getElementById('sidebar');
+    toggle.addEventListener('click', function() {
+      sidebar.classList.toggle('open');
+      toggle.classList.toggle('active');
+    });
+
+    // Theme toggle
+    var themeBtn = document.getElementById('theme-toggle');
+    function updateThemeButton() {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      themeBtn.textContent = isDark ? '\u2600' : '\u263E';
+    }
+    updateThemeButton();
+
+    themeBtn.addEventListener('click', function() {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      var next = isDark ? 'light' : 'dark';
+      if (next === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+      localStorage.setItem('theme', next);
+      updateThemeButton();
+    });
+  </script>
+</body>
+</html>
