@@ -496,8 +496,7 @@ Where:
 If script output has "ERROR", this usually means there is issue during the run such as running out of space on the MDT and/or OST. More detailed debug information is available in the ${rslt}.detail file
 {% end %}
 
-## Collecting Application Profiling Information (
-    `stats-collect`) {#benchmark-stats-collect}
+## Collecting Application Profiling Information ( `stats-collect`) {#benchmark-stats-collect}
 
 The `stats-collect` utility contains the following scripts used to collect application profiling information from Lustre clients and servers:
 

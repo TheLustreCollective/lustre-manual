@@ -10,8 +10,7 @@ This chapter describes what to do if something goes wrong during recovery. It de
 - [Recovering from an Unavailable OST](@/05-troubleshooting/trouble-shooting-recovery.md#recover_unavailable_ost)
 - [Checking the file system with LFSCK](@/05-troubleshooting/trouble-shooting-recovery.md#lfsckadmin)
 
-## Recovering from Errors or Corruption on a Backing ldiskfs File
-    System {#recover_ldiskfs_errors}
+## Recovering from Errors or Corruption on a Backing ldiskfs File System {#recover_ldiskfs_errors}
 
 When an OSS, MDS, or MGS server crash occurs, it is not necessary to run e2fsck on the file system. `ldiskfs` journaling ensures that the file system remains consistent over a system crash. The backing file systems are never accessed directly from the client, so client crashes are not relevant for server file system consistency.
 
@@ -200,8 +199,7 @@ The various `lfsck_query` options are listed and described below. For a complete
 
 ### LFSCK status interface
 
-#### LFSCK status of OI Scrub via
-        `procfs`
+#### LFSCK status of OI Scrub via `procfs`
 
 ##### Description
 
@@ -222,8 +220,7 @@ lctl get_param -n osd-ldiskfs.FSNAME-[MDT_target|OST_target].oi_scrub
 | Statistics | `Checked` total number of objects scanned. <br> `Updated` total number of objects repaired. <br> `Failed` total number of objects that failed to be repaired. <br> `No Scrub` total number of objects marked `LDISKFS_STATE_LUSTRE_NOSCRUB and skipped`. <br> `IGIF` total number of objects IGIF scanned. <br> `Prior Updated` how many objects have been repaired which are triggered by parallel RPC. <br> `Success Count` total number of completed OI_scrub runs on the target. <br> `Run Time` how long the scrub has run, tally from the time of scanning from the beginning of the specified MDT target, not include the paused/failure time among checkpoints. <br> `Average Speed` calculated by dividing `Checked` by `run_time`. <br> `Real-Time Speed` the speed since last checkpoint if the OI_scrub is running. <br> `Scanned` total number of objects under /lost+found that have been scanned. <br> `Repaired` total number of objects under /lost+found that have been recovered. <br> `Failed` total number of objects under /lost+found failed to be scanned or failed to be recovered. |
 {% end %}
 
-#### LFSCK status of namespace via
-        `procfs`
+#### LFSCK status of namespace via `procfs`
 
 ##### Description
 
@@ -246,8 +243,7 @@ lctl get_param -n mdd. FSNAME-MDT_target.lfsck_namespace
 | Statistics | `Checked Phase1` total number of objects scanned during `scanning-phase1`. <br> `Checked Phase2` total number of objects scanned during `scanning-phase2`. <br> `Updated Phase1` total number of objects repaired during `scanning-phase1`. <br> `Updated Phase2` total number of objects repaired during `scanning-phase2`. <br> `Failed Phase1` total number of objets that failed to be repaired during `scanning-phase1`. <br> `Failed Phase2` total number of objets that failed to be repaired during `scanning-phase2`. <br> `directories` total number of directories scanned. <br> `multiple_linked_checked` total number of multiple-linked objects that have been scanned. <br> `dirent_repaired` total number of FID-in-dirent entries that have been repaired. <br> `linkea_repaired` total number of linkEA entries that have been repaired. <br> `unknown_inconsistency` total number of undefined inconsistencies found in scanning-phase2. <br> `unmatched_pairs_repaired` total number of unmatched pairs that have been repaired. <br> `dangling_repaired` total number of dangling name entries that have been found/repaired. <br> `multi_referenced_repaired` total number of multiple referenced name entries that have been found/repaired. <br> `bad_file_type_repaired` total number of name entries with bad file type that have been repaired. <br> `lost_dirent_repaired` total number of lost name entries that have been re-inserted. <br> `striped_dirs_scanned` total number of striped directories (master) that have been scanned. <br> `striped_dirs_repaired` total number of striped directories (master) that have been repaired. <br> `striped_dirs_failed` total number of striped directories (master) that have failed to be verified. <br> `striped_dirs_disabled` total number of striped directories (master) that have been disabled. <br> `striped_dirs_skipped` total number of striped directories (master) that have been skipped (for shards verification) because of lost master LMV EA. <br> `striped_shards_scanned` total number of striped directory shards (slave) that have been scanned. <br> `striped_shards_repaired` total number of striped directory shards (slave) that have been repaired. <br> `striped_shards_failed` total number of striped directory shards (slave) that have failed to be verified. <br> `striped_shards_skipped` total number of striped directory shards (slave) that have been skipped (for name hash verification) because LFSCK does not know whether the slave LMV EA is valid or not. <br> `name_hash_repaired` total number of name entries under striped directory with bad name hash that have been repaired. <br> `nlinks_repaired` total number of objects with nlink fixed. <br> `mul_linked_repaired` total number of multiple-linked objects that have been repaired. <br> `local_lost_found_scanned` total number of objects under /lost+found that have been scanned. <br> `local_lost_found_moved` total number of objects under /lost+found that have been moved to namespace visible directory. <br> `local_lost_found_skipped` total number of objects under /lost+found that have been skipped. <br> `local_lost_found_failed` total number of objects under /lost+found that have failed to be processed. <br> `Success Count` the total number of completed LFSCK runs on the target. <br> `Run Time Phase1` the duration of the LFSCK run during `scanning-phase1`. Excluding the time spent paused between checkpoints. <br> `Run Time Phase2` the duration of the LFSCK run during `scanning-phase2`. Excluding the time spent paused between checkpoints. <br> `Average Speed Phase1` calculated by dividing `checked_phase1` by `run_time_phase1`. <br> `Average Speed Phase2` calculated by dividing `checked_phase2` by `run_time_phase1`. <br> `Real-Time Speed Phase1` the speed since the last checkpoint if the LFSCK is running `scanning-phase1`. <br> `Real-Time Speed Phase2` the speed since the last checkpoint if the LFSCK is running `scanning-phase2`. |
 {% end %}
 
-#### LFSCK status of layout via
-        `procfs`
+#### LFSCK status of layout via `procfs`
 
 ##### Description
 

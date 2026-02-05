@@ -95,8 +95,7 @@ To remove all Lustre modules, run:
 `$ lustre_rmmod`
 {% end %}
 
-## Hardware Based Multi-Rail
-    Configurations with LNet {#multi_rail_configuration_lnet}
+## Hardware Based Multi-Rail Configurations with LNet {#multi_rail_configuration_lnet}
 
 To aggregate bandwidth across both rails of a dual-rail IB cluster (o2iblnd) (Hardware multi-rail configurations are only supported by o2iblnd; other IB LNDs do not support multiple interfaces.) using LNet, consider these points:
 
@@ -210,8 +209,7 @@ ip2nets="o2ib0(ib0),o2ib2(ib1)           192.168.[0-1].[0-252/2]       \
 
 This configuration includes two additional proxy o2ib networks to work around the simplistic NID selection algorithm in the Lustre software. It connects "even" clients to "even" servers with `o2ib0` on `rail0`, and "odd" servers with `o2ib3` on `rail1`. Similarly, it connects "odd" clients to "odd" servers with `o2ib1` on `rail0`, and "even" servers with `o2ib2` on `rail1`.
 
-## Dynamically Configuring
-    LNet Routes {#managinglnet-configuringroutes}
+## Dynamically Configuring LNet Routes {#managinglnet-configuringroutes}
 
 Two scripts are provided: `lustre/scripts/lustre_routes_config` and `lustre/scripts/lustre_routes_conversion`.
 

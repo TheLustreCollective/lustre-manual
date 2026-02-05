@@ -70,8 +70,7 @@ For example:
         drop_asym_route: 0
 ```
 
-### Adding, Deleting and Showing
-      Networks {#lnet_config-lnetaddshowdelete}
+### Adding, Deleting and Showing Networks {#lnet_config-lnetaddshowdelete}
 
 Networks can be added, deleted, or shown after the LNet kernel module is loaded.
 
@@ -608,8 +607,7 @@ For a complete reference to the LNet module parameters, see *[Configuration File
 We recommend that you use 'dotted-quad' notation for IP addresses rather than host names to make it easier to read debug logs and debug configurations with multiple interfaces.
 {% end %}
 
-### Using a Lustre Network Identifier (NID)
-      to Identify a Node
+### Using a Lustre Network Identifier (NID) to Identify a Node
 
 A Lustre network identifier (NID) is used to uniquely identify a Lustre network endpoint by node ID and network type. The format of the NID is:
 
@@ -769,8 +767,7 @@ ip2nets:
 ```
 {% end %}
 
-## Setting the LNet Module routes
-      Parameter {#lnet_module_routes}
+## Setting the LNet Module routes Parameter {#lnet_module_routes}
 
 The LNet module routes parameter is used to identify routers in a Lustre configuration. These parameters are set in `modprobe.conf` on each Lustre node.
 
@@ -821,8 +818,7 @@ modprobe lnet
 lctl network configure
 ```
 
-## Testing the LNet
-      Configuration {#lnet_config_testing}
+## Testing the LNet Configuration {#lnet_config_testing}
 
 After configuring Lustre Networking, it is highly recommended that you test your LNet configuration using the LNet Self-Test provided with the Lustre software. For more information about using LNet Self-Test, see [Testing Lustre Network Performance (LNet Self-Test)](@/04-tuning/l-net-self-test.md).
 

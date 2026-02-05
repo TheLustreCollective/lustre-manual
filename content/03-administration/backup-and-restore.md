@@ -408,8 +408,7 @@ Use this procedure to create a backup Lustre file system for use with the LVM sn
   cfs21:~# mount -t lustre cfs21:/main /mnt/main
   ```
 
-### Backing up New/Changed Files to the Backup File
-      System
+### Backing up New/Changed Files to the Backup File System
 
 At periodic intervals e.g., nightly, back up new and changed files to the LVM-based backup file system.
 

@@ -368,6 +368,8 @@ class DocBookConverter:
             local = local_name(child)
             if local == 'title':
                 title = self.convert_inline_text(child).strip()
+                # Collapse XML whitespace/newlines to single spaces
+                title = re.sub(r'\s+', ' ', title)
                 anchor = f' {{#{sanitize_id(xml_id)}}}' if xml_id else ''
                 parts.append(f'{"#" * heading_level} {title}{anchor}')
             else:

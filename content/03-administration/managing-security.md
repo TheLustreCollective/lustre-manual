@@ -228,8 +228,7 @@ mgs# lctl nodemap_set_sepol --name restricted --sepol ''
 
 See [Mapping UIDs and GIDs with Nodemap](@/03-administration/lustre-nodemap.md) for more details about the Nodemap feature.
 
-### Making SELinux Policy Check
-        Permanent {#managingSecurity-sepol-permanent}
+### Making SELinux Policy Check Permanent {#managingSecurity-sepol-permanent}
 
 In order to make SELinux Policy check permanent, the sepol parameter on the nodemap has to be set with `lctl set_param` with the `-P` option.
 
@@ -240,8 +239,7 @@ mgs# lctl set_param -P nodemap.restricted.sepol=1:mls:31:40afb76d077c441b69af58c
 
 This way the sepol parameter will be stored in the Lustre config logs, letting the servers retrieve the information after a restart.
 
-### Sending SELinux Status Info from
-        Clients {#managingSecurity-sepol-client}
+### Sending SELinux Status Info from Clients {#managingSecurity-sepol-client}
 
 In order for Lustre clients to send their SELinux status information, in case SELinux is enabled locally, the `send_sepol` ptlrpc kernel module's parameter has to be set to a non-zero value. `send_sepol` accepts various values:
 

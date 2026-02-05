@@ -18,8 +18,7 @@ This chapter describes interoperability between Lustre software releases. It als
 - All servers must be upgraded at the same time, while some or all clients may be upgraded.
 - Rolling upgrades are supported for minor releases allowing individual servers and clients to be upgraded without stopping the Lustre file system.
 
-## Upgrading to Lustre Software Release 2.x (Major
-    Release) {#Upgrading_2-x}
+## Upgrading to Lustre Software Release 2.x (Major Release) {#Upgrading_2-x}
 
 The procedure for upgrading from a Lustre software release 2.x to a more recent 2.y major release of the Lustre software is described in this section. To upgrade an existing 2.x installation to a more recent major release, complete the following steps:
 
@@ -92,8 +91,7 @@ The mounting order described in the steps above must be followed for the initial
 
 If you have a problem upgrading a Lustre file system, see [Reporting a Lustre File System Bug](@/05-troubleshooting/lustre-troubleshooting.md#reporting_lustre_problem)for ways to get help.
 
-## Upgrading to Lustre Software Release 2.x.y (Minor
-    Release) {#Upgrading_2-x-x}
+## Upgrading to Lustre Software Release 2.x.y (Minor Release) {#Upgrading_2-x-x}
 
 Rolling upgrades are supported for upgrading from any Lustre software release 2.x.y to a more recent Lustre software release 2.X.y. This allows the Lustre file system to continue to run while individual servers (or their failover partners) and clients are upgraded one at a time. The procedure for upgrading a Lustre software release 2.x.y to a more recent minor release is described in this section.
 

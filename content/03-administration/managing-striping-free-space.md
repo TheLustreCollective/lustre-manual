@@ -53,8 +53,7 @@ Choosing a stripe size is a balancing act, but reasonable defaults are described
 - **The maximum stripe size is 4 GB.** Using a large stripe size can improve performance when accessing very large files. It allows each client to have exclusive access to its own part of a file. However, a large stripe size can be counterproductive in cases where it does not match your I/O pattern.
 - **Choose a stripe pattern that takes into account the write patterns of your application.** Writes that cross an object boundary are slightly less efficient than writes that go entirely to one server. If the file is written in a consistent and aligned way, make the stripe size a multiple of the `write()` size.
 
-## Setting the File Layout/Striping Configuration (`lfs
-      setstripe`) {#file_striping-lfs_setstripe}
+## Setting the File Layout/Striping Configuration (`lfs setstripe`) {#file_striping-lfs_setstripe}
 
 Use the `lfs setstripe` command to create new files with a specific file layout (stripe pattern) configuration.
 

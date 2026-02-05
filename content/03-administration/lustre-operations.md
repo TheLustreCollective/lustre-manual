@@ -339,8 +339,7 @@ Several options are available for setting parameters in Lustre:
 - When a server is stopped, use tunefs.lustre. See [Setting Parameters with tunefs.lustre](@/03-administration/lustre-operations.md#setting_param_tunefs)below.
 - When the file system is running, use lctl to set or retrieve Lustre parameters. See [Setting Parameters with lctl](@/03-administration/lustre-operations.md#setting_param_with_lctl)and [Reporting Current Parameter Values](@/03-administration/lustre-operations.md#reporting_current_param)below.
 
-### Setting Tunable Parameters with
-      `mkfs.lustre` {#tuning_params_mkfs_lustre}
+### Setting Tunable Parameters with `mkfs.lustre` {#tuning_params_mkfs_lustre}
 
 When the file system is first formatted, parameters can simply be added as a `--param` option to the `mkfs.lustre` command. For example:
 
@@ -350,8 +349,7 @@ mds# mkfs.lustre --mdt --param="sys.timeout=50" /dev/sda
 
 For more details about creating a file system,see [Configuring a Lustre File System](@/02-installation/configuring-lustre.md). For more details about `mkfs.lustre`, see [System Configuration Utilities](@/06-reference/system-configuration-utilities.md).
 
-### Setting Parameters with
-      `tunefs.lustre` {#setting_param_tunefs}
+### Setting Parameters with `tunefs.lustre` {#setting_param_tunefs}
 
 If a server (OSS or MDS) is stopped, parameters can be added to an existing file system using the `--param` option to the `tunefs.lustre` command. For example:
 
@@ -373,8 +371,7 @@ mds# tunefs.lustre --param mdt.identity_upcall=NONE /dev/sda1
 
 For more details about `tunefs.lustre`, see [System Configuration Utilities](@/06-reference/system-configuration-utilities.md).
 
-### Setting Parameters with
-      `lctl` {#setting_param_with_lctl}
+### Setting Parameters with `lctl` {#setting_param_with_lctl}
 
 When the file system is running, the `lctl` command can be used to set parameters (temporary or permanent) and report current parameter values. Temporary parameters are active as long as the server or client is not shut down. Permanent parameters live through server and client reboots.
 
