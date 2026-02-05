@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ config.title }}{% endblock %}</title>
+  <link rel="icon" href="{{ get_url(path='favicon.ico') }}" type="image/x-icon">
   <link rel="stylesheet" href="{{ get_url(path='style.css') }}">
   <script>
     (function() {
@@ -25,7 +26,7 @@
           <span></span><span></span><span></span>
         </button>
         <a href="{{ get_url(path='/') }}" class="logo">
-          <span class="logo-placeholder">◆</span>
+          <img src="{{ get_url(path='logo.png') }}" alt="Lustre" class="logo-img">
           <span class="logo-text">Lustre Manual</span>
         </a>
       </div>

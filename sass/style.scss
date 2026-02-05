@@ -129,8 +129,9 @@ body { margin: 0; font-family: $font-stack; color: var(--color-text); background
   }
 }
 
-.logo-placeholder {
-  font-size: 1.5rem;
+.logo-img {
+  height: 32px;
+  width: auto;
 }
 
 // Search (in top nav)
