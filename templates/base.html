@@ -51,6 +51,13 @@
     {% block content %}{% endblock %}
   </main>
 
+  <footer class="site-footer">
+    <p>
+      Licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/us/">CC BY-SA 3.0 US</a>.
+      <a href="{{ get_url(path='legal') }}">Legal Notices</a>.
+    </p>
+  </footer>
+
   <script src="{{ get_url(path='elasticlunr.min.js') }}"></script>
   <script src="{{ get_url(path='search_index.en.js') }}"></script>
 

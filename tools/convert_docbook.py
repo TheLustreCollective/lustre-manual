@@ -1128,11 +1128,17 @@ def main():
 
     converter = DocBookConverter(xref_map)
 
-    # Clean output directory
+    # Clean output directory, preserving standalone pages
+    import shutil
+    standalone_pages = {}
     if CONTENT_DIR.exists():
-        import shutil
+        for f in CONTENT_DIR.glob('*.md'):
+            if f.name != '_index.md':
+                standalone_pages[f.name] = f.read_text()
         shutil.rmtree(CONTENT_DIR)
     CONTENT_DIR.mkdir(parents=True)
+    for name, text in standalone_pages.items():
+        (CONTENT_DIR / name).write_text(text)
 
     # Create root _index.md
     root_index = '''+++
@@ -1142,6 +1148,9 @@ template = "index.html"
 +++
 
 Lustre File System Release 2.x Operations Manual
+
+Copyright 2010, 2011 Oracle and/or its affiliates.
+Copyright 2011, 2017 Intel Corporation.
 '''
     (CONTENT_DIR / '_index.md').write_text(root_index)
 
