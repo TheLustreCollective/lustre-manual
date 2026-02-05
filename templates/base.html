@@ -18,15 +18,28 @@
   </script>
 </head>
 <body>
+  <header class="top-nav">
+    <div class="top-nav-content">
+      <div class="top-nav-left">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">
+          <span></span><span></span><span></span>
+        </button>
+        <a href="{{ get_url(path='/') }}" class="logo">
+          <span class="logo-placeholder">◆</span>
+          <span class="logo-text">Lustre Manual</span>
+        </a>
+      </div>
+      <div class="top-nav-right">
+        <div class="search-wrapper">
+          <input type="text" id="search-input" placeholder="Search..." aria-label="Search">
+          <div id="search-results"></div>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode"></button>
+      </div>
+    </div>
+  </header>
+
   <nav class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-      <a href="{{ get_url(path='/') }}" class="sidebar-title">Lustre Manual</a>
-      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
-    </div>
-    <div class="search-wrapper">
-      <input type="text" id="search-input" placeholder="Search..." aria-label="Search">
-      <div id="search-results"></div>
-    </div>
     <div class="sidebar-nav">
       {% set root = get_section(path="_index.md") %}
       {% for part in root.subsections %}
@@ -42,10 +55,6 @@
       {% endfor %}
     </div>
   </nav>
-
-  <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">
-    <span></span><span></span><span></span>
-  </button>
 
   <main class="content">
     {% block content %}{% endblock %}
