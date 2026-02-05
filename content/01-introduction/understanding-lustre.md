@@ -128,7 +128,10 @@ At scale, a Lustre file system cluster can include hundreds of OSSs and thousand
 
 Lustre File IDentifiers (FIDs) are used internally for identifying files or objects, similar to inode numbers in local filesystems. A FID is a 128-bit identifier, which contains a unique 64-bit sequence number (SEQ), a 32-bit object ID (OID), and a 32-bit version number. The sequence number is unique across all Lustre targets in a file system (OSTs and MDTs). This allows multiple MDTs and OSTs to uniquely identify objects without depending on identifiers in the underlying filesystem (e.g. inode numbers) that are likely to be duplicated between targets. The FID SEQ number also allows mapping a FID to a particular MDT or OST.
 
-The LFSCK file system consistency checking tool provides functionality that enables FID-in-dirent for existing files. It includes the following functionality: - Verifies the FID stored with each directory entry and regenerates it from the inode if it is invalid or missing. - Verifies the linkEA entry for each inode and regenerates it if invalid or missing. The *linkEA* stores the file name and parent FID. It is stored as an extended attribute in each inode. Thus, the linkEA can be used to reconstruct the full path name of a file from only the FID.
+The LFSCK file system consistency checking tool provides functionality that enables FID-in-dirent for existing files. It includes the following functionality:
+
+- Verifies the FID stored with each directory entry and regenerates it from the inode if it is invalid or missing.
+- Verifies the linkEA entry for each inode and regenerates it if invalid or missing. The *linkEA* stores the file name and parent FID. It is stored as an extended attribute in each inode. Thus, the linkEA can be used to reconstruct the full path name of a file from only the FID.
 
 Information about where file data is located on the OST(s) is stored as an extended attribute called layout EA in an MDT object identified by the FID for the file (see [Layout EA on MDT pointing to file data on OSTs](@/01-introduction/understanding-lustre.md#Fig1-3_LayoutEAonMDT)). If the file is a regular file (not a directory or symbol link), the MDT object points to 1-to-N OST object(s) on the OST(s) that contain the file data. If the MDT file points to one object, all the file data is stored in that object. If the MDT file points to more than one object, the file data is *striped* across the objects using RAID 0, and each object is stored on a different OST. (For more information about how striping is implemented in a Lustre file system, see [Lustre File System and Striping](@/01-introduction/understanding-lustre.md#lustre_striping).
 
@@ -189,4 +192,6 @@ Lustre uses lov_user_md_v1/lov_user_md_v3 data-structures to maintain its file s
 
 xattr which are stored and present in the file could be verify using:
 
-```console # getfattr -d -m - /mnt/testfs/file> ```
+```console
+# getfattr -d -m - /mnt/testfs/file>
+```

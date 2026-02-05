@@ -148,7 +148,41 @@ The following example `lnetctl peer add` command adds a peer with 2 nids, with `
 lnetctl peer add --prim_nid 192.168.122.30@tcp --nid 192.168.122.30@tcp,192.168.122.31@tcp
 ```
 
-The resulting `lnetctl peer show` would be: ```console lnetctl peer show -v peer: - primary nid: 192.168.122.30@tcp Multi-Rail: True peer ni: - nid: 192.168.122.30@tcp state: NA max_ni_tx_credits: 8 available_tx_credits: 8 min_tx_credits: 7 tx_q_num_of_buf: 0 available_rtr_credits: 8 min_rtr_credits: 8 refcount: 1 statistics: send_count: 2 recv_count: 2 drop_count: 0 - nid: 192.168.122.31@tcp state: NA max_ni_tx_credits: 8 available_tx_credits: 8 min_tx_credits: 7 tx_q_num_of_buf: 0 available_rtr_credits: 8 min_rtr_credits: 8 refcount: 1 statistics: send_count: 1 recv_count: 1 drop_count: 0 ```
+The resulting `lnetctl peer show` would be:
+
+```console
+lnetctl peer show -v
+peer:
+    - primary nid: 192.168.122.30@tcp
+      Multi-Rail: True
+      peer ni:
+        - nid: 192.168.122.30@tcp
+          state: NA
+          max_ni_tx_credits: 8
+          available_tx_credits: 8
+          min_tx_credits: 7
+          tx_q_num_of_buf: 0
+          available_rtr_credits: 8
+          min_rtr_credits: 8
+          refcount: 1
+          statistics:
+              send_count: 2
+              recv_count: 2
+              drop_count: 0
+        - nid: 192.168.122.31@tcp
+          state: NA
+          max_ni_tx_credits: 8
+          available_tx_credits: 8
+          min_tx_credits: 7
+          tx_q_num_of_buf: 0
+          available_rtr_credits: 8
+          min_rtr_credits: 8
+          refcount: 1
+          statistics:
+              send_count: 1
+              recv_count: 1
+              drop_count: 0
+```
 
 The following is an example YAML file for adding a peer:
 

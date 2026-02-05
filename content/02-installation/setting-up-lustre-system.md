@@ -160,9 +160,22 @@ When formatting an OST file system, it can be beneficial to take local file syst
 
 The table below shows the default *bytes-per-inode* ratio ("inode ratio") used for OSTs of various sizes when they are formatted.
 
-<a id="settinguplustresystem-tab1"></a> {% table(widths="33,22,44") %} | **LUN/OST size** | **Default Inode ratio** | **Total inodes** | | --- | --- | --- | | under 10GiB | 1 inode/16KiB | 640 - 655k | | 10GiB - 1TiB | 1 inode/68KiB | 153k - 15.7M | | 1TiB - 8TiB | 1 inode/256KiB | 4.2M - 33.6M | | over 8TiB | 1 inode/1MiB | 8.4M - 268M | {% end %} *Default Inode Ratios Used for Newly Formatted OSTs*
+<a id="settinguplustresystem-tab1"></a>
+{% table(widths="33,22,44") %}
+| **LUN/OST size** | **Default Inode ratio** | **Total inodes** |
+| --- | --- | --- |
+| under 10GiB | 1 inode/16KiB | 640 - 655k |
+| 10GiB - 1TiB | 1 inode/68KiB | 153k - 15.7M |
+| 1TiB - 8TiB | 1 inode/256KiB | 4.2M - 33.6M |
+| over 8TiB | 1 inode/1MiB | 8.4M - 268M |
+{% end %}
+*Default Inode Ratios Used for Newly Formatted OSTs*
 
-In environments with few small files, the default inode ratio may result in far too many inodes for the average file size. In this case, performance can be improved by increasing the number of *bytes-per-inode*. To set the inode ratio, use the `--mkfsoptions="-i *bytes-per-inode*"` argument to `mkfs.lustre` to specify the expected average (mean) size of OST objects. For example, to create an OST with an expected average object size of 8 MiB run: ```console [oss#] mkfs.lustre --ost --mkfsoptions="-i $((8192 * 1024))" ... ```
+In environments with few small files, the default inode ratio may result in far too many inodes for the average file size. In this case, performance can be improved by increasing the number of *bytes-per-inode*. To set the inode ratio, use the `--mkfsoptions="-i *bytes-per-inode*"` argument to `mkfs.lustre` to specify the expected average (mean) size of OST objects. For example, to create an OST with an expected average object size of 8 MiB run:
+
+```console
+[oss#] mkfs.lustre --ost --mkfsoptions="-i $((8192 * 1024))" ...
+```
 
 {% note() %}
 OSTs formatted with ldiskfs should preferably have fewer than 320 million objects per MDT, and up to a maximum of 4 billion inodes. Specifying a very small bytes-per-inode ratio for a large OST that exceeds this limit can cause either premature out-of-space errors and prevent the full OST space from being used, or will waste space and slow down e2fsck more than necessary. The default inode ratios are chosen to ensure the total number of inodes remain below this limit.

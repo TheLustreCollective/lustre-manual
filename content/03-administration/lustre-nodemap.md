@@ -219,7 +219,16 @@ Several properties exist, off by default, which change client behavior: `admin`,
 - The property `audit_mode` lets control which Lustre client nodes can trigger the recording of file system access events to the Changelogs. When this flag is set to 1, clients will be able to record file system access events to the Changelogs, if Changelogs are otherwise activated. When set to 0, events are not logged into the Changelogs, no matter if Changelogs are activated or not. By default, this flag is set to 1 in newly created nodemap entries. And it is also set to 1 in 'default' nodemap.
 - The property `forbid_encryption` prevents clients from using encryption.
 - The property `readonly_mount` forces clients to a read-only mount if not specified explicitly. By default it is set to 0 which means clients are allowed to mount in read-write mode. Set it to 1 to force read-only mount.
-- The property `rbac` defines different Role-Based Admin Control mechanisms: - `byfid_ops`, to allow operations by FID (e.g. 'lfs rmfid'). - `chlg_ops`, to allow access to Lustre Changelogs. - `dne_ops`, to allow operations related to DNE (e.g. 'lfs mkdir'). - `file_perms`, to allow modifications of file permissions and owners. - `fscrypt_admin`, to allow fscrypt related admin tasks (create or modify protectors/policies). Note that even without this role, it is still possible to lock or unlock encrypted directories, as these operations only need read access to fscrypt metadata. - `quota_ops`, to allow quota modifications. The default value for this property is `all`, which means all roles are allowed. Multiple values among those listed above can be specified, comma separated. Apart from all, any role not explicitly specified is forbidden. And to forbid all roles, use `none` value.
+- The property `rbac` defines different Role-Based Admin Control mechanisms:
+
+  - `byfid_ops`, to allow operations by FID (e.g. 'lfs rmfid').
+  - `chlg_ops`, to allow access to Lustre Changelogs.
+  - `dne_ops`, to allow operations related to DNE (e.g. 'lfs mkdir').
+  - `file_perms`, to allow modifications of file permissions and owners.
+  - `fscrypt_admin`, to allow fscrypt related admin tasks (create or modify protectors/policies). Note that even without this role, it is still possible to lock or unlock encrypted directories, as these operations only need read access to fscrypt metadata.
+  - `quota_ops`, to allow quota modifications.
+
+  The default value for this property is `all`, which means all roles are allowed. Multiple values among those listed above can be specified, comma separated. Apart from all, any role not explicitly specified is forbidden. And to forbid all roles, use `none` value.
 - The property `deny_mount` controls whether nodes assigned to the nodemap are allowed to mount new Lustre clients. By default this is allowed and the property is set to 0. Set it to 1 to prevent nodes from establishing new client mounts. Note that existing client mounts are not evicted and will continue to work until a remount is attempted.
 
 Alter values to either true (1) or false (0) on the MGS:
@@ -260,7 +269,16 @@ mgs# lctl nodemap_activate 1
 
 Passing the parameter 0 instead of 1 disables the feature again. After deploying the feature, validate the mappings are intact before offering the file system to be mounted by clients.
 
-So far, changes have been made on the MGS. Prior to Lustre 2.9, changes must also be manually set on MDS systems as well. Also, changes must be manually deployed to OSS servers if quota is enforced, utilizing `lctl set_param` instead of `lctl`. Prior to 2.9, the configuration is not persistent, requiring a script which generates the mapping to be saved and deployed after every Lustre restart. As an example, use this style to deploy settings on the OSS: ```console oss# lctl set_param nodemap.add_nodemap=SiteName oss# lctl set_param nodemap.add_nodemap_range='SiteName 192.168.0.15@tcp' oss# lctl set_param nodemap.add_nodemap_idmap='SiteName uid 510:1700' oss# lctl set_param nodemap.add_nodemap_idmap='SiteName gid 612:1702' ``` In Lustre 2.9 and later, nodemap configuration is saved on the MGS and distributed automatically to MGS, MDS, and OSS nodes, a process which takes approximately ten seconds in normal circumstances.
+So far, changes have been made on the MGS. Prior to Lustre 2.9, changes must also be manually set on MDS systems as well. Also, changes must be manually deployed to OSS servers if quota is enforced, utilizing `lctl set_param` instead of `lctl`. Prior to 2.9, the configuration is not persistent, requiring a script which generates the mapping to be saved and deployed after every Lustre restart. As an example, use this style to deploy settings on the OSS:
+
+```console
+oss# lctl set_param nodemap.add_nodemap=SiteName
+oss# lctl set_param nodemap.add_nodemap_range='SiteName 192.168.0.15@tcp'
+oss# lctl set_param nodemap.add_nodemap_idmap='SiteName uid 510:1700'
+oss# lctl set_param nodemap.add_nodemap_idmap='SiteName gid 612:1702'
+```
+
+In Lustre 2.9 and later, nodemap configuration is saved on the MGS and distributed automatically to MGS, MDS, and OSS nodes, a process which takes approximately ten seconds in normal circumstances.
 
 ## `default` Nodemap {#defaultNodemap}
 

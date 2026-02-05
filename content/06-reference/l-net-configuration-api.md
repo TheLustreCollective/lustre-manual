@@ -5,7 +5,11 @@ weight = 8
 
 This section describes the LNet Configuration C-API library. This API allows the developer to programatically configure LNet. It provides APIs to add, delete and show LNet configuration items listed below. The API utilizes IOCTL to communicate with the kernel. Changes take effect immediately and do not require restarting LNet. API calls are synchronous
 
-- Configuring LNet - Enabling/Disabling routing - Adding/removing/showing Routes - Adding/removing/showing Networks - Configuring Router Buffer Pools
+- Configuring LNet
+- Enabling/Disabling routing
+- Adding/removing/showing Routes
+- Adding/removing/showing Networks
+- Configuring Router Buffer Pools
 
 ## General API Information
 
@@ -517,7 +521,10 @@ IOC_LIBCFS_GET_BUF
 
 This API returns a cYAML block describing the values of each of the following per CPT:
 
-1. The number of pages per buffer. This is a constant. 2. The number of allocated buffers. This is a constant. 3. The number of buffer credits . This is a real-time value of the number of buffer credits currently available. If this value is negative, that indicates the number of queued messages. 4. The lowest number of credits ever reached in the system. This is historical data.
+1. The number of pages per buffer. This is a constant.
+2. The number of allocated buffers. This is a constant.
+3. The number of buffer credits . This is a real-time value of the number of buffer credits currently available. If this value is negative, that indicates the number of queued messages.
+4. The lowest number of credits ever reached in the system. This is historical data.
 
 The show block also returns the status of routing, whether enabled, or disabled.
 
@@ -574,7 +581,17 @@ IOC_LIBCFS_GET_LNET_STATS
 
 This API returns a cYAML block describing the LNet traffic statistics. Statistics are continuously incremented by LNet while it's alive. This API retuns the statistics at the time of the API call. The statistics include the following
 
-1. Number of messages allocated 2. Maximum number of messages in the system 3. Errors allocating or sending messages 4. Cumulative number of messages sent 5. Cumulative number of messages received 6. Cumulative number of messages routed 7. Cumulative number of messages dropped 8. Cumulative number of bytes sent 9. Cumulative number of bytes received 10. Cumulative number of bytes routed 11. Cumulative number of bytes dropped
+1. Number of messages allocated
+2. Maximum number of messages in the system
+3. Errors allocating or sending messages
+4. Cumulative number of messages sent
+5. Cumulative number of messages received
+6. Cumulative number of messages routed
+7. Cumulative number of messages dropped
+8. Cumulative number of bytes sent
+9. Cumulative number of bytes received
+10. Cumulative number of bytes routed
+11. Cumulative number of bytes dropped
 
 An exmaple YAML block
 
@@ -746,4 +763,8 @@ int main(int argc, char **argv)
 }
 ```
 
-For other code examples refer to ```console lnet/utils/lnetctl.c ```
+For other code examples refer to
+
+```console
+lnet/utils/lnetctl.c
+```

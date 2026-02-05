@@ -434,7 +434,19 @@ The `llapi_ladvise` function passes an array of *num_advise* I/O hints (up to a 
 - `LF_ASYNC`: Clients return to userspace immediately after submitting ladvise RPCs, leaving server threads to handle the advices asynchronously.
 - `LF_UNSET`: Unset/clear a previous advice (Currently only supports LU_ADVISE_LOCKNOEXPAND).
 
-Each of the *ladvise* elements is an *llapi_lu_ladvise* structure, which contains the following fields: {% table(widths="50,50") %} | **Field** | **Description** | | --- | --- | | `lla_ladvice` | Specifies the advice for the given file range, currently one of: <br> `LU_LADVISE_WILLREAD`: Prefetch data into server cache using optimum I/O size for the server. <br> `LU_LADVISE_DONTNEED`: Clean cached data for the specified file range(s) on the server. | | `lla_start` | The offset in bytes for the start of this advice. | | `lla_end` | The offset in bytes (non-inclusive) for the end of this advice. | | `lla_value1` <br> `lla_value2` <br> `lla_value3` <br> `lla_value4` | Additional arguments for future advice types and should be set to zero if not explicitly required for a given advice type. Advice-specific names for these fields follow. | | `lla_lockahead_mode` | When using LU_ADVISE_LOCKAHEAD, the 'lla_value1' field is used to communicate the requested lock mode, and can be referred to as lla_lockahead_mode. | | `lla_peradvice_flags` | When using advices which support them, the 'lla_value2' field is used to communicate per-advice flags and can be referred to as 'lla_peradvice_flags'. Both LF_ASYNC and LF_UNSET are supported as peradvice flags. | | `lla_lockahead_result` | When using LU_ADVISE_LOCKAHEAD, the 'lla_value3' field is used to communicate the result of the request, and can be referred to as lla_lockahead_result. | {% end %}
+Each of the *ladvise* elements is an *llapi_lu_ladvise* structure, which contains the following fields:
+
+{% table(widths="50,50") %}
+| **Field** | **Description** |
+| --- | --- |
+| `lla_ladvice` | Specifies the advice for the given file range, currently one of: <br> `LU_LADVISE_WILLREAD`: Prefetch data into server cache using optimum I/O size for the server. <br> `LU_LADVISE_DONTNEED`: Clean cached data for the specified file range(s) on the server. |
+| `lla_start` | The offset in bytes for the start of this advice. |
+| `lla_end` | The offset in bytes (non-inclusive) for the end of this advice. |
+| `lla_value1` <br> `lla_value2` <br> `lla_value3` <br> `lla_value4` | Additional arguments for future advice types and should be set to zero if not explicitly required for a given advice type. Advice-specific names for these fields follow. |
+| `lla_lockahead_mode` | When using LU_ADVISE_LOCKAHEAD, the 'lla_value1' field is used to communicate the requested lock mode, and can be referred to as lla_lockahead_mode. |
+| `lla_peradvice_flags` | When using advices which support them, the 'lla_value2' field is used to communicate per-advice flags and can be referred to as 'lla_peradvice_flags'. Both LF_ASYNC and LF_UNSET are supported as peradvice flags. |
+| `lla_lockahead_result` | When using LU_ADVISE_LOCKAHEAD, the 'lla_value3' field is used to communicate the result of the request, and can be referred to as lla_lockahead_result. |
+{% end %}
 
 `llapi_ladvise()` forwards the advice to Lustre servers without guaranteeing how and when servers will react to the advice. Actions may or may not be triggered when the advices are received, depending on the type of the advice as well as the real-time decision of the affected server-side components.
 
@@ -456,7 +468,14 @@ While conceptually similar to the *posix_fadvise* and Linux *fadvise* system cal
 
 ### Errors
 
-{% table(widths="50,50") %} | **Error** | **Description** | | --- | --- | | `ENOMEM` | Insufficient memory to complete operation. | | `EINVAL` | One or more invalid arguments are given. | | `EFAULT` | Memory region pointed by `ladvise` is not properly mapped. | | `ENOTSUPP` | Advice type is not supported. | {% end %}
+{% table(widths="50,50") %}
+| **Error** | **Description** |
+| --- | --- |
+| `ENOMEM` | Insufficient memory to complete operation. |
+| `EINVAL` | One or more invalid arguments are given. |
+| `EFAULT` | Memory region pointed by `ladvise` is not properly mapped. |
+| `ENOTSUPP` | Advice type is not supported. |
+{% end %}
 
 ## Example Using the `llapi` Library {#example_using_llapi}
 

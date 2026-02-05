@@ -44,7 +44,9 @@ options ost oss_num_threads={N}
 
 After startup, the minimum and maximum number of OSS thread counts can be set via the `{service}.thread_{min,max,started}` tunable. To change the tunable at runtime, run:
 
-```console lctl {get,set}_param {service}.thread_{min,max,started} ```
+```console
+lctl {get,set}_param {service}.thread_{min,max,started}
+```
 
 This works in a similar fashion to binding of threads on MDS. MDS thread tuning is covered in [Binding MDS Service Thread to CPU Partitions](@/04-tuning/lustre-tuning.md#mdsbinding).
 
@@ -63,7 +65,9 @@ options mds mds_num_threads={N}
 
 After startup, the minimum and maximum number of MDS thread counts can be set via the `{service}.thread_{min,max,started}` tunable. To change the tunable at runtime, run:
 
-```console lctl {get,set}_param {service}.thread_{min,max,started} ```
+```console
+lctl {get,set}_param {service}.thread_{min,max,started}
+```
 
 For details, see [Setting MDS and OSS Thread Counts](@/06-reference/lustre-proc.md#tuning_setting_thread_count).
 
@@ -84,7 +88,14 @@ With the Node Affinity ([nodeaffinity](@/glossary/_index.md#nodeaffinity)) featu
 - `mds_num_cpts=[EXPRESSION]` binds the default MDS service threads to CPTs defined by `EXPRESSION`. For example `mds_num_cpts=[0-3]` will bind the MDS service threads to `CPT[0,1,2,3]`.
 - `mds_rdpg_num_cpts=[EXPRESSION]` binds the read page service threads to CPTs defined by `EXPRESSION`. The read page service handles file close and readdir requests. For example `mds_rdpg_num_cpts=[4]` will bind the read page threads to `CPT4`.
 
-Parameters must be set before module load in the file `/etc/modprobe.d/lustre.conf`. For example: lustre.conf ```console options lnet networks=tcp0(eth0) options mdt mds_num_cpts=[0] ```
+Parameters must be set before module load in the file `/etc/modprobe.d/lustre.conf`. For example:
+
+**Example: lustre.conf**
+
+```console
+options lnet networks=tcp0(eth0)
+options mdt mds_num_cpts=[0]
+```
 
 ## Tuning LNet Parameters {#tuning_lnet_params}
 
@@ -189,9 +200,35 @@ The current policy can be changed by an administrator with `lctl set_param porta
 
 ### LNet Peer Health
 
-Two options are available to help determine peer health: - `peer_timeout`- The timeout (in seconds) before an aliveness query is sent to a peer. For example, if `peer_timeout` is set to `180sec`, an aliveness query is sent to the peer every 180 seconds. This feature only takes effect if the node is configured as an LNet router. In a routed environment, the `peer_timeout` feature should always be on (set to a value in seconds) on routers. If the router checker has been enabled, the feature should be turned off by setting it to 0 on clients and servers. For a non-routed scenario, enabling the `peer_timeout` option provides health information such as whether a peer is alive or not. For example, a client is able to determine if an MGS or OST is up when it sends it a message. If a response is received, the peer is alive; otherwise a timeout occurs when the request is made. In general, `peer_timeout` should be set to no less than the LND timeout setting. For more information about LND timeouts, see [Setting Static Timeouts](@/06-reference/lustre-proc.md#section_c24_nt5_dl). When the `o2iblnd`(IB) driver is used, `peer_timeout` should be at least twice the value of the `ko2iblnd` keepalive option. for more information about keepalive options, see [SOCKLND Kernel TCP/IP LND](@/06-reference/configuration-files-module-parameters.md#section_ngq_qhy_zl). - `avoid_asym_router_failure` - When set to 1, this parameter adds the additional requirement that for a route to be considered up the gateway of the route must have at least one NI up on the remote network of the route. This new requirement applies only to routes that are single-hop, which means that either the route's hop value is explicitly set to 1, or that it can be inferred that the route is single-hop. The default setting is 1. The inference of a single-hop routes works as follows: If the router checker is running on a node, the node will periodically ping all of its gateways, which are routers on the same lnet that are listed in the node's routes. The gateways' responses will include the status of all their network interfaces (NIs). If a node `A` has a route `R` through gateway `B` to network `C`, and node `A` sees that router `B` has at least one NI that connects directly to network `C` (in a ping response from `B`), node `A` will infer that `R` is a single-hop route. This aspect of single-hop is independent of the hop value of the route. For more information about the LNet routes parameter, see [Setting the LNet Module routes Parameter](@/02-installation/configuring-l-net.md#lnet_module_routes) It is recommended to specify `hop=1` when creating a single-hop route when this feature is enabled. When a route truly has only 1 hop, it is still recommended to explicitly set hop=1 because the single-hop inference mechanism will fail in cases where NIs fail to ever come up at all. This is because for the route inference to work, the NIs must at least come up or the gateway won't even mention them in the ping response, so the node won't see any mention of the remote net of the route in the gateway's NIs, and will mistakenly consider the route to be multi-hop, and `avoid_asym_router_failure` will then have no effect unless hop=1 is set explicitly when the route is created. In the following examples, nodes running lnet are circles, networks are squares, and NIs are lines labeled by their NIDs. There is a client `C` and a router `X`. `C` has routes to networks `o2ib0` and `o2ib1` with `X` as the gateway. If an NI is red with it's name crossed out, `C` considers it to be down, otherwise `C` considers it to be up. <a id="avoid_asym_router_failure-fig-one_o2ib0_down"></a> {{ figure(src="/figures/Tuning_one_o2ib0_down.png", caption="One of Two Connections to o2ib0 Down", alt="One of Two Connections to o2ib0 Down") }} In the above figure, one of two NIs that connect to `o2ib0` is up, so the route to `o2ib0` is considered up. <a id="avoid_asym_router_failure-fig-both_o2ib0_down"></a> {{ figure(src="/figures/Tuning_both_o2ib0_down.png", caption="Both Connections to o2ib0 Down", alt="Both Connections to o2ib0 Down") }} In the above figure, zero NIs that connect to `o2ib0` are up, so the route to `o2ib0` is down. <a id="avoid_asym_router_failure-fig-o2ib1_down"></a> {{ figure(src="/figures/Tuning_o2ib1_down.png", caption="Connection to o2ib1 Down", alt="Connection to o2ib1 Down") }} In the above figure, zero NIs that connect to `o2ib1` are up, so the route to `o2ib1` is down. <a id="avoid_asym_router_failure-fig-o2ib1_missing"></a> {{ figure(src="/figures/Tuning_o2ib1_missing.png", caption="Connection to o2ib1 Never Came Up", alt="Connection to o2ib1 Never Came Up") }} Compare Figures 34.3 and 34.4. In 34.4, `X4@o2ib1` never came up (rather than coming up and then going down). Consequently, `X` did not list `X4@o2ib1` in its ping response, so `C` cannot infer that `X` should be directly connected to `o2ib1`. If `C` has a route to `o2ib1` through `X`, and the hop count is not set to 1 by the sysadmin, LNet assumes that `X` has a route to `o2ib1` through some remote router node, such as `Y`. The gray part of Figure 34.4 shows the sort of configuration that LNet incorrectly assumes in this situation. Therefore, `C` will try to send messages for `o2ib1` through `X`, where they will be dropped. If the sysadmin explicitly sets `hop=1` for the route to `o2ib1` (on `C`), LNet will know that if `X` does not report an NI on `o2ib1`, that the route should be marked as down.
+Two options are available to help determine peer health:
 
-The following router checker parameters must be set to the maximum value of the corresponding setting for this option on any client or server: - `dead_router_check_interval` - `live_router_check_interval` - `router_ping_timeout`
+- `peer_timeout`- The timeout (in seconds) before an aliveness query is sent to a peer. For example, if `peer_timeout` is set to `180sec`, an aliveness query is sent to the peer every 180 seconds. This feature only takes effect if the node is configured as an LNet router.
+  In a routed environment, the `peer_timeout` feature should always be on (set to a value in seconds) on routers. If the router checker has been enabled, the feature should be turned off by setting it to 0 on clients and servers.
+  For a non-routed scenario, enabling the `peer_timeout` option provides health information such as whether a peer is alive or not. For example, a client is able to determine if an MGS or OST is up when it sends it a message. If a response is received, the peer is alive; otherwise a timeout occurs when the request is made.
+  In general, `peer_timeout` should be set to no less than the LND timeout setting. For more information about LND timeouts, see [Setting Static Timeouts](@/06-reference/lustre-proc.md#section_c24_nt5_dl).
+  When the `o2iblnd`(IB) driver is used, `peer_timeout` should be at least twice the value of the `ko2iblnd` keepalive option. for more information about keepalive options, see [SOCKLND Kernel TCP/IP LND](@/06-reference/configuration-files-module-parameters.md#section_ngq_qhy_zl).
+- `avoid_asym_router_failure` - When set to 1, this parameter adds the additional requirement that for a route to be considered up the gateway of the route must have at least one NI up on the remote network of the route. This new requirement applies only to routes that are single-hop, which means that either the route's hop value is explicitly set to 1, or that it can be inferred that the route is single-hop. The default setting is 1.
+  The inference of a single-hop routes works as follows: If the router checker is running on a node, the node will periodically ping all of its gateways, which are routers on the same lnet that are listed in the node's routes. The gateways' responses will include the status of all their network interfaces (NIs). If a node `A` has a route `R` through gateway `B` to network `C`, and node `A` sees that router `B` has at least one NI that connects directly to network `C` (in a ping response from `B`), node `A` will infer that `R` is a single-hop route. This aspect of single-hop is independent of the hop value of the route. For more information about the LNet routes parameter, see [Setting the LNet Module routes Parameter](@/02-installation/configuring-l-net.md#lnet_module_routes)
+  It is recommended to specify `hop=1` when creating a single-hop route when this feature is enabled. When a route truly has only 1 hop, it is still recommended to explicitly set hop=1 because the single-hop inference mechanism will fail in cases where NIs fail to ever come up at all. This is because for the route inference to work, the NIs must at least come up or the gateway won't even mention them in the ping response, so the node won't see any mention of the remote net of the route in the gateway's NIs, and will mistakenly consider the route to be multi-hop, and `avoid_asym_router_failure` will then have no effect unless hop=1 is set explicitly when the route is created.
+  In the following examples, nodes running lnet are circles, networks are squares, and NIs are lines labeled by their NIDs. There is a client `C` and a router `X`. `C` has routes to networks `o2ib0` and `o2ib1` with `X` as the gateway. If an NI is red with it's name crossed out, `C` considers it to be down, otherwise `C` considers it to be up.
+  <a id="avoid_asym_router_failure-fig-one_o2ib0_down"></a>
+  {{ figure(src="/figures/Tuning_one_o2ib0_down.png", caption="One of Two Connections to o2ib0 Down", alt="One of Two Connections to o2ib0 Down") }}
+  In the above figure, one of two NIs that connect to `o2ib0` is up, so the route to `o2ib0` is considered up.
+  <a id="avoid_asym_router_failure-fig-both_o2ib0_down"></a>
+  {{ figure(src="/figures/Tuning_both_o2ib0_down.png", caption="Both Connections to o2ib0 Down", alt="Both Connections to o2ib0 Down") }}
+  In the above figure, zero NIs that connect to `o2ib0` are up, so the route to `o2ib0` is down.
+  <a id="avoid_asym_router_failure-fig-o2ib1_down"></a>
+  {{ figure(src="/figures/Tuning_o2ib1_down.png", caption="Connection to o2ib1 Down", alt="Connection to o2ib1 Down") }}
+  In the above figure, zero NIs that connect to `o2ib1` are up, so the route to `o2ib1` is down.
+  <a id="avoid_asym_router_failure-fig-o2ib1_missing"></a>
+  {{ figure(src="/figures/Tuning_o2ib1_missing.png", caption="Connection to o2ib1 Never Came Up", alt="Connection to o2ib1 Never Came Up") }}
+  Compare Figures 34.3 and 34.4. In 34.4, `X4@o2ib1` never came up (rather than coming up and then going down). Consequently, `X` did not list `X4@o2ib1` in its ping response, so `C` cannot infer that `X` should be directly connected to `o2ib1`. If `C` has a route to `o2ib1` through `X`, and the hop count is not set to 1 by the sysadmin, LNet assumes that `X` has a route to `o2ib1` through some remote router node, such as `Y`. The gray part of Figure 34.4 shows the sort of configuration that LNet incorrectly assumes in this situation. Therefore, `C` will try to send messages for `o2ib1` through `X`, where they will be dropped. If the sysadmin explicitly sets `hop=1` for the route to `o2ib1` (on `C`), LNet will know that if `X` does not report an NI on `o2ib1`, that the route should be marked as down.
+
+The following router checker parameters must be set to the maximum value of the corresponding setting for this option on any client or server:
+
+- `dead_router_check_interval`
+- `live_router_check_interval`
+- `router_ping_timeout`
 
 For example, the `dead_router_check_interval` parameter on any router must be MAX.
 
@@ -220,7 +257,23 @@ It is also possible to explicitly specify the mapping between CPU cores and CPTs
 - `cpu_pattern="N 0[0-3] 1[4-7]`
   Create two CPTs, with CPT0 containing all CPUs in NUMA node[0-3], while CPT1 contains all CPUs in NUMA node [4-7].
 
-The current configuration of the CPU partition can be read via `lctl get_parm cpu_partition_table`. For example, a simple 4-core system has a single CPT with all four CPU cores: ```console $ lctl get_param cpu_partition_table cpu_partition_table=0 : 0 1 2 3 ``` while a larger NUMA system with four 12-core CPUs may have four CPTs: ```console $ lctl get_param cpu_partition_table cpu_partition_table= 0 : 0 1 2 3 4 5 6 7 8 9 10 11 1 : 12 13 14 15 16 17 18 19 20 21 22 23 2 : 24 25 26 27 28 29 30 31 32 33 34 35 3 : 36 37 38 39 40 41 42 43 44 45 46 47 ```
+The current configuration of the CPU partition can be read via `lctl get_parm cpu_partition_table`. For example, a simple 4-core system has a single CPT with all four CPU cores:
+
+```console
+$ lctl get_param cpu_partition_table
+cpu_partition_table=0	: 0 1 2 3
+```
+
+while a larger NUMA system with four 12-core CPUs may have four CPTs:
+
+```console
+$ lctl get_param cpu_partition_table
+cpu_partition_table=
+0	: 0 1 2 3 4 5 6 7 8 9 10 11
+1	: 12 13 14 15 16 17 18 19 20 21 22 23
+2	: 24 25 26 27 28 29 30 31 32 33 34 35
+3	: 36 37 38 39 40 41 42 43 44 45 46 47
+```
 
 ## LND Tuning {#lndtuning}
 
@@ -990,7 +1043,16 @@ lfs ladvise [--advice|-a ADVICE ] [--background|-b]
 file ...
 ```
 
-{% table(widths="50,50") %} | **Option** | **Description** | | --- | --- | | `-a`, `--advice=` `ADVICE` | Give advice or hint of type `ADVICE`. Advice types are: <br> `willread` to prefetch data into server cache <br> `dontneed` to cleanup data cache on server <br> `lockahead` Request an LDLM extent lock of the given mode on the given byte range <br> `noexpand` Disable extent lock expansion behavior for I/O to this file descriptor | | `-b`, `--background` | Enable the advices to be sent and handled asynchronously. | | `-s`, `--start=` `START_OFFSET` | File range starts from `START_OFFSET` | | `-e`, `--end=` `END_OFFSET` | File range ends at (not including) `END_OFFSET`. This option may not be specified at the same time as the `-l` option. | | `-l`, `--length=` `LENGTH` | File range has length of `LENGTH`. This option may not be specified at the same time as the `-e` option. | | `-m`, `--mode=` `MODE` | Lockahead request mode `{READ,WRITE}`. Request a lock with this mode. | {% end %}
+{% table(widths="50,50") %}
+| **Option** | **Description** |
+| --- | --- |
+| `-a`, `--advice=` `ADVICE` | Give advice or hint of type `ADVICE`. Advice types are: <br> `willread` to prefetch data into server cache <br> `dontneed` to cleanup data cache on server <br> `lockahead` Request an LDLM extent lock of the given mode on the given byte range <br> `noexpand` Disable extent lock expansion behavior for I/O to this file descriptor |
+| `-b`, `--background` | Enable the advices to be sent and handled asynchronously. |
+| `-s`, `--start=` `START_OFFSET` | File range starts from `START_OFFSET` |
+| `-e`, `--end=` `END_OFFSET` | File range ends at (not including) `END_OFFSET`. This option may not be specified at the same time as the `-l` option. |
+| `-l`, `--length=` `LENGTH` | File range has length of `LENGTH`. This option may not be specified at the same time as the `-e` option. |
+| `-m`, `--mode=` `MODE` | Lockahead request mode `{READ,WRITE}`. Request a lock with this mode. |
+{% end %}
 
 Typically, `lfs ladvise` forwards the advice to Lustre servers without guaranteeing when and what servers will react to the advice. Actions may or may not triggered when the advices are recieved, depending on the type of the advice, as well as the real-time decision of the affected server-side components.
 

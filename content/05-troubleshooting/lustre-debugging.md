@@ -18,7 +18,7 @@ A variety of diagnostic and analysis tools are available to debug issues with th
 The following in-kernel debug mechanisms are incorporated into the Lustre software:
 
 - <a id="para_fkj_rld_hk"></a>
-**Debug logs** - A circular debug buffer to which Lustre internal debug messages are written (in contrast to error messages, which are printed to the syslog or console). Entries in the Lustre debug log are controlled by a mask set by `lctl set_param debug=*mask*`. The log size defaults to 5 MB per CPU but can be increased as a busy system will quickly overwrite 5 MB. When the buffer fills, the oldest log records are discarded.
+  **Debug logs** - A circular debug buffer to which Lustre internal debug messages are written (in contrast to error messages, which are printed to the syslog or console). Entries in the Lustre debug log are controlled by a mask set by `lctl set_param debug=*mask*`. The log size defaults to 5 MB per CPU but can be increased as a busy system will quickly overwrite 5 MB. When the buffer fills, the oldest log records are discarded.
 - **`lctl get_param debug`** - This shows the current debug mask used to delimit the debugging information written out to the kernel debug logs.
 - **`lctl debug_kernel *file*`** - Dump the Lustre kernel debug log to the specified file as ASCII text for further debugging and analysis.
 - **`lctl set_param debug_mb=*size*`** - This sets the maximum size of the in-kernel Lustre debug buffer, in units of MiB.
@@ -91,7 +91,40 @@ Each Lustre debug message has the tag of the subsystem it originated in, the mes
   mdc, mds, osc, ost, obdclass, obdfilter, llite, ptlrpc, portals, lnd, ldlm, lov
 
 - Debug Types:
-- {% table(widths="50,50") %} | **Types** | **Description** | | --- | --- | | **trace** | Function entry/exit markers | | **dlmtrace** | Distributed locking-related information | | **inode** | | | **super** | | | **malloc** | Memory allocation or free information | | **cache** | Cache-related information | | **info** | Non-critical general information | | **dentry** | kernel namespace cache handling | | **mmap** | Memory-mapped IO interface | | **page** | Page cache and bulk data transfers | | **info** | Miscellaneous informational messages | | **net** | LNet network related debugging | | **console** | Significant system events, printed to console | | **warning** | Significant but non-fatal exceptions, printed to console | | **error** | Critical error messages, printed to console | | **neterror** | Significant LNet error messages | | **emerg** | Fatal system errors, printed to console | | **config** | Configuration and setup, enabled by default | | **ha** | Failover and recovery-related information, enabled by default | | **hsm** | Hierarchical space management/tiering | | **ioctl** | IOCTL-related information, enabled by default | | **layout** | File layout handling (PFL, FLR, DoM) | | **lfsck** | Filesystem consistency checking, enabled by default | | **other** | Miscellaneious other debug messages | | **quota** | Space accounting and management | | **reada** | Client readahead management | | **rpctrace** | Remote request/reply tracing and debugging | | **sec** | Security, Kerberos, Shared Secret Key handling | | **snapshot** | Filesystem snapshot management | | **vfstrace** | Kernel VFS interface operations | {% end %}
+- {% table(widths="50,50") %}
+  | **Types** | **Description** |
+  | --- | --- |
+  | **trace** | Function entry/exit markers |
+  | **dlmtrace** | Distributed locking-related information |
+  | **inode** |  |
+  | **super** |  |
+  | **malloc** | Memory allocation or free information |
+  | **cache** | Cache-related information |
+  | **info** | Non-critical general information |
+  | **dentry** | kernel namespace cache handling |
+  | **mmap** | Memory-mapped IO interface |
+  | **page** | Page cache and bulk data transfers |
+  | **info** | Miscellaneous informational messages |
+  | **net** | LNet network related debugging |
+  | **console** | Significant system events, printed to console |
+  | **warning** | Significant but non-fatal exceptions, printed to console |
+  | **error** | Critical error messages, printed to console |
+  | **neterror** | Significant LNet error messages |
+  | **emerg** | Fatal system errors, printed to console |
+  | **config** | Configuration and setup, enabled by default |
+  | **ha** | Failover and recovery-related information, enabled by default |
+  | **hsm** | Hierarchical space management/tiering |
+  | **ioctl** | IOCTL-related information, enabled by default |
+  | **layout** | File layout handling (PFL, FLR, DoM) |
+  | **lfsck** | Filesystem consistency checking, enabled by default |
+  | **other** | Miscellaneious other debug messages |
+  | **quota** | Space accounting and management |
+  | **reada** | Client readahead management |
+  | **rpctrace** | Remote request/reply tracing and debugging |
+  | **sec** | Security, Kerberos, Shared Secret Key handling |
+  | **snapshot** | Filesystem snapshot management |
+  | **vfstrace** | Kernel VFS interface operations |
+  {% end %}
 
 #### Format of Lustre Debug Messages {#lustre_msg_format}
 

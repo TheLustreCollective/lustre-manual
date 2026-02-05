@@ -136,8 +136,15 @@ mgs# lctl conf_param -d testfs.srpc.flavor.o2ib1
 SSK key files are a collection of attributes formatted as fixed length values and stored in a file, which are distributed by the administrator to client and server nodes. Attributes include:
 
 - **Version** - Key file schema version number. Not user-defined.
-- **Type** - A mandatory attribute that denotes the Lustre role of the key file consumer. Valid key types are: - **mgs** - for MGS when the `mgssec` `mount.lustre` option is used. - **server** - for MDS and OSS servers - **client** - for clients as well as servers who communicate with other servers in a client context (e.g. MDS communication with OSTs).
-- **HMAC algorithm** - The Keyed-Hash Message Authentication Code algorithm used for integrity. Valid algorithms are (Default: SHA256): - SHA256 - SHA512
+- **Type** - A mandatory attribute that denotes the Lustre role of the key file consumer. Valid key types are:
+
+  - **mgs** - for MGS when the `mgssec` `mount.lustre` option is used.
+  - **server** - for MDS and OSS servers
+  - **client** - for clients as well as servers who communicate with other servers in a client context (e.g. MDS communication with OSTs).
+- **HMAC algorithm** - The Keyed-Hash Message Authentication Code algorithm used for integrity. Valid algorithms are (Default: SHA256):
+
+  - SHA256
+  - SHA512
 - **Cryptographic algorithm** - Cipher for encryption. Valid algorithms are (Default: AES-256-CTR).
   - AES-256-CTR
 - **Session security context expiration** - Seconds before session contexts generated from key expire and are regenerated (Default: 604800 seconds (7 days)).

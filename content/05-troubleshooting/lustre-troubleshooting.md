@@ -60,7 +60,26 @@ LBUG freezes the thread to allow capture of the panic stack. A system reboot is 
 
 ## Reporting a Lustre File System Bug {#reporting_lustre_problem}
 
-If you cannot resolve a problem by troubleshooting your Lustre file system, other options are: - Post a question to the [lustre-discuss](http://lists.lustre.org/listinfo.cgi/lustre-discuss-lustre.org) email list or search the archives for information about your issue. - Submit a ticket to the [Jira](https://jira.whamcloud.com/) <sup>*</sup> bug tracking and project management tool used for the Lustre project. If you are a first-time user, you'll need to open an account by clicking on **Sign up** on the Welcome page. To submit a Jira ticket, follow these steps: 1. To avoid filing a duplicate ticket, search for existing tickets for your issue. *For search tips, see [Searching Jira*for Duplicate Tickets](@/05-troubleshooting/lustre-troubleshooting.md#searching_jira).* 2. To create a ticket, click **+Create Issue** in the upper right corner. *Create a separate ticket for each issue you wish to submit.* 3. In the form displayed, enter the following information: - *Project* - Select **Lustre** or **Lustre Documentation** or an appropriate project. - *Issue type* - Select **Bug**. - *Summary* - Enter a short description of the issue. Use terms that would be useful for someone searching for a similar issue. A LustreError or ASSERT/panic message often makes a good summary. - *Affects version(s)* - Select your Lustre release. - *Environment* - Enter your kernel with version number. - *Description* - Include a detailed description of *visible symptoms* and, if possible, *how the problem is produced*. Other useful information may include *the behavior you expect to see* and *what you have tried so far to diagnose the problem*. - *Attachments* - Attach log sources such as Lustre debug log dumps (see [Diagnostic and Debugging Tools](@/05-troubleshooting/lustre-debugging.md#debugging_tools)), syslogs, or console logs. **Note:** Lustre debug logs must be processed using `lctl df` prior to attaching to a Jira ticket. For more information, see [Using the lctl Tool to View Debug Messages](@/05-troubleshooting/lustre-debugging.md#using_lctl_tool). Other fields in the form are used for project tracking and are irrelevant to reporting an issue. You can leave these in their default state.
+If you cannot resolve a problem by troubleshooting your Lustre file system, other options are:
+
+- Post a question to the [lustre-discuss](http://lists.lustre.org/listinfo.cgi/lustre-discuss-lustre.org) email list or search the archives for information about your issue.
+- Submit a ticket to the [Jira](https://jira.whamcloud.com/) <sup>*</sup> bug tracking and project management tool used for the Lustre project. If you are a first-time user, you'll need to open an account by clicking on **Sign up** on the Welcome page.
+
+To submit a Jira ticket, follow these steps:
+
+1. To avoid filing a duplicate ticket, search for existing tickets for your issue. *For search tips, see [Searching Jira*for Duplicate Tickets](@/05-troubleshooting/lustre-troubleshooting.md#searching_jira).*
+2. To create a ticket, click **+Create Issue** in the upper right corner. *Create a separate ticket for each issue you wish to submit.*
+3. In the form displayed, enter the following information:
+
+  - *Project* - Select **Lustre** or **Lustre Documentation** or an appropriate project.
+  - *Issue type* - Select **Bug**.
+  - *Summary* - Enter a short description of the issue. Use terms that would be useful for someone searching for a similar issue. A LustreError or ASSERT/panic message often makes a good summary.
+  - *Affects version(s)* - Select your Lustre release.
+  - *Environment* - Enter your kernel with version number.
+  - *Description* - Include a detailed description of *visible symptoms* and, if possible, *how the problem is produced*. Other useful information may include *the behavior you expect to see* and *what you have tried so far to diagnose the problem*.
+  - *Attachments* - Attach log sources such as Lustre debug log dumps (see [Diagnostic and Debugging Tools](@/05-troubleshooting/lustre-debugging.md#debugging_tools)), syslogs, or console logs. **Note:** Lustre debug logs must be processed using `lctl df` prior to attaching to a Jira ticket. For more information, see [Using the lctl Tool to View Debug Messages](@/05-troubleshooting/lustre-debugging.md#using_lctl_tool).
+
+  Other fields in the form are used for project tracking and are irrelevant to reporting an issue. You can leave these in their default state.
 
 ### Searching Jira<sup>*</sup>for Duplicate Tickets {#searching_jira}
 
@@ -86,7 +105,9 @@ This section describes how to address common issues encountered with a Lustre fi
 
 If the OSS fails to find an object or finds a damaged object, this message appears:
 
-```console OST object missing or damaged (OST "ost1", object 98148, error -2) ```
+```console
+OST object missing or damaged (OST "ost1", object 98148, error -2)
+```
 
 If the reported error is -2 (`-ENOENT`, or "No such file or directory"), then the object is no longer present on the OST, even though a file on the MDT is referencing it. This can occur either because the MDT and OST are out of sync, or because an OST object was corrupted and deleted by e2fsck.
 
@@ -224,7 +245,36 @@ filesystem_summary:        21.6T       17.8T        3.2T  85% /myth
 
 To address this issue, you can expand the disk space on the OST, or use the `lfs_migrate` command to migrate (move) files to a less full OST. For details on both of these options see [Adding a New OST to a Lustre File System](@/03-administration/lustre-maintenance.md#lustremaint-adding_new_ost)
 
-In some cases, there may be processes holding files open that are consuming a significant amount of space (e.g. runaway process writing lots of data to an open file that has been deleted). It is possible to get a list of all open file handles in the filesystem from the MDS: ```console mds# lctl get_param mdt.*.exports.*.open_files mdt.myth-MDT0000.exports.192.168.20.159@tcp.open_files= [0x200003ab4:0x435:0x0] [0x20001e863:0x1c1:0x0] [0x20001e863:0x1c2:0x0] : : ``` These file handles can be converted into pathnames on any client via the `lfs fid2path` command (as root): ```console client# lfs fid2path /myth [0x200003ab4:0x435:0x0] [0x20001e863:0x1c1:0x0] [0x20001e863:0x1c2:0x0] lfs fid2path: cannot find '[0x200003ab4:0x435:0x0]': No such file or directory /myth/tmp/4M /myth/tmp/1G : : ``` In some cases, if the file has been deleted from the filesystem, `fid2path` will return an error that the file is not found. You can use the client NID (`192.168.20.159@tcp` in the above example) to determine which node the file is open on, and `lsof` to find and kill the process that is holding the file open: ```console # lsof /myth COMMAND PID USER FD TYPE DEVICE SIZE/OFF NODE NAME logger 13806 mythtv 0r REG 35,632494 1901048576384 144115440203858997 /myth/logs/job.1283929.log (deleted) ```
+In some cases, there may be processes holding files open that are consuming a significant amount of space (e.g. runaway process writing lots of data to an open file that has been deleted). It is possible to get a list of all open file handles in the filesystem from the MDS:
+
+```console
+mds# lctl get_param mdt.*.exports.*.open_files
+mdt.myth-MDT0000.exports.192.168.20.159@tcp.open_files=
+[0x200003ab4:0x435:0x0]
+[0x20001e863:0x1c1:0x0]
+[0x20001e863:0x1c2:0x0]
+:
+:
+```
+
+These file handles can be converted into pathnames on any client via the `lfs fid2path` command (as root):
+
+```console
+client# lfs fid2path /myth [0x200003ab4:0x435:0x0] [0x20001e863:0x1c1:0x0] [0x20001e863:0x1c2:0x0]
+lfs fid2path: cannot find '[0x200003ab4:0x435:0x0]': No such file or directory
+/myth/tmp/4M
+/myth/tmp/1G
+:
+:
+```
+
+In some cases, if the file has been deleted from the filesystem, `fid2path` will return an error that the file is not found. You can use the client NID (`192.168.20.159@tcp` in the above example) to determine which node the file is open on, and `lsof` to find and kill the process that is holding the file open:
+
+```console
+# lsof /myth
+COMMAND   PID   USER  FD TYPE    DEVICE      SIZE/OFF               NODE NAME
+logger  13806 mythtv  0r REG  35,632494 1901048576384 144115440203858997 /myth/logs/job.1283929.log (deleted)
+```
 
 A Linux error -28 (`ENOSPC`) that occurs when a new file is being created may indicate that the MDT has run out of inodes and needs to be made larger. Newly created files are not written to full OSTs, while existing files continue to reside on the OST where they were initially created. To view inode information on the MDT, run on a client:
 

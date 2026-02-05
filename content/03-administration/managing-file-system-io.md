@@ -208,7 +208,9 @@ If the leading ` *fsname* ` and/or ending `_UUID` are missing, they are automati
 
 For example, to add even-numbered OSTs to `pool1` on file system `testfs`, run a single command ( `pool_add`) to add many OSTs to the pool at one time:
 
-```console lctl pool_add testfs.pool1 OST[0-10/2] ```
+```console
+lctl pool_add testfs.pool1 OST[0-10/2]
+```
 
 {% note() %}
 Each time an OST is added to a pool, a new `llog` configuration record is created. For convenience, you can run a single command.
@@ -413,9 +415,17 @@ Because of these considerations, the pool of ptlrpcd threads can be a mixture of
 
 #### ptlrpcd parameters
 
-These parameters should be set in `/etc/modprobe.conf` or in the `etc/modprobe.d` directory, as options for the ptlrpc module. ```console options ptlrpcd ptlrpcd_per_cpt_max=XXX ```
+These parameters should be set in `/etc/modprobe.conf` or in the `etc/modprobe.d` directory, as options for the ptlrpc module.
 
-Sets the number of ptlrpcd threads created per socket. The default if not specified is two threads per CPU socket, including hyper-threaded CPUs. The lower bound is 2 threads per socket. ```console options ptlrpcd ptlrpcd_bind_policy=[1-4] ```
+```console
+options ptlrpcd ptlrpcd_per_cpt_max=XXX
+```
+
+Sets the number of ptlrpcd threads created per socket. The default if not specified is two threads per CPU socket, including hyper-threaded CPUs. The lower bound is 2 threads per socket.
+
+```console
+options ptlrpcd ptlrpcd_bind_policy=[1-4]
+```
 
 Controls the binding of threads to CPUs. There are four policy options.
 

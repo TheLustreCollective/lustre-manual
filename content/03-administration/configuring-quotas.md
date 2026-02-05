@@ -219,9 +219,19 @@ testfs-OST0001_UUID 0      -      8192 -     0     -     0     -
 Total allocated inode limit: 2560, total allocated block limit: 24576
 ```
 
-Global quota limits are stored in dedicated index files (there is one such index per quota type) on the quota master target (aka QMT). The QMT runs on MDT0000 and exports the global indices via *lctl get_param*. The global indices can thus be dumped via the following command: ```console # lctl get_param qmt.testfs-QMT0000.*.glb-* ``` The format of global indexes depends on the OSD type. The ldiskfs OSD uses an IAM files while the ZFS OSD creates dedicated ZAPs.
+Global quota limits are stored in dedicated index files (there is one such index per quota type) on the quota master target (aka QMT). The QMT runs on MDT0000 and exports the global indices via *lctl get_param*. The global indices can thus be dumped via the following command:
 
-Each slave also stores a copy of this global index locally. When the global index is modified on the master, a glimpse callback is issued on the global quota lock to notify all slaves that the global index has been modified. This glimpse callback includes information about the identifier subject to the change. If the global index on the QMT is modified while a slave is disconnected, the index version is used to determine whether the slave copy of the global index isn't up to date any more. If so, the slave fetches the whole index again and updates the local copy. The slave copy of the global index can also be accessed via the following command: ```console lctl get_param osd-*.*.quota_slave.limit* ```
+```console
+# lctl get_param qmt.testfs-QMT0000.*.glb-*
+```
+
+The format of global indexes depends on the OSD type. The ldiskfs OSD uses an IAM files while the ZFS OSD creates dedicated ZAPs.
+
+Each slave also stores a copy of this global index locally. When the global index is modified on the master, a glimpse callback is issued on the global quota lock to notify all slaves that the global index has been modified. This glimpse callback includes information about the identifier subject to the change. If the global index on the QMT is modified while a slave is disconnected, the index version is used to determine whether the slave copy of the global index isn't up to date any more. If so, the slave fetches the whole index again and updates the local copy. The slave copy of the global index can also be accessed via the following command:
+
+```console
+lctl get_param osd-*.*.quota_slave.limit*
+```
 
 ## Default Quota {#default_quota}
 
@@ -327,7 +337,9 @@ The total quota limit of 30,920 is allocated to user bob, which is further distr
 
 Values appended with ' `*`' show that the quota limit has been exceeded, causing the following error when trying to write or create a file:
 
-```console $ cp: writing `/mnt/testfs/foo`: Disk quota exceeded. ```
+```console
+$ cp: writing `/mnt/testfs/foo`: Disk quota exceeded.
+```
 
 {% note() %}
 It is very important to note that the block quota is consumed per OST and the inode quota per MDS. Therefore, when the quota is consumed on one OST (resp. MDT), the client may not be able to create files regardless of the quota available on other OSTs (resp. MDTs).
@@ -452,7 +464,9 @@ lfs setquota -u ivan -B100T /mnt/testfs
 lfs setquota -u ivan --pool flash_pool -B1T /mnt/testfs
 ```
 
-{% note() %} System-side hard limit is required before setting Quota Pool limit. If you do not need to limit user at all OSTs and MDTs at system, only per pool, it is recommended to set some unrealistic big hard limit. Without a global limit in place the Quota Pool limit will not be enforced. No matter hard or soft global limit - at least one of them should be set. {% end %}
+{% note() %}
+System-side hard limit is required before setting Quota Pool limit. If you do not need to limit user at all OSTs and MDTs at system, only per pool, it is recommended to set some unrealistic big hard limit. Without a global limit in place the Quota Pool limit will not be enforced. No matter hard or soft global limit - at least one of them should be set.
+{% end %}
 
 ### Pool Quotas Soft Limit setup example
 

@@ -183,9 +183,23 @@ The below examples show backing up an OST filesystem. When backing up an MDT, su
   [oss]# mount -t ldiskfs /dev/{ostdev} /mnt/ost
   ```
   For zfs-based systems:
-  1. Import the pool for the target if it is exported. For example: ```console [oss]# zpool import lustre-ost [-d ${ostdev_dir}] ```
-  2. Enable the `canmount` property on the target filesystem. For example: ```console [oss]# zfs set canmount=on ${fsname}-ost/ost ``` You also can specify the mountpoint property. By default, it will be: `/${fsname}-ost/ost`
-  3. Mount the target as 'zfs'. For example: ```console [oss]# zfs mount ${fsname}-ost/ost ```
+  1. Import the pool for the target if it is exported. For example:
+
+    ```console
+    [oss]# zpool import lustre-ost [-d ${ostdev_dir}]
+    ```
+  2. Enable the `canmount` property on the target filesystem. For example:
+
+    ```console
+    [oss]# zfs set canmount=on ${fsname}-ost/ost
+    ```
+
+    You also can specify the mountpoint property. By default, it will be: `/${fsname}-ost/ost`
+  3. Mount the target as 'zfs'. For example:
+
+    ```console
+    [oss]# zfs mount ${fsname}-ost/ost
+    ```
 4. **Change to the mountpoint being backed up.**
   ```console
   [oss]# cd /mnt/ost

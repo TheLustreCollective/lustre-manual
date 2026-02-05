@@ -145,7 +145,11 @@ To regenerate Lustre file system configuration logs:
     ```console
     mds# tunefs.lustre --writeconf /dev/mdt_device
     ```
-  2. On each OSS, for each OST run: ```console oss# tunefs.lustre --writeconf /dev/ost_device ```
+  2. On each OSS, for each OST run:
+
+    ```console
+    oss# tunefs.lustre --writeconf /dev/ost_device
+    ```
 4. Restart the file system in the following order:
   1. Mount the separate MGT, if it is not already mounted.
   2. Mount the MDT(s) in order, starting with MDT0000.
@@ -312,9 +316,33 @@ Files located on or below an inactive MDT are inaccessible until the MDT is acti
 When deactivating an OST, note that the client and MDS each have an OSC device that handles communication with the corresponding OST. To remove an OST from the file system:
 
 1. If the OST is functional, and there are files located on the OST that need to be migrated off of the OST, the file creation for that OST should be temporarily deactivated on the MDS (each MDS if running with multiple MDS nodes in DNE mode).
-  1. With Lustre 2.9 and later, the MDS should be set to only disable file creation on that OST by setting `max_create_count` to zero: ```console mds# lctl set_param osp.osc_name.max_create_count=0 ``` This ensures that files deleted or migrated off of the OST will have their corresponding OST objects destroyed, and the space will be freed. For example, to disable `OST0000` in the filesystem `testfs`, run: ```console mds# lctl set_param osp.testfs-OST0000-osc-MDT*.max_create_count=0 ``` on each MDS in the `testfs` filesystem.
-  2. With older versions of Lustre, to deactivate the OSC on the MDS node(s) use: ```console mds# lctl set_param osp.osc_name.active=0 ``` This will prevent the MDS from attempting any communication with that OST, including destroying objects located thereon. This is fine if the OST will be removed permanently, if the OST is not stable in operation, or if it is in a read-only state. Otherwise, the free space and objects on the OST will not decrease when files are deleted, and object destruction will be deferred until the MDS reconnects to the OST.
-    For example, to deactivate `OST0000` in the filesystem `testfs`, run: ```console mds# lctl set_param osp.testfs-OST0000-osc-MDT*.active=0 ``` Deactivating the OST on the *MDS* does not prevent use of existing objects for read/write by a client.
+  1. With Lustre 2.9 and later, the MDS should be set to only disable file creation on that OST by setting `max_create_count` to zero:
+
+    ```console
+    mds# lctl set_param osp.osc_name.max_create_count=0
+    ```
+
+    This ensures that files deleted or migrated off of the OST will have their corresponding OST objects destroyed, and the space will be freed. For example, to disable `OST0000` in the filesystem `testfs`, run:
+
+    ```console
+    mds# lctl set_param osp.testfs-OST0000-osc-MDT*.max_create_count=0
+    ```
+
+    on each MDS in the `testfs` filesystem.
+  2. With older versions of Lustre, to deactivate the OSC on the MDS node(s) use:
+
+    ```console
+    mds# lctl set_param osp.osc_name.active=0
+    ```
+
+    This will prevent the MDS from attempting any communication with that OST, including destroying objects located thereon. This is fine if the OST will be removed permanently, if the OST is not stable in operation, or if it is in a read-only state. Otherwise, the free space and objects on the OST will not decrease when files are deleted, and object destruction will be deferred until the MDS reconnects to the OST.
+    For example, to deactivate `OST0000` in the filesystem `testfs`, run:
+
+    ```console
+    mds# lctl set_param osp.testfs-OST0000-osc-MDT*.active=0
+    ```
+
+    Deactivating the OST on the *MDS* does not prevent use of existing objects for read/write by a client.
     {% note() %}
     If migrating files from a working OST, do not deactivate the OST on clients. This causes IO errors when accessing files located there, and migrating files on the OST would fail.
     {% end %}
@@ -327,23 +355,67 @@ When deactivating an OST, note that the client and MDS each have an OSC device t
     client# lfs find --ost ost_name /mount/point | lfs_migrate -y
     ```
     Note that if multiple OSTs are being deactivated at one time, the `lfs find` command can take multiple `--ost` arguments, and will return files that are located on *any* of the specified OSTs.
-  2. If the OST is no longer available, delete the files on that OST and restore them from backup: ```console client# lfs find --ost ost_uuid -print0 /mount/point | tee /tmp/files_to_restore | xargs -0 -n 1 unlink ``` The list of files that need to be restored from backup is stored in `/tmp/files_to_restore`. Restoring these files is beyond the scope of this document.
+  2. If the OST is no longer available, delete the files on that OST and restore them from backup:
+
+    ```console
+    client# lfs find --ost ost_uuid -print0 /mount/point |
+            tee /tmp/files_to_restore | xargs -0 -n 1 unlink
+    ```
+
+    The list of files that need to be restored from backup is stored in `/tmp/files_to_restore`. Restoring these files is beyond the scope of this document.
 3. Deactivate the OST.
-  1. If there is expected to be a replacement OST in some short time (a few days), the OST can temporarily be deactivated on the clients using: ```console client# lctl set_param osc.fsname-OSTnumber-*.active=0 ``` {% note() %} This setting is only temporary and will be reset if the clients are remounted or rebooted. It needs to be run on all clients. {% end %}
-  2. If there is not expected to be a replacement for this OST in the near future, permanently deactivate it on all clients and the MDS by running the following command on the MGS: ```console mgs# lctl conf_param ost_name.osc.active=0 ```
+  1. If there is expected to be a replacement OST in some short time (a few days), the OST can temporarily be deactivated on the clients using:
+
+    ```console
+    client# lctl set_param osc.fsname-OSTnumber-*.active=0
+    ```
+
+    {% note() %}
+    This setting is only temporary and will be reset if the clients are remounted or rebooted. It needs to be run on all clients.
+    {% end %}
+  2. If there is not expected to be a replacement for this OST in the near future, permanently deactivate it on all clients and the MDS by running the following command on the MGS:
+
+    ```console
+    mgs# lctl conf_param ost_name.osc.active=0
+    ```
     {% note() %}
     A deactivated OST still appears in the file system configuration, though a replacement OST can be created that re-uses the same OST index with the `mkfs.lustre --replace` option, see [Restoring OST Configuration Files](@/03-administration/lustre-maintenance.md#lustremaint-restore_ost).
     {% end %}
     In Lustre 2.16 and later, it is possible to run the command "`lctl del_ost --target *fsname*-OST*xxxx*`" on the MGS to totally remove an OST from the MGS configuration logs. This will cancel the configuration logs for that OST in the client and MDT configuration logs for the named filesystem. This permanently removes the configuration records for that OST from the filesystem, so that it will not be visible on later client and MDT mounts, and should only be run after earlier steps to migrate files off the OST.
-    If the `del_ost` command is not available, the OST configuration records should be found in the startup logs by running the command "`lctl --device MGS llog_print *fsname*-client`" on the MGS (and also "`... *$fsname*-MDT*xxxx*`" for all the MDTs) to list all `attach`, `setup`, `add_osc`, `add_pool`, and other records related to the removed OST(s). Once the `index` value is known for each configuration record, the command "`lctl --device MGS llog_cancel *llog_name* -i *index* `" will drop that record from the configuration log *llog_name*. This is needed for each of `*fsname*-client` and `*fsname*-MDTxxxx` configuration logs so that new mounts will no longer process it. If a whole OSS is being removed, the`add_uuid` records for the OSS should similarly be canceled. ```console mgs# lctl --device MGS llog_print testfs-client | egrep "192.168.10.99@tcp|OST0003" - { index: 135, event: add_uuid, nid: 192.168.10.99@tcp(0x20000c0a80a63), node: 192.168.10.99@tcp } - { index: 136, event: attach, device: testfs-OST0003-osc, type: osc, UUID: testfs-clilov_UUID } - { index: 137, event: setup, device: testfs-OST0003-osc, UUID: testfs-OST0003_UUID, node: 192.168.10.99@tcp } - { index: 138, event: add_osc, device: testfs-clilov, ost: testfs-OST0003_UUID, index: 3, gen: 1 } mgs# lctl --device MGS llog_cancel testfs-client -i 138 mgs# lctl --device MGS llog_cancel testfs-client -i 137 mgs# lctl --device MGS llog_cancel testfs-client -i 136 ```
+    If the `del_ost` command is not available, the OST configuration records should be found in the startup logs by running the command "`lctl --device MGS llog_print *fsname*-client`" on the MGS (and also "`... *$fsname*-MDT*xxxx*`" for all the MDTs) to list all `attach`, `setup`, `add_osc`, `add_pool`, and other records related to the removed OST(s). Once the `index` value is known for each configuration record, the command "`lctl --device MGS llog_cancel *llog_name* -i *index* `" will drop that record from the configuration log *llog_name*. This is needed for each of `*fsname*-client` and `*fsname*-MDTxxxx` configuration logs so that new mounts will no longer process it. If a whole OSS is being removed, the`add_uuid` records for the OSS should similarly be canceled.
+
+    ```console
+    mgs# lctl --device MGS llog_print testfs-client | egrep "192.168.10.99@tcp|OST0003"
+    - { index: 135, event: add_uuid, nid: 192.168.10.99@tcp(0x20000c0a80a63), node: 192.168.10.99@tcp }
+    - { index: 136, event: attach, device: testfs-OST0003-osc, type: osc, UUID: testfs-clilov_UUID }
+    - { index: 137, event: setup, device: testfs-OST0003-osc, UUID: testfs-OST0003_UUID, node: 192.168.10.99@tcp }
+    - { index: 138, event: add_osc, device: testfs-clilov, ost: testfs-OST0003_UUID, index: 3, gen: 1 }
+    mgs# lctl --device MGS llog_cancel testfs-client -i 138
+    mgs# lctl --device MGS llog_cancel testfs-client -i 137
+    mgs# lctl --device MGS llog_cancel testfs-client -i 136
+    ```
 
 ### Backing Up OST Configuration Files {#lustremaint-ydg_pgt_tl}
 
 If the OST device is still accessible, then the Lustre configuration files on the OST should be backed up and saved for future use in order to avoid difficulties when a replacement OST is returned to service. These files rarely change, so they can and should be backed up while the OST is functional and accessible. If the deactivated OST is still available to mount (i.e. has not permanently failed or is unmountable due to severe corruption), an effort should be made to preserve these files.
 
-1. Mount the OST file system. ```console oss# mkdir -p /mnt/ost oss# mount -t ldiskfs /dev/ost_device /mnt/ost ```
-2. Back up the OST configuration files. ```console oss# tar cvf ost_name.tar -C /mnt/ost last_rcvd \ CONFIGS/ O/0/LAST_ID ```
-3. Unmount the OST file system. ```console oss# umount /mnt/ost ```
+1. Mount the OST file system.
+
+  ```console
+  oss# mkdir -p /mnt/ost
+  oss# mount -t ldiskfs /dev/ost_device /mnt/ost
+  ```
+2. Back up the OST configuration files.
+
+  ```console
+  oss# tar cvf ost_name.tar -C /mnt/ost last_rcvd \
+             CONFIGS/ O/0/LAST_ID
+  ```
+3. Unmount the OST file system.
+
+  ```console
+  oss# umount /mnt/ost
+  ```
 
 ### Restoring OST Configuration Files {#lustremaint-restore_ost}
 
@@ -351,24 +423,70 @@ If the original OST is still available, it is best to follow the OST backup and 
 
 To replace an OST that was removed from service due to corruption or hardware failure, the replacement OST needs to be formatted using `mkfs.lustre`, and the Lustre file system configuration should be restored, if available. Any objects stored on the OST will be permanently lost, and files using the OST should be deleted and/or restored from backup.
 
-With Lustre 2.5 and later, it is possible to replace an OST to the same index without restoring the configuration files, using the `--replace` option at format time. ```console oss# mkfs.lustre --ost --reformat --replace --index=old_ost_index \ other_options /dev/new_ost_dev ``` The MDS and OSS will negotiate the `LAST_ID` value for the replacement OST.
+With Lustre 2.5 and later, it is possible to replace an OST to the same index without restoring the configuration files, using the `--replace` option at format time.
+
+```console
+oss# mkfs.lustre --ost --reformat --replace --index=old_ost_index \
+        other_options /dev/new_ost_dev
+```
+
+The MDS and OSS will negotiate the `LAST_ID` value for the replacement OST.
 
 If the OST configuration files were not backed up, due to the OST file system being completely inaccessible, it is still possible to replace the failed OST with a new one at the same OST index.
 
-1. For older versions, format the OST file system without the `--replace` option and restore the saved configuration: ```console oss# mkfs.lustre --ost --reformat --index=old_ost_index \ other_options /dev/new_ost_dev ```
-2. Mount the OST file system. ```console oss# mkdir /mnt/ost oss# mount -t ldiskfs /dev/new_ost_dev /mnt/ost ```
-3. Restore the OST configuration files, if available. ```console oss# tar xvf ost_name.tar -C /mnt/ost ```
+1. For older versions, format the OST file system without the `--replace` option and restore the saved configuration:
+
+  ```console
+  oss# mkfs.lustre --ost --reformat --index=old_ost_index \
+             other_options /dev/new_ost_dev
+  ```
+2. Mount the OST file system.
+
+  ```console
+  oss# mkdir /mnt/ost
+  oss# mount -t ldiskfs /dev/new_ost_dev /mnt/ost
+  ```
+3. Restore the OST configuration files, if available.
+
+  ```console
+  oss# tar xvf ost_name.tar -C /mnt/ost
+  ```
 4. Recreate the OST configuration files, if unavailable.
-  Follow the procedure in [Fixing a Bad LAST_ID on an OST](@/05-troubleshooting/lustre-troubleshooting.md#repair_ost_lastid) to recreate the LAST_ID file for this OST index. The `last_rcvd` file will be recreated when the OST is first mounted using the default parameters, which are normally correct for all file systems. The `CONFIGS/mountdata` file is created by `mkfs.lustre` at format time, but has flags set that request it to register itself with the MGS. It is possible to copy the flags from another working OST (which should be the same): ```console oss1# debugfs -c -R "dump CONFIGS/mountdata /tmp" /dev/other_osdev oss1# scp /tmp/mountdata oss0:/tmp/mountdata oss0# dd if=/tmp/mountdata of=/mnt/ost/CONFIGS/mountdata bs=4 count=1 seek=5 skip=5 conv=notrunc ```
-5. Unmount the OST file system. ```console oss# umount /mnt/ost ```
+  Follow the procedure in [Fixing a Bad LAST_ID on an OST](@/05-troubleshooting/lustre-troubleshooting.md#repair_ost_lastid) to recreate the LAST_ID file for this OST index. The `last_rcvd` file will be recreated when the OST is first mounted using the default parameters, which are normally correct for all file systems. The `CONFIGS/mountdata` file is created by `mkfs.lustre` at format time, but has flags set that request it to register itself with the MGS. It is possible to copy the flags from another working OST (which should be the same):
+
+  ```console
+  oss1# debugfs -c -R "dump CONFIGS/mountdata /tmp" /dev/other_osdev
+  oss1# scp /tmp/mountdata oss0:/tmp/mountdata
+  oss0# dd if=/tmp/mountdata of=/mnt/ost/CONFIGS/mountdata bs=4 count=1 seek=5 skip=5 conv=notrunc
+  ```
+5. Unmount the OST file system.
+
+  ```console
+  oss# umount /mnt/ost
+  ```
 
 ### Returning a Deactivated OST to Service {#lustremaint-ucf_qgt_tl}
 
-If the OST was permanently deactivated, it needs to be reactivated in the MGS configuration. ```console mgs# lctl conf_param ost_name.osc.active=1 ``` If the OST was temporarily deactivated, it needs to be reactivated on the MDS and clients. ```console mds# lctl set_param osp.fsname-OSTnumber-*.active=1 client# lctl set_param osc.fsname-OSTnumber-*.active=1 ```
+If the OST was permanently deactivated, it needs to be reactivated in the MGS configuration.
+
+```console
+mgs# lctl conf_param ost_name.osc.active=1
+```
+
+If the OST was temporarily deactivated, it needs to be reactivated on the MDS and clients.
+
+```console
+mds# lctl set_param osp.fsname-OSTnumber-*.active=1
+client# lctl set_param osc.fsname-OSTnumber-*.active=1
+```
 
 ## Aborting Recovery {#lustremaint-abortRecovery}
 
-You can abort recovery with either the `lctl` utility or by mounting the target with the `abort_recov` option (`mount -o abort_recov`). When starting a target, run: ```console mds# mount -t lustre -L mdt_name -o abort_recov /mount_point ```
+You can abort recovery with either the `lctl` utility or by mounting the target with the `abort_recov` option (`mount -o abort_recov`). When starting a target, run:
+
+```console
+mds# mount -t lustre -L mdt_name -o abort_recov /mount_point
+```
 
 {% note() %}
 The recovery process is blocked until all OSTs are available.
@@ -376,11 +494,45 @@ The recovery process is blocked until all OSTs are available.
 
 ## Determining Which Machine is Serving an OST {#lustremaint-determineOST}
 
-In the course of administering a Lustre file system, you may need to determine which machine is serving a specific OST. It is not as simple as identifying the machine's IP address, as IP is only one of several networking protocols that the Lustre software uses and, as such, LNet does not use IP addresses as node identifiers, but NIDs instead. To identify the NID that is serving a specific OST, run one of the following commands on a client (you do not need to be a root user): ```console client$ lctl get_param osc.fsname-OSTnumber*.ost_conn_uuid ``` For example: ```console client$ lctl get_param osc.*-OST0000*.ost_conn_uuid osc.testfs-OST0000-osc-f1579000.ost_conn_uuid=192.168.20.1@tcp ``` - OR - ```console client$ lctl get_param osc.*.ost_conn_uuid osc.testfs-OST0000-osc-f1579000.ost_conn_uuid=192.168.20.1@tcp osc.testfs-OST0001-osc-f1579000.ost_conn_uuid=192.168.20.1@tcp osc.testfs-OST0002-osc-f1579000.ost_conn_uuid=192.168.20.1@tcp osc.testfs-OST0003-osc-f1579000.ost_conn_uuid=192.168.20.1@tcp osc.testfs-OST0004-osc-f1579000.ost_conn_uuid=192.168.20.1@tcp ```
+In the course of administering a Lustre file system, you may need to determine which machine is serving a specific OST. It is not as simple as identifying the machine's IP address, as IP is only one of several networking protocols that the Lustre software uses and, as such, LNet does not use IP addresses as node identifiers, but NIDs instead. To identify the NID that is serving a specific OST, run one of the following commands on a client (you do not need to be a root user):
+
+```console
+client$ lctl get_param osc.fsname-OSTnumber*.ost_conn_uuid
+```
+
+For example:
+
+```console
+client$ lctl get_param osc.*-OST0000*.ost_conn_uuid
+osc.testfs-OST0000-osc-f1579000.ost_conn_uuid=192.168.20.1@tcp
+```
+
+- OR -
+
+```console
+client$ lctl get_param osc.*.ost_conn_uuid
+osc.testfs-OST0000-osc-f1579000.ost_conn_uuid=192.168.20.1@tcp
+osc.testfs-OST0001-osc-f1579000.ost_conn_uuid=192.168.20.1@tcp
+osc.testfs-OST0002-osc-f1579000.ost_conn_uuid=192.168.20.1@tcp
+osc.testfs-OST0003-osc-f1579000.ost_conn_uuid=192.168.20.1@tcp
+osc.testfs-OST0004-osc-f1579000.ost_conn_uuid=192.168.20.1@tcp
+```
 
 ## Changing the Address of a Failover Node {#lustremaint-ChangeAddrFailoverNode}
 
-To change the address of a failover node (e.g, to use node X instead of node Y), run this command on the OSS/OST partition (depending on which option was used to originally identify the NID): ```console oss# tunefs.lustre --erase-params --servicenode=NID /dev/ost_device ``` or ```console oss# tunefs.lustre --erase-params --failnode=NID /dev/ost_device ``` For more information about the `--servicenode` and `--failnode` options, see [Configuring Failover in a Lustre File System](@/02-installation/configuring-failover.md).
+To change the address of a failover node (e.g, to use node X instead of node Y), run this command on the OSS/OST partition (depending on which option was used to originally identify the NID):
+
+```console
+oss# tunefs.lustre --erase-params --servicenode=NID /dev/ost_device
+```
+
+or
+
+```console
+oss# tunefs.lustre --erase-params --failnode=NID /dev/ost_device
+```
+
+For more information about the `--servicenode` and `--failnode` options, see [Configuring Failover in a Lustre File System](@/02-installation/configuring-failover.md).
 
 ## Separate a combined MGS/MDT {#lustremaint-seperateCombinedMGSMDT}
 

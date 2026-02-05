@@ -382,12 +382,74 @@ class DocBookConverter:
 
     def convert_para(self, elem):
         """Convert a paragraph to Markdown."""
+        # Check if paragraph contains block-level elements
+        block_tags = ('table', 'informaltable', 'itemizedlist', 'orderedlist',
+                      'variablelist', 'screen', 'programlisting', 'figure',
+                      'note', 'warning', 'caution', 'important', 'tip',
+                      'procedure', 'example', 'blockquote')
+        has_block = any(isinstance(c.tag, str) and local_name(c) in block_tags
+                        for c in elem)
+
+        if has_block:
+            # Use block-aware conversion that handles mixed inline/block content
+            return self.convert_para_with_blocks(elem, block_tags)
+
         text = self.convert_inline_text(elem).strip()
         if not text:
             return ''
         # Collapse XML indentation/line breaks to single spaces
         text = re.sub(r'\s+', ' ', text)
         return text
+
+    def convert_para_with_blocks(self, elem, block_tags):
+        """Convert a paragraph containing both inline and block elements."""
+        parts = []
+        inline_parts = []
+
+        # Collect leading text
+        if elem.text:
+            inline_parts.append(elem.text)
+
+        for child in elem:
+            if not isinstance(child.tag, str):
+                if child.tail:
+                    inline_parts.append(child.tail)
+                continue
+
+            local = local_name(child)
+
+            if local in block_tags:
+                # Flush any accumulated inline content
+                if inline_parts:
+                    inline_text = ''.join(inline_parts)
+                    inline_text = re.sub(r'\s+', ' ', inline_text).strip()
+                    if inline_text:
+                        parts.append(inline_text)
+                    inline_parts = []
+
+                # Add the block element
+                result = self.convert_element(child)
+                if result:
+                    parts.append(result)
+
+                # Collect tail text after block element
+                if child.tail:
+                    inline_parts.append(child.tail)
+            else:
+                # Inline element - convert and add to inline parts
+                result = self.convert_inline_element(child, local)
+                inline_parts.append(result)
+                if child.tail:
+                    inline_parts.append(child.tail)
+
+        # Flush any remaining inline content
+        if inline_parts:
+            inline_text = ''.join(inline_parts)
+            inline_text = re.sub(r'\s+', ' ', inline_text).strip()
+            if inline_text:
+                parts.append(inline_text)
+
+        return '\n\n'.join(filter(None, parts))
 
     def convert_simpara(self, elem):
         """Convert a simple paragraph."""
@@ -664,7 +726,16 @@ class DocBookConverter:
             result = self.convert_element(child)
             if result:
                 if first:
-                    parts.append(result)
+                    # For the first child, only the first line is unindented
+                    # Subsequent lines (e.g., nested lists) need indentation
+                    lines = result.split('\n')
+                    if len(lines) > 1:
+                        first_line = lines[0]
+                        rest_lines = '\n'.join('  ' + line if line else ''
+                                               for line in lines[1:])
+                        parts.append(first_line + '\n' + rest_lines)
+                    else:
+                        parts.append(result)
                     first = False
                 else:
                     # Indent continuation paragraphs

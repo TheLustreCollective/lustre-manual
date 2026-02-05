@@ -15,7 +15,10 @@ The process of copying a file into the HSM storage is known as *archive*. Once t
 
 An Agent is a specially designed Lustre client node that mounts the Lustre file system in question. On an Agent, a user space program called a copytool is run to coordinate the archive and restore of files between the Lustre file system and the HSM solution.
 
-Requests to restore a given file are registered and dispatched by a facet on the MDT called the Coordinator. <a id="hsmcopytoolfig"></a> {{ figure(src="/figures/HSM_copytool.png", caption="Overview of the Lustre file system HSM", alt="Overview of the Lustre file system HSM") }}
+Requests to restore a given file are registered and dispatched by a facet on the MDT called the Coordinator.
+
+<a id="hsmcopytoolfig"></a>
+{{ figure(src="/figures/HSM_copytool.png", caption="Overview of the Lustre file system HSM", alt="Overview of the Lustre file system HSM") }}
 
 ## Setup {#hsmsetup}
 

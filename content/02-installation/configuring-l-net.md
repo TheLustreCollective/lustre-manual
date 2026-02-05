@@ -34,7 +34,11 @@ lnetctl cmd subcmd [options]
 
 The following configuration items are managed by the tool:
 
-- Configuring/unconfiguring LNet - Adding/removing/showing Networks - Adding/removing/showing Routes - Enabling/Disabling routing - Configuring Router Buffer Pools
+- Configuring/unconfiguring LNet
+- Adding/removing/showing Networks
+- Adding/removing/showing Routes
+- Enabling/Disabling routing
+- Configuring Router Buffer Pools
 
 ### Configuring LNet {#lnet_config-cli_overview}
 
@@ -95,7 +99,8 @@ lnetctl net add --net tcp2 --if eth0
 {% note() %}
 With the addition of Software based Multi-Rail in Lustre 2.10, the following should be noted:
 
-- --net: no longer needs to be unique since multiple interfaces can be added to the same network. - --if: The same interface per network can be added only once, however, more than one interface can now be specified (separated by a comma) for a node. For example: eth0,eth1,eth2.
+- --net: no longer needs to be unique since multiple interfaces can be added to the same network.
+- --if: The same interface per network can be added only once, however, more than one interface can now be specified (separated by a comma) for a node. For example: eth0,eth1,eth2.
 
 For examples on adding multiple interfaces via `lnetctl net add` and/or YAML, please see [Configuring Multi-Rail](@/03-administration/l-net-multi-rail.md#mrconfiguring)
 {% end %}
@@ -878,11 +883,17 @@ For the `networks`, `ip2nets`, and `routes` options, follow these best practices
 
 Depending on the Linux distribution, commas may need to be escaped using single or double quotes. In the extreme case, the `options` entry would look like this:
 
-```console options lnet'networks="tcp0,elan0"' 'routes="tcp [2,10]@elan0"' ```
+```console
+options
+      lnet'networks="tcp0,elan0"'
+      'routes="tcp [2,10]@elan0"'
+```
 
 Added quotes may confuse some distributions. Messages such as the following may indicate an issue related to added quotes:
 
-```console lnet: Unknown parameter 'networks' ```
+```console
+lnet: Unknown parameter 'networks'
+```
 
 A `'Refusing connection - no matching NID'` message generally points to an error in the LNet module configuration.
 
@@ -899,6 +910,10 @@ options lnet ip2nets="pt10 192.168.0.[89,93]; # comment
 
 This *correct* example shows the required syntax:
 
-```console options lnet ip2nets="pt10 192.168.0.[89,93] \ # comment with semicolon AFTER comment; \ pt11 192.168.0.[92,96] # comment ```
+```console
+options lnet ip2nets="pt10 192.168.0.[89,93] \
+# comment with semicolon AFTER comment; \
+pt11 192.168.0.[92,96] # comment
+```
 
 *Do not add an excessive number of comments.* The Linux kernel limits the length of character strings used in module options (usually to 1KB, but this may differ between vendor kernels). If you exceed this limit, errors result and the specified configuration may not be processed correctly.

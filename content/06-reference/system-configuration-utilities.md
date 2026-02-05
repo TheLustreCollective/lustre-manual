@@ -98,7 +98,12 @@ For example:
 mds# lctl set_param mdt.testfs-MDT0000.identity_upcall=NONE
 ```
 
-Use `-P` option to set parameters permanently. Option `-d `deletes permanent parameters. For example: ```console mgs# lctl set_param -P mdt.testfs-MDT0000.identity_upcall=NONE mgs# lctl set_param -P -d mdt.testfs-MDT0000.identity_upcall ```
+Use `-P` option to set parameters permanently. Option `-d `deletes permanent parameters. For example:
+
+```console
+mgs# lctl set_param -P mdt.testfs-MDT0000.identity_upcall=NONE
+mgs# lctl set_param -P -d mdt.testfs-MDT0000.identity_upcall
+```
 
 Many permanent parameters can be set with the `lctl conf_param` utility. In general, `lctl conf_param` can be used to specify any OBD device parameter settable in a /proc/fs/lustre file. The `lctl conf_param` command must be run on the MGS node, and uses this syntax:
 
@@ -852,7 +857,11 @@ Starts a client for the Lustre file system *chipfs* at mount point */mnt/chip*. 
 mount -t lustre cfs21@tcp0:/chipfs /mnt/chip
 ```
 
-Similar to the above example, but mounting a subdirectory under *chipfs* as a fileset. ```console mount -t lustre cfs21@tcp0:/chipfs/v1_0 /mnt/chipv1_0 ```
+Similar to the above example, but mounting a subdirectory under *chipfs* as a fileset.
+
+```console
+mount -t lustre cfs21@tcp0:/chipfs/v1_0 /mnt/chipv1_0
+```
 
 Starts the Lustre metadata target service from /dev/sda1 on mount point /mnt/test/mdt.
 

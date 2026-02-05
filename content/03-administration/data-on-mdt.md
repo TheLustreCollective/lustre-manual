@@ -40,17 +40,31 @@ The `lfs setstripe` command is used to create DoM files.
 
 #### Command
 
-```console lfs setstripe --component-end|-E end1 --layout|-L mdt \ [--component-end|-E end2 [STRIPE_OPTIONS] ...] <filename> ``` The command above creates a file with the special composite layout, which defines the first component as an MDT component. The MDT component must start from offset 0 and ends at *end1*. The *end1* is also the stripe size of this component, and is limited by the `lod.*.dom_stripesize` of the MDT the file is created on. No other options are required for this component. The rest of the components use the normal syntax for composite files creation.
+```console
+lfs setstripe --component-end|-E end1 --layout|-L mdt \
+        [--component-end|-E end2 [STRIPE_OPTIONS] ...] <filename>
+```
+
+The command above creates a file with the special composite layout, which defines the first component as an MDT component. The MDT component must start from offset 0 and ends at *end1*. The *end1* is also the stripe size of this component, and is limited by the `lod.*.dom_stripesize` of the MDT the file is created on. No other options are required for this component. The rest of the components use the normal syntax for composite files creation.
 
 {% note() %}
-If the next component doesn't specify striping, such as: ```console lfs setstripe -E 1M -L mdt -E EOF <filename> ``` Then that component get its settings from the default filesystem striping.
+If the next component doesn't specify striping, such as:
+
+```console
+lfs setstripe -E 1M -L mdt -E EOF <filename>
+```
+
+Then that component get its settings from the default filesystem striping.
 {% end %}
 
 #### Example
 
 The command below creates a file with a DoM layout. The first component has an `mdt` layout and is placed on the MDT, covering [0, 1M). The second component covers [1M, EOF) and is striped over all available OSTs.
 
-```console client$ lfs setstripe -E 1M -L mdt -E -1 -S 4M -c -1 \ /mnt/lustre/domfile ```
+```console
+client$ lfs setstripe -E 1M -L mdt -E -1 -S 4M -c -1 \
+          /mnt/lustre/domfile
+```
 
 The resulting layout is illustrated by [Resulting file layout](@/03-administration/data-on-mdt.md#dataonmdt-fig-layout1).
 
@@ -228,7 +242,10 @@ The `lfs getstripe` command is used to list the striping/component information f
 
 #### Command
 
-```console lfs getstripe [--component-id|-I [comp_id]] [--layout|-L] \ [--stripe-size|-S] <dirname|filename> ```
+```console
+lfs getstripe [--component-id|-I [comp_id]] [--layout|-L] \
+              [--stripe-size|-S] <dirname|filename>
+```
 
 #### Examples
 
@@ -250,7 +267,18 @@ client$ lfs getstripe -I1 /mnt/lustre/domfile
       lmm_objects:
 ```
 
-Short info about the layout and size of DoM component can be obtained with the use of the `-L` option along with `-S` or `-E` options: ```console client$ lfs getstripe -I1 -L -S /mnt/lustre/domfile lmm_stripe_size: 1048576 lmm_pattern: mdt client$ lfs getstripe -I1 -L -E /mnt/lustre/domfile lcme_extent.e_end: 1048576 lmm_pattern: mdt ``` Both commands return layout type and its size. The stripe size is equal to the extent size of component in case of DoM files, so both can be used to get size on the MDT.
+Short info about the layout and size of DoM component can be obtained with the use of the `-L` option along with `-S` or `-E` options:
+
+```console
+client$ lfs getstripe -I1 -L -S /mnt/lustre/domfile
+      lmm_stripe_size:   1048576
+      lmm_pattern:       mdt
+client$ lfs getstripe -I1 -L -E /mnt/lustre/domfile
+    lcme_extent.e_end:   1048576
+      lmm_pattern:       mdt
+```
+
+Both commands return layout type and its size. The stripe size is equal to the extent size of component in case of DoM files, so both can be used to get size on the MDT.
 
 ### lfs find for DoM files {#domlfsfind}
 
@@ -258,13 +286,43 @@ The `lfs find` command can be used to search the directory tree rooted at the gi
 
 #### Command
 
-```console lfs find <directory|filename> [--layout|-L] [...] ```
+```console
+lfs find <directory|filename> [--layout|-L] [...]
+```
 
 #### Examples
 
-Find all files with DoM layout under directory `/mnt/lustre`: ```console client$ lfs find -L mdt /mnt/lustre /mnt/lustre/domfile /mnt/lustre/domdir /mnt/lustre/domdir/domfile client$ lfs find -L mdt -type f /mnt/lustre /mnt/lustre/domfile /mnt/lustre/domdir/domfile client$ lfs find -L mdt -type d /mnt/lustre /mnt/lustre/domdir ``` By using this command you can find all DoM objects, only DoM files, or only directories with default DoM layout.
+Find all files with DoM layout under directory `/mnt/lustre`:
 
-Find the DoM files/dirs with a particular stripe size: ```console client$ lfs find -L mdt -S -1200K -type f /mnt/lustre /mnt/lustre/domfile /mnt/lustre/domdir/domfile client$ lfs find -L mdt -S +200K -type f /mnt/lustre /mnt/lustre/domfile /mnt/lustre/domdir/domfile ``` The first command finds all DoM files with stripe size less than 1200KB. The second command above does the same for files with a stripe size greater than 200KB. In both cases, all DoM files are found because their DoM size is 1MB.
+```console
+client$ lfs find -L mdt /mnt/lustre
+/mnt/lustre/domfile
+/mnt/lustre/domdir
+/mnt/lustre/domdir/domfile
+
+client$ lfs find -L mdt -type f /mnt/lustre
+/mnt/lustre/domfile
+/mnt/lustre/domdir/domfile
+
+client$ lfs find -L mdt -type d /mnt/lustre
+/mnt/lustre/domdir
+```
+
+By using this command you can find all DoM objects, only DoM files, or only directories with default DoM layout.
+
+Find the DoM files/dirs with a particular stripe size:
+
+```console
+client$ lfs find -L mdt -S -1200K -type f /mnt/lustre
+/mnt/lustre/domfile
+/mnt/lustre/domdir/domfile
+
+client$ lfs find -L mdt -S +200K -type f /mnt/lustre
+/mnt/lustre/domfile
+/mnt/lustre/domdir/domfile
+```
+
+The first command finds all DoM files with stripe size less than 1200KB. The second command above does the same for files with a stripe size greater than 200KB. In both cases, all DoM files are found because their DoM size is 1MB.
 
 ### The dom_stripesize parameter {#dom_stripesize}
 
@@ -272,27 +330,71 @@ The MDT controls the default maximum DoM size on the server via the parameter `d
 
 #### Get Command
 
-```console lctl get_param lod.*MDT<index>*.dom_stripesize ```
+```console
+lctl get_param lod.*MDT<index>*.dom_stripesize
+```
 
 #### Get Examples
 
-The commands below get the maximum allowed DoM size on the server. The final command is an attempt to create a file with a larger size than the parameter setting and correctly fails. ```console mds# lctl get_param lod.*MDT0000*.dom_stripesize lod.lustre-MDT0000-mdtlov.dom_stripesize=1048576 mds# lctl get_param -n lod.*MDT0000*.dom_stripesize 1048576 client$ lfs setstripe -E 2M -L mdt /mnt/lustre/dom2mb Create composite file /mnt/lustre/dom2mb failed. Invalid argument error: setstripe: create composite file '/mnt/lustre/dom2mb' failed: Invalid argument ```
+The commands below get the maximum allowed DoM size on the server. The final command is an attempt to create a file with a larger size than the parameter setting and correctly fails.
+
+```console
+mds# lctl get_param lod.*MDT0000*.dom_stripesize
+lod.lustre-MDT0000-mdtlov.dom_stripesize=1048576
+
+mds# lctl get_param -n lod.*MDT0000*.dom_stripesize
+1048576
+
+client$ lfs setstripe -E 2M -L mdt /mnt/lustre/dom2mb
+Create composite file /mnt/lustre/dom2mb failed. Invalid argument
+error: setstripe: create composite file '/mnt/lustre/dom2mb' failed:
+Invalid argument
+```
 
 #### Temporary Set Command
 
-To temporarily set the value of the parameter, the `lctl set_param` is used: ```console lctl set_param lod.*MDT<index>*.dom_stripesize=<value> ```
+To temporarily set the value of the parameter, the `lctl set_param` is used:
+
+```console
+lctl set_param lod.*MDT<index>*.dom_stripesize=<value>
+```
 
 #### Temporary Set Examples
 
-The example below shows a change to the default DoM limit on the server to 64KB and try to create a file with 1MB DoM size after that. ```console mds# lctl set_param -n lod.*MDT0000*.dom_stripesize=64K mds# lctl get_param -n lod.*MDT0000*.dom_stripesize 65536 client$ lfs setstripe -E 1M -L mdt /mnt/lustre/dom Create composite file /mnt/lustre/dom failed. Invalid argument error: setstripe: create composite file '/mnt/lustre/dom' failed: Invalid argument ```
+The example below shows a change to the default DoM limit on the server to 64KB and try to create a file with 1MB DoM size after that.
+
+```console
+mds# lctl set_param -n lod.*MDT0000*.dom_stripesize=64K
+mds# lctl get_param -n lod.*MDT0000*.dom_stripesize
+65536
+
+client$ lfs setstripe -E 1M -L mdt /mnt/lustre/dom
+Create composite file /mnt/lustre/dom failed. Invalid argument
+error: setstripe: create composite file '/mnt/lustre/dom' failed:
+Invalid argument
+```
 
 #### Persistent Set Command
 
-To persistently set the value of the parameter on a specific MDT, the `lctl set_param -P` command is used: ```console lctl set_param -P lod.fsname-MDTindex.dom_stripesize=value ``` This can also use a wildcard '`*`' for the *index* to apply to all MDTs.
+To persistently set the value of the parameter on a specific MDT, the `lctl set_param -P` command is used:
+
+```console
+lctl set_param -P lod.fsname-MDTindex.dom_stripesize=value
+```
+
+This can also use a wildcard '`*`' for the *index* to apply to all MDTs.
 
 #### Persistent Set Examples
 
-The new value of the parameter is saved in the MGS parameters log permanently: ```console mgs# lctl set_param -P lod.lustre-MDT0000.dom_stripesize=512K mds# lctl get_param -n lod.*MDT0000*.dom_stripesize 524288 ``` and are applied on the matching MDTs within a few seconds.
+The new value of the parameter is saved in the MGS parameters log permanently:
+
+```console
+mgs# lctl set_param -P lod.lustre-MDT0000.dom_stripesize=512K
+mds# lctl get_param -n lod.*MDT0000*.dom_stripesize
+524288
+```
+
+and are applied on the matching MDTs within a few seconds.
 
 ### Disable DoM {#disabledom}
 

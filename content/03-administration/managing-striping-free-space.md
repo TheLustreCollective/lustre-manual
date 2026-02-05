@@ -81,7 +81,9 @@ If the specified OST is inactive or in a degraded mode, the MDS will silently ch
 {% note() %}
 If you pass a `start_ost` value of 0 and a `stripe_count` value of *1*, all files are written to OST 0, until space is exhausted. *This is probably not what you meant to do.* If you only want to adjust the stripe count and keep the other parameters at their default settings, do not specify any of the other parameters:
 
-```console client# lfs setstripe -c stripe_count filename ```
+```console
+client# lfs setstripe -c stripe_count filename
+```
 {% end %}
 
 **`pool_name`**
@@ -168,11 +170,23 @@ Special default striping can be used for files created with `O_APPEND`. Files wi
 
 Sometime there are many OSTs in a filesystem, but it is not always desirable to stripe file to across all OSTs, even if the given `stripe_count=-1` (unlimited). In this case, the per-filesystem tunable parameter `lod.*.max_stripecount` can be used to limit the real stripe count of file to a lower number than the OST count. If `lod.*.max_stripecount` is not 0, and the file `stripe_count=-1`, the real stripe count will be the minimum of the OST count and `max_stripecount`. If `lod.*.max_stripecount=0`, or an explicit stripe count is given for the file, it is ignored.
 
-To set `max_stripecount`, on all MDSes of file system, run: ```console mgs# lctl set_param -P lod.$fsname-MDTxxxx-mdtlov.max_stripecount=<N> ```
+To set `max_stripecount`, on all MDSes of file system, run:
 
-To check `max_stripecount`, run: ```console mds# lctl get_param lod.$fsname-MDTxxxx-mdtlov.max_stripecount ```
+```console
+mgs# lctl set_param -P lod.$fsname-MDTxxxx-mdtlov.max_stripecount=<N>
+```
 
-To reset `max_stripecount`, run: ```console mgs# lctl set_param -P -d lod.$fsname-MDTxxxx-mdtlov.max_stripecount ```
+To check `max_stripecount`, run:
+
+```console
+mds# lctl get_param lod.$fsname-MDTxxxx-mdtlov.max_stripecount
+```
+
+To reset `max_stripecount`, run:
+
+```console
+mgs# lctl set_param -P -d lod.$fsname-MDTxxxx-mdtlov.max_stripecount
+```
 
 ### Creating a File on a Specific OST
 
@@ -230,7 +244,12 @@ lmm_stripe_offset:  0
   2        835487   m0xcbf9f   0
 ```
 
-In this example, the file is located on `obdidx 2`, which corresponds to the OST `lustre-OST0002`. To see which node is serving that OST, run: ```console $ lctl get_param osc.lustre-OST0002-osc.ost_conn_uuid osc.lustre-OST0002-osc.ost_conn_uuid=192.168.20.1@tcp ```
+In this example, the file is located on `obdidx 2`, which corresponds to the OST `lustre-OST0002`. To see which node is serving that OST, run:
+
+```console
+$ lctl get_param osc.lustre-OST0002-osc.ost_conn_uuid
+osc.lustre-OST0002-osc.ost_conn_uuid=192.168.20.1@tcp
+```
 
 ### Inspecting the File Tree
 
@@ -618,7 +637,22 @@ $ lfs getstripe /mnt/testfs/pfldir/pflfile
 ```
 
 {% note() %}
-`lfs setstripe --component-add/del` can't be run on a directory, because the default layout in directory is like a config, which can be arbitrarily changed by `lfs setstripe`, while the layout of a file may have data (OST objects) attached. If you want to delete the default layout in a directory, run `lfs setstripe -d *dirname*` to return the directory to the filesystem-wide defaults, like: ```console $ lfs setstripe -d /mnt/testfs/pfldir $ lfs getstripe -d /mnt/testfs/pfldir /mnt/testfs/pfldir stripe_count: 1 stripe_size: 1048576 stripe_offset: -1 /mnt/testfs/pfldir/commonfile lmm_stripe_count: 1 lmm_stripe_size: 1048576 lmm_pattern: 1 lmm_layout_gen: 0 lmm_stripe_offset: 0 obdidx objid objid group 2 9 0x9 0 ```
+`lfs setstripe --component-add/del` can't be run on a directory, because the default layout in directory is like a config, which can be arbitrarily changed by `lfs setstripe`, while the layout of a file may have data (OST objects) attached. If you want to delete the default layout in a directory, run `lfs setstripe -d *dirname*` to return the directory to the filesystem-wide defaults, like:
+
+```console
+$ lfs setstripe -d /mnt/testfs/pfldir
+$ lfs getstripe -d /mnt/testfs/pfldir
+/mnt/testfs/pfldir
+stripe_count:  1 stripe_size:   1048576 stripe_offset: -1
+/mnt/testfs/pfldir/commonfile
+lmm_stripe_count:  1
+lmm_stripe_size:   1048576
+lmm_pattern:       1
+lmm_layout_gen:    0
+lmm_stripe_offset: 0
+	obdidx		 objid		 objid		 group
+	     2	             9	          0x9	             0
+```
 {% end %}
 
 ### `lfs migrate`
@@ -1100,7 +1134,14 @@ The `-z` option is added to specify the size of the region which is granted to t
 
 **Example**
 
-The following command creates 2 pairs of extendable and extension components: ```console # lfs setstripe -E 1G -z 64M -E -1 -z 256M /mnt/lustre/file ``` <a id="managinglayout-fig-sel_createfile"></a> {{ figure(src="/figures/SEL_Createfile.png", caption="Example: create a SEL file", alt="Example: create a SEL file") }}
+The following command creates 2 pairs of extendable and extension components:
+
+```console
+# lfs setstripe -E 1G -z 64M -E -1 -z 256M /mnt/lustre/file
+```
+
+<a id="managinglayout-fig-sel_createfile"></a>
+{{ figure(src="/figures/SEL_Createfile.png", caption="Example: create a SEL file", alt="Example: create a SEL file") }}
 
 {% note() %}
 As usual, only the first PFL component is instantiated at the creation time, thus it is immediately extended to the extension size (64M for the first component), whereas the third component is left zero-length.
@@ -1586,7 +1627,15 @@ Both the `--foreign` and `--xattr|-x` options are mandatory. The `<foreign_type>
 
 **Example**
 
-The following command creates a foreign file of "none" type and with "foo@bar" LOV content and specific mode and flags: ```console # lfs setstripe --foreign=none --flags=0xda08 --mode=0640 \ --xattr=foo@bar /mnt/lustre/file ``` <a id="managinglayout-fig-foreign_createfile"></a> {{ figure(src="/figures/Foreign_Createfile.png", caption="Example: create a foreign file", alt="Example: create a foreign file") }}
+The following command creates a foreign file of "none" type and with "foo@bar" LOV content and specific mode and flags:
+
+```console
+# lfs setstripe --foreign=none --flags=0xda08 --mode=0640 \
+--xattr=foo@bar /mnt/lustre/file
+```
+
+<a id="managinglayout-fig-foreign_createfile"></a>
+{{ figure(src="/figures/Foreign_Createfile.png", caption="Example: create a foreign file", alt="Example: create a foreign file") }}
 
 ### `lfs get[dir]stripe`
 
@@ -1654,7 +1703,11 @@ The `--foreign[=<foreign_type>]` option has been added to specify that all [!,bu
 
 To optimize file system performance, the MDT assigns file stripes to OSTs based on two allocation algorithms. The *round-robin* allocator gives preference to location (spreading out stripes across OSSs to increase network bandwidth utilization) and the weighted allocator gives preference to available space (balancing loads across OSTs). Threshold and weighting factors for these two algorithms can be adjusted by the user. The MDT reserves 0.1 percent of total OST space and 32 inodes for each OST. The MDT stops object allocation for the OST if available space is less than reserved or the OST has fewer than 32 free inodes. The MDT starts object allocation when available space is twice as big as the reserved space and the OST has more than 64 free inodes. Note, clients could append existing files no matter what object allocation state is.
 
-The reserved space for each OST can be adjusted by the user. Use the `lctl set_param` command, for example the next command reserve 1GB space for all OSTs. ```console lctl set_param -P osp.*.reserved_mb_low=1024 ```
+The reserved space for each OST can be adjusted by the user. Use the `lctl set_param` command, for example the next command reserve 1GB space for all OSTs.
+
+```console
+lctl set_param -P osp.*.reserved_mb_low=1024
+```
 
 This section describes how to check available free space on disks and how free space is allocated. It then describes how to set the threshold and weighting factors for the allocation algorithms.
 
@@ -1721,7 +1774,12 @@ filesystem summary:     2.21M       41.9k     2.17M   1%  /mnt/lustre[OST:2]
 Two stripe allocation methods are provided:
 
 - **Round-robin allocator** - When the OSTs have approximately the same amount of free space, the round-robin allocator alternates stripes between OSTs on different OSSs, so the OST used for stripe 0 of each file is evenly distributed among OSTs, regardless of the stripe count. In a simple example with eight OSTs numbered 0-7, objects would be allocated like this:
-  ```console File 1: OST1, OST2, OST3, OST4 File 2: OST5, OST6, OST7 File 3: OST0, OST1, OST2, OST3, OST4, OST5 File 4: OST6, OST7, OST0 ```
+  ```console
+  File 1: OST1, OST2, OST3, OST4
+  File 2: OST5, OST6, OST7
+  File 3: OST0, OST1, OST2, OST3, OST4, OST5
+  File 4: OST6, OST7, OST0
+  ```
   Here are several more sample round-robin stripe orders (each letter represents a different OST on a single OSS):
   {% table(widths="50,50") %}
   |  |  |
@@ -1736,7 +1794,11 @@ Two stripe allocation methods are provided:
 
 The allocation method is determined by the amount of free-space imbalance on the OSTs. When free space is relatively balanced across OSTs, the faster round-robin allocator is used, which maximizes network balancing. The weighted allocator is used when any two OSTs are out of balance by more than the specified threshold (17% by default). The threshold between the two allocation methods is defined by the `qos_threshold_rr` parameter.
 
-To temporarily set the `qos_threshold_rr` to `25`, enter the folowing on each MDS: ```console mds# lctl set_param lod.fsname*.qos_threshold_rr=25 ```
+To temporarily set the `qos_threshold_rr` to `25`, enter the folowing on each MDS:
+
+```console
+mds# lctl set_param lod.fsname*.qos_threshold_rr=25
+```
 
 ### Adjusting the Weighting Between Free Space and Location
 
@@ -1760,7 +1822,11 @@ Individual files can only be striped over a finite number of OSTs, based on the 
 
 Lustre inodes use an extended attribute to record on which OST each object is located, and the identifier each object on that OST. The size of the extended attribute is a function of the number of stripes.
 
-If using an ldiskfs-based MDT, the maximum number of OSTs over which files can be striped can been raised to 2000 by enabling the `ea_inode` feature on the MDT: ```console tune2fs -O ea_inode /dev/mdtdev ```
+If using an ldiskfs-based MDT, the maximum number of OSTs over which files can be striped can been raised to 2000 by enabling the `ea_inode` feature on the MDT:
+
+```console
+tune2fs -O ea_inode /dev/mdtdev
+```
 
 {% note() %}
 Since Lustre 2.13 the `ea_inode` feature is enabled by default on all newly formatted ldiskfs MDT filesystems.

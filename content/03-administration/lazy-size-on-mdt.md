@@ -31,7 +31,11 @@ The `lfs getsom` command lists file attributes that are stored on the MDT. `lfs 
 
 #### lfs getsom Command
 
-```console lfs getsom [-s] [-b] [-f] <filename> ``` The various `lfs getsom` options are listed and described below.
+```console
+lfs getsom [-s] [-b] [-f] <filename>
+```
+
+The various `lfs getsom` options are listed and described below.
 
 {% table(widths="30,70") %}
 | **Option** | **Description** |

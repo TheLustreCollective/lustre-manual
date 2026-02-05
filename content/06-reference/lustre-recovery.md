@@ -69,7 +69,9 @@ To force an OST recovery, unmount the OST and then mount it again. If the OST wa
 {% note() %}
 If you know an OST will not recover a previously-connected client (if, for example, the client has crashed), you can manually abort the recovery using this command:
 
-```console oss# lctl --device lustre_device_number abort_recovery ```
+```console
+oss# lctl --device lustre_device_number abort_recovery
+```
 
 To determine an OST's device number and device name, run the `lctl dl` command. Sample `lctl dl` command output is shown below:
 

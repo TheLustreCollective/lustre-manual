@@ -42,18 +42,37 @@ The Lustre file system must be set up with high-availability (HA) software to en
 
 To prepare a Lustre file system to be configured and managed as an HA system by a third-party HA application, each storage target (MGT, MGS, OST) must be associated with a second node to create a failover pair. This configuration information is then communicated by the MGS to a client when the client mounts the file system.
 
-The per-target configuration is relayed to the MGS at mount time. Some rules related to this are: - When a target is *initially* mounted, the MGS reads the configuration information from the target (such as mgt vs. ost, failnode, fsname) to configure the target into a Lustre file system. If the MGS is reading the initial mount configuration, the mounting node becomes that target's "primary" node. - When a target is **subsequently** mounted, the MGS reads the current configuration from the target and, as needed, will reconfigure the MGS database target information
+The per-target configuration is relayed to the MGS at mount time. Some rules related to this are:
 
-When the target is formatted using the `mkfs.lustre` command, the failover service node(s) for the target are designated using the `--servicenode` option. In the example below, an OST with index `0` in the file system `testfs` is formatted with two service nodes designated to serve as a failover pair: ```console mkfs.lustre --reformat --ost --fsname testfs --mgsnode=192.168.10.1@o3ib \ --index=0 --servicenode=192.168.10.7@o2ib \ --servicenode=192.168.10.8@o2ib \ /dev/sdb ```
+- When a target is *initially* mounted, the MGS reads the configuration information from the target (such as mgt vs. ost, failnode, fsname) to configure the target into a Lustre file system. If the MGS is reading the initial mount configuration, the mounting node becomes that target's "primary" node.
+- When a target is **subsequently** mounted, the MGS reads the current configuration from the target and, as needed, will reconfigure the MGS database target information
+
+When the target is formatted using the `mkfs.lustre` command, the failover service node(s) for the target are designated using the `--servicenode` option. In the example below, an OST with index `0` in the file system `testfs` is formatted with two service nodes designated to serve as a failover pair:
+
+```console
+mkfs.lustre --reformat --ost --fsname testfs --mgsnode=192.168.10.1@o3ib \
+              --index=0 --servicenode=192.168.10.7@o2ib \
+              --servicenode=192.168.10.8@o2ib \
+              /dev/sdb
+```
 
 More than two potential service nodes can be designated for a target. The target can then be mounted on any of the designated service nodes.
 
 When HA is configured on a storage target, the Lustre software enables multi-mount protection (MMP) on that storage target. MMP prevents multiple nodes from simultaneously mounting and thus corrupting the data on the target. For more about MMP, see [Lustre File System Failover and Multiple-Mount Protection](@/03-administration/managing-failover.md).
 
-If the MGT has been formatted with multiple service nodes designated, this information must be conveyed to the Lustre client in the mount command used to mount the file system. In the example below, NIDs for two MGSs that have been designated as service nodes for the MGT are specified in the mount command executed on the client: ```console mount -t lustre 10.10.120.1@tcp1:10.10.120.2@tcp1:/testfs /lustre/testfs ```
+If the MGT has been formatted with multiple service nodes designated, this information must be conveyed to the Lustre client in the mount command used to mount the file system. In the example below, NIDs for two MGSs that have been designated as service nodes for the MGT are specified in the mount command executed on the client:
+
+```console
+mount -t lustre 10.10.120.1@tcp1:10.10.120.2@tcp1:/testfs /lustre/testfs
+```
 
 When a client mounts the file system, the MGS provides configuration information to the client for the MDT(s) and OST(s) in the file system along with the NIDs for all service nodes associated with each target and the service node on which the target is mounted. Later, when the client attempts to access data on a target, it will try the NID for each specified service node until it connects to the target.
 
 ## Administering Failover in a Lustre File System {#administering_failover}
 
-For additional information about administering failover features in a Lustre file system, see: - [Specifying Failout/Failover Mode for OSTs](@/03-administration/lustre-operations.md#failover_ost) - [Specifying NIDs and Failover](@/03-administration/lustre-operations.md#failover_nids) - [Changing the Address of a Failover Node](@/03-administration/lustre-maintenance.md#lustremaint-ChangeAddrFailoverNode) - [mkfs.lustre](@/06-reference/system-configuration-utilities.md#mkfs-lustre)
+For additional information about administering failover features in a Lustre file system, see:
+
+- [Specifying Failout/Failover Mode for OSTs](@/03-administration/lustre-operations.md#failover_ost)
+- [Specifying NIDs and Failover](@/03-administration/lustre-operations.md#failover_nids)
+- [Changing the Address of a Failover Node](@/03-administration/lustre-maintenance.md#lustremaint-ChangeAddrFailoverNode)
+- [mkfs.lustre](@/06-reference/system-configuration-utilities.md#mkfs-lustre)

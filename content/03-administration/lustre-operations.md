@@ -98,18 +98,42 @@ Please note that the `-a -t lustre` in the commands below is not the name of a f
   On each client node, unmount the filesystem on that client using the `umount` command:
   `umount -a -t lustre`
   The example below shows the unmount of the `testfs` filesystem on a client node:
-  ```console [root@client1 ~]# mount -t lustre XXX.XXX.0.11@tcp:/testfs on /mnt/testfs type lustre (rw,lazystatfs) [root@client1 ~]# umount -a -t lustre [154523.177714] Lustre: Unmounted testfs-client ```
+  ```console
+  [root@client1 ~]# mount -t lustre
+  XXX.XXX.0.11@tcp:/testfs on /mnt/testfs type lustre (rw,lazystatfs)
+
+  [root@client1 ~]# umount -a -t lustre
+  [154523.177714] Lustre: Unmounted testfs-client
+  ```
 2. Unmount the MDT and MGT
   On the MGS and MDS node(s), run the `umount` command:
   `umount -a -t lustre`
   The example below shows the unmount of the MDT and MGT for the `testfs` filesystem on a combined MGS/MDS:
-  ```console [root@mds1 ~]# mount -t lustre /dev/sda on /mnt/mgt type lustre (ro) /dev/sdb on /mnt/mdt type lustre (ro) [root@mds1 ~]# umount -a -t lustre [155263.566230] Lustre: Failing over testfs-MDT0000 [155263.775355] Lustre: server umount testfs-MDT0000 complete [155269.843862] Lustre: server umount MGS complete ```
+  ```console
+  [root@mds1 ~]# mount -t lustre
+  /dev/sda on /mnt/mgt type lustre (ro)
+  /dev/sdb on /mnt/mdt type lustre (ro)
+
+  [root@mds1 ~]# umount -a -t lustre
+  [155263.566230] Lustre: Failing over testfs-MDT0000
+  [155263.775355] Lustre: server umount testfs-MDT0000 complete
+  [155269.843862] Lustre: server umount MGS complete
+  ```
   For a seperate MGS and MDS, the same command is used, first on the MDS and then followed by the MGS.
 3. Unmount all the OSTs
   On each OSS node, use the `umount` command:
   `umount -a -t lustre`
   The example below shows the unmount of all OSTs for the `testfs` filesystem on server `OSS1`:
-  ```console [root@oss1 ~]# mount |grep lustre /dev/sda on /mnt/ost0 type lustre (ro) /dev/sdb on /mnt/ost1 type lustre (ro) /dev/sdc on /mnt/ost2 type lustre (ro) [root@oss1 ~]# umount -a -t lustre Lustre: Failing over testfs-OST0002 Lustre: server umount testfs-OST0002 complete ```
+  ```console
+  [root@oss1 ~]# mount |grep lustre
+  /dev/sda on /mnt/ost0 type lustre (ro)
+  /dev/sdb on /mnt/ost1 type lustre (ro)
+  /dev/sdc on /mnt/ost2 type lustre (ro)
+
+  [root@oss1 ~]# umount -a -t lustre
+  Lustre: Failing over testfs-OST0002
+  Lustre: server umount testfs-OST0002 complete
+  ```
 
 For unmount command syntax for a single OST, MDT, or MGT target please refer to [Unmounting a Specific Target on a Server](@/03-administration/lustre-operations.md#umountTarget)
 
@@ -161,7 +185,9 @@ Before running this command, unmount all OSTs that will be affected by a change 
 {% note() %}
 After initial file system configuration, use the `tunefs.lustre` utility to change the mode. For example, to set the `failout` mode, run:
 
-```console # tunefs.lustre --param failover.mode=failout /dev/ost_device ```
+```console
+# tunefs.lustre --param failover.mode=failout /dev/ost_device
+```
 {% end %}
 
 ## Handling Degraded OST RAID Arrays {#degraded_ost}
@@ -200,7 +226,9 @@ Lustre supports multiple file systems on a single MGS. With a single MGS fsnames
 
 By default, the `mkfs.lustre` command creates a file system named `lustre`. To specify a different file system name (limited to 8 characters) at format time, use the `--fsname` option:
 
-```console oss# mkfs.lustre --fsname=file_system_name ```
+```console
+oss# mkfs.lustre --fsname=file_system_name
+```
 
 {% note() %}
 The MDT, OSTs and clients in the new file system must use the same file system name (prepended to the device name). For example, for a new file system named `foo`, the MDT and two OSTs would be named `foo-MDT0000`, `foo-OST0000`, and `foo-OST0001`.
@@ -267,16 +295,52 @@ client$ lfs mkdir -i mdt_index /mount_point/remote_dir
 This command will allocate the sub-directory `remote_dir` onto the MDT with index `mdt_index`. For more information on adding additional MDTs and `mdt_index` see [addmdtindex](@/02-installation/configuring-lustre.md#addmdtindex).
 
 {% warning() %}
-An administrator can allocate remote sub-directories to separate MDTs. Creating remote sub-directories in parent directories not hosted on MDT0000 is not recommended. This is because the failure of the parent MDT will leave the namespace below it inaccessible. For this reason, by default it is only possible to create remote sub-directories off MDT0000. To relax this restriction and enable remote sub-directories off any MDT, an administrator must issue the following command on the MGS: ```console mgs# lctl set_param -P mdt.fsname-MDT*.enable_remote_dir=1 ``` For Lustre filesystem 'scratch', the command executed is: ```console mgs# lctl set_param -P mdt.scratch-*.enable_remote_dir=1 ``` To verify the configuration setting execute the following command on any MDS: ```console mds# lctl get_param mdt.*.enable_remote_dir ```
+An administrator can allocate remote sub-directories to separate MDTs. Creating remote sub-directories in parent directories not hosted on MDT0000 is not recommended. This is because the failure of the parent MDT will leave the namespace below it inaccessible. For this reason, by default it is only possible to create remote sub-directories off MDT0000. To relax this restriction and enable remote sub-directories off any MDT, an administrator must issue the following command on the MGS:
+
+```console
+mgs# lctl set_param -P mdt.fsname-MDT*.enable_remote_dir=1
+```
+
+For Lustre filesystem 'scratch', the command executed is:
+
+```console
+mgs# lctl set_param -P mdt.scratch-*.enable_remote_dir=1
+```
+
+To verify the configuration setting execute the following command on any MDS:
+
+```console
+mds# lctl get_param mdt.*.enable_remote_dir
+```
 {% end %}
 
-With Lustre software version 2.8, a new tunable is available to allow users with a specific group ID to create and delete remote and striped directories. This tunable is `enable_remote_dir_gid`. For example, setting this parameter to the 'wheel' or 'admin' group ID allows users with that GID to create and delete remote and striped directories. Setting this parameter to `-1` on MDT0000 to permanently allow any non-root users create and delete remote and striped directories. On the MGS execute the following command: ```console mgs# lctl set_param -P mdt.fsname-*.enable_remote_dir_gid=-1 ``` For the Lustre filesystem 'scratch', the commands expands to: ```console mgs# lctl set_param -P mdt.scratch-*.enable_remote_dir_gid=-1 ``` The change can be verified by executing the following command on every MDS: ```console mds# lctl get_param mdt.*.enable_remote_dir_gid ```
+With Lustre software version 2.8, a new tunable is available to allow users with a specific group ID to create and delete remote and striped directories. This tunable is `enable_remote_dir_gid`. For example, setting this parameter to the 'wheel' or 'admin' group ID allows users with that GID to create and delete remote and striped directories. Setting this parameter to `-1` on MDT0000 to permanently allow any non-root users create and delete remote and striped directories. On the MGS execute the following command:
+
+```console
+mgs# lctl set_param -P mdt.fsname-*.enable_remote_dir_gid=-1
+```
+
+For the Lustre filesystem 'scratch', the commands expands to:
+
+```console
+mgs# lctl set_param -P mdt.scratch-*.enable_remote_dir_gid=-1
+```
+
+The change can be verified by executing the following command on every MDS:
+
+```console
+mds# lctl get_param mdt.*.enable_remote_dir_gid
+```
 
 ## Creating a directory striped across multiple MDTs {#lfsmkdirdne2}
 
 The Lustre 2.8 DNE feature enables files in a single large directory to be distributed across multiple MDTs (a *striped directory*), if there are mutliple MDTs added to the filesystem, see [Adding a New MDT to a Lustre File System](@/03-administration/lustre-maintenance.md#lustremaint-adding_new_mdt). The result is that metadata requests for files in a single large striped directory are serviced by multiple MDTs and metadata service load is distributed over all the MDTs that service a given directory. By distributing metadata service load over multiple MDTs, performance of very large directories can be improved beyond the limit of one MDT. Normally, all files in a directory must be created on a single MDT.
 
-This command to stripe a directory over *mdt_count* MDTs is: ```console client$ lfs mkdir -c mdt_count /mount_point/new_directory ```
+This command to stripe a directory over *mdt_count* MDTs is:
+
+```console
+client$ lfs mkdir -c mdt_count /mount_point/new_directory
+```
 
 The striped directory feature is most useful for distributing a single large directory (50k entries or more) across multiple MDTs. This should be used with discretion since creating and removing striped directories incurs more overhead than non-striped directories.
 
@@ -288,7 +352,11 @@ If the starting MDT is not specified when creating a new directory, this directo
 client$ lfs mkdir -c 1 -i -1 dir1
 ```
 
-Alternatively, if a default directory stripe is set on a directory, the subsequent use of `mkdir` for subdirectories in *dir1* will have the same effect: ```console client$ lfs setdirstripe -D -c 1 -i -1 dir1 ```
+Alternatively, if a default directory stripe is set on a directory, the subsequent use of `mkdir` for subdirectories in *dir1* will have the same effect:
+
+```console
+client$ lfs setdirstripe -D -c 1 -i -1 dir1
+```
 
 The policy is:
 
@@ -297,11 +365,23 @@ The policy is:
 
 Sometime there are many MDTs. But it is not always desirable to stripe a directory across all MDTs, even if the directory default `stripe_count=-1` (unlimited). In this case, the per-filesystem tunable parameter `lod.*.max_mdt_stripecount` can be used to limit the actual stripe count of directory to fewer than the full MDT count. If `lod.*.max_mdt_stripecount` is not 0, and the directory `stripe_count=-1`, the real directory stripe count will be the minimum of the number of MDTs and `max_mdt_stripecount`. If `lod.*.max_mdt_stripecount=0`, or an explicit stripe count is given for the directory, it is ignored.
 
-To set `max_mdt_stripecount`, on all MDSes of file system, run: ```console mgs# lctl set_param -P lod.$fsname-MDTxxxx-mdtlov.max_mdt_stripecount=<N> ```
+To set `max_mdt_stripecount`, on all MDSes of file system, run:
 
-To check `max_mdt_stripecount`, run: ```console mds# lctl get_param lod.$fsname-MDTxxxx-mdtlov.max_mdt_stripecount ```
+```console
+mgs# lctl set_param -P lod.$fsname-MDTxxxx-mdtlov.max_mdt_stripecount=<N>
+```
 
-To reset `max_mdt_stripecount`, run: ```console mgs# lctl set_param -P -d lod.$fsname-MDTxxxx-mdtlov.max_mdt_stripecount ```
+To check `max_mdt_stripecount`, run:
+
+```console
+mds# lctl get_param lod.$fsname-MDTxxxx-mdtlov.max_mdt_stripecount
+```
+
+To reset `max_mdt_stripecount`, run:
+
+```console
+mgs# lctl set_param -P -d lod.$fsname-MDTxxxx-mdtlov.max_mdt_stripecount
+```
 
 ### Filesystem-wide default directory striping {#fsdefaultlmv}
 
@@ -325,9 +405,27 @@ client$ lfs setdirstripe -D -i 0 -c 1 --max-inherit 0 <mountpoint>
 
 ## Default Dir Stripe Policy {#default_dir_stripe_policy}
 
-If default dir stripe policy is set to a directory, it will be applied to sub directories created later. For example: ```console $ mkdir testdir1 $ lfs setdirstripe testdir1 -D -c 2 $ lfs getdirstripe testdir1 -D lmv_stripe_count: 2 lmv_stripe_offset: -1 lmv_hash_type: none lmv_max_inherit: 3 lmv_max_inherit_rr: 0 $ mkdir dir1/subdir1 $ lfs getdirstripe testdir1/subdir1 lmv_stripe_count: 2 lmv_stripe_offset: 0 lmv_hash_type: crush mdtidx FID[seq:oid:ver] 0 [0x200000400:0x2:0x0] 1 [0x240000401:0x2:0x0] ```
+If default dir stripe policy is set to a directory, it will be applied to sub directories created later. For example:
 
-Default dir stripe can be inherited by sub directory. This behavior is controlled by `lmv_max_inherit` parameter. If `lmv_max_inherit` is 0 or 1, sub directory stops to inherit default dir stripe policy. Or sub directory decreases its parent's `lmv_max_inherit` and uses it as its own `lmv_max_inherit`. -1 is special because it means unlimited. For example: ```console $ lfs getdirstripe testdir1/subdir1 -D lmv_stripe_count: 2 lmv_stripe_offset: -1 lmv_hash_type: none lmv_max_inherit: 2 lmv_max_inherit_rr: 0 ```
+```console
+$ mkdir testdir1
+$ lfs setdirstripe testdir1 -D -c 2
+$ lfs getdirstripe testdir1 -D
+lmv_stripe_count: 2 lmv_stripe_offset: -1 lmv_hash_type: none lmv_max_inherit: 3 lmv_max_inherit_rr: 0
+$ mkdir dir1/subdir1
+$ lfs getdirstripe testdir1/subdir1
+lmv_stripe_count: 2 lmv_stripe_offset: 0 lmv_hash_type: crush
+mdtidx       FID[seq:oid:ver]
+     0       [0x200000400:0x2:0x0]
+     1       [0x240000401:0x2:0x0]
+```
+
+Default dir stripe can be inherited by sub directory. This behavior is controlled by `lmv_max_inherit` parameter. If `lmv_max_inherit` is 0 or 1, sub directory stops to inherit default dir stripe policy. Or sub directory decreases its parent's `lmv_max_inherit` and uses it as its own `lmv_max_inherit`. -1 is special because it means unlimited. For example:
+
+```console
+$ lfs getdirstripe testdir1/subdir1 -D
+lmv_stripe_count: 2 lmv_stripe_offset: -1 lmv_hash_type: none lmv_max_inherit: 2 lmv_max_inherit_rr: 0
+```
 
 `lmv_max_inherit` can be set explicitly with `--max-inherit` option in `lfs setdirstripe -D` command. If the max-inherit value is not specified, the default value is -1 when `stripe_count` is 0 or 1. For other values of `stripe_count`, the default value is 3.
 
@@ -606,8 +704,34 @@ To copy the contents of an existing OST to a new OST (or an old MDT to a new MDT
 Use this procedure to identify the file containing a given object on a given OST.
 
 1. On the OST (as root), run `debugfs` to display the file identifier ( `FID`) of the file associated with the object.
-  For example, if the object is `34976` on `/dev/lustre/ost_test2`, the debug command is: ```console # debugfs -c -R "stat /O/0/d$((34976 % 32))/34976" /dev/lustre/ost_test2 ```
-  The command output is: ```console debugfs 1.45.6.wc1 (20-Mar-2020) /dev/lustre/ost_test2: catastrophic mode - not reading inode or group bitmaps Inode: 352365 Type: regular Mode: 0666 Flags: 0x80000 Generation: 2393149953 Version: 0x0000002a:00005f81 User: 1000 Group: 1000 Size: 260096 File ACL: 0 Directory ACL: 0 Links: 1 Blockcount: 512 Fragment: Address: 0 Number: 0 Size: 0 ctime: 0x4a216b48:00000000 -- Sat May 30 13:22:16 2009 atime: 0x4a216b48:00000000 -- Sat May 30 13:22:16 2009 mtime: 0x4a216b48:00000000 -- Sat May 30 13:22:16 2009 crtime: 0x4a216b3c:975870dc -- Sat May 30 13:22:04 2009 Size of extra inode fields: 24 Extended attributes stored in inode body: fid = "b9 da 24 00 00 00 00 00 6a fa 0d 3f 01 00 00 00 eb 5b 0b 00 00 00 0000 00 00 00 00 00 00 00 00 " (32) fid: objid=34976 seq=0 parent=[0x200000400:0x122:0x0] stripe=1 EXTENTS: (0-64):4620544-4620607 ```
+  For example, if the object is `34976` on `/dev/lustre/ost_test2`, the debug command is:
+
+  ```console
+  # debugfs -c -R "stat /O/0/d$((34976 % 32))/34976" /dev/lustre/ost_test2
+  ```
+  The command output is:
+
+  ```console
+  debugfs 1.45.6.wc1 (20-Mar-2020)
+  /dev/lustre/ost_test2: catastrophic mode - not reading inode or group bitmaps
+  Inode: 352365   Type: regular    Mode:  0666   Flags: 0x80000
+  Generation: 2393149953    Version: 0x0000002a:00005f81
+  User:  1000   Group:  1000   Size: 260096
+  File ACL: 0    Directory ACL: 0
+  Links: 1   Blockcount: 512
+  Fragment:  Address: 0    Number: 0    Size: 0
+  ctime: 0x4a216b48:00000000 -- Sat May 30 13:22:16 2009
+  atime: 0x4a216b48:00000000 -- Sat May 30 13:22:16 2009
+  mtime: 0x4a216b48:00000000 -- Sat May 30 13:22:16 2009
+  crtime: 0x4a216b3c:975870dc -- Sat May 30 13:22:04 2009
+  Size of extra inode fields: 24
+  Extended attributes stored in inode body:
+    fid = "b9 da 24 00 00 00 00 00 6a fa 0d 3f 01 00 00 00 eb 5b 0b 00 00 00 0000
+  00 00 00 00 00 00 00 00 " (32)
+    fid: objid=34976 seq=0 parent=[0x200000400:0x122:0x0] stripe=1
+  EXTENTS:
+  (0-64):4620544-4620607
+  ```
 2. The parent FID will be of the form `[0x200000400:0x122:0x0]` and can be resolved directly using the command `lfs fid2path [0x200000404:0x122:0x0] /mnt/lustre` on any Lustre client, and the process is complete.
 3. In cases of an upgraded 1.x inode (if the first part of the FID is below 0x200000400), the MDT inode number is `0x24dab9` and generation `0x3f0dfa6a` and the pathname can also be resolved using `debugfs`.
 4. On the MDS (as root), use `debugfs` to find the file associated with the inode:

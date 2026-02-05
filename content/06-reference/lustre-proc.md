@@ -35,11 +35,35 @@ Some examples are shown below:
   ```
   In this example, information about OST connections available on a client is displayed (indicated by "osc"). Each of these connections may have numerous sub-parameters as well.
 
-- To see multiple levels of parameters, use multiple wildcards: ```console # lctl list_param osc.*.* osc.testfs-OST0000-osc-ffff881071d5cc00.active osc.testfs-OST0000-osc-ffff881071d5cc00.blocksize osc.testfs-OST0000-osc-ffff881071d5cc00.checksum_type osc.testfs-OST0000-osc-ffff881071d5cc00.checksums osc.testfs-OST0000-osc-ffff881071d5cc00.connect_flags osc.testfs-OST0000-osc-ffff881071d5cc00.contention_seconds osc.testfs-OST0000-osc-ffff881071d5cc00.cur_dirty_bytes ... osc.testfs-OST0000-osc-ffff881071d5cc00.rpc_stats ```
+- To see multiple levels of parameters, use multiple wildcards:
 
-- To see a specific subset of parameters, use braces, like: ```console # lctl list_param osc.*.{checksum,connect}* osc.testfs-OST0000-osc-ffff881071d5cc00.checksum_type osc.testfs-OST0000-osc-ffff881071d5cc00.checksums osc.testfs-OST0000-osc-ffff881071d5cc00.connect_flags ```
+  ```console
+  # lctl list_param osc.*.*
+  osc.testfs-OST0000-osc-ffff881071d5cc00.active
+  osc.testfs-OST0000-osc-ffff881071d5cc00.blocksize
+  osc.testfs-OST0000-osc-ffff881071d5cc00.checksum_type
+  osc.testfs-OST0000-osc-ffff881071d5cc00.checksums
+  osc.testfs-OST0000-osc-ffff881071d5cc00.connect_flags
+  osc.testfs-OST0000-osc-ffff881071d5cc00.contention_seconds
+  osc.testfs-OST0000-osc-ffff881071d5cc00.cur_dirty_bytes
+  ...
+  osc.testfs-OST0000-osc-ffff881071d5cc00.rpc_stats
+  ```
 
-- To view a specific file, use `lctl get_param`: ```console # lctl get_param osc.lustre-OST0000*.rpc_stats ```
+- To see a specific subset of parameters, use braces, like:
+
+  ```console
+  # lctl list_param osc.*.{checksum,connect}*
+  osc.testfs-OST0000-osc-ffff881071d5cc00.checksum_type
+  osc.testfs-OST0000-osc-ffff881071d5cc00.checksums
+  osc.testfs-OST0000-osc-ffff881071d5cc00.connect_flags
+  ```
+
+- To view a specific file, use `lctl get_param`:
+
+  ```console
+  # lctl get_param osc.lustre-OST0000*.rpc_stats
+  ```
 
 For more information about using `lctl`, see [Setting Parameters with lctl](@/03-administration/lustre-operations.md#setting_param_with_lctl).
 
@@ -51,7 +75,12 @@ Starting in Lustre 2.12, there is `lctl get_param` and `lctl set_param` command 
 
 The `llstat` utility can be used to monitor some Lustre file system I/O activity over a specified time period. For more details, see [llstat](@/06-reference/system-configuration-utilities.md#config_llstat)
 
-Some data is imported from attached clients and is available in a directory called `exports` located in the corresponding per-service directory on a Lustre server. For example: ```console oss:/root# lctl list_param obdfilter.testfs-OST0000.exports.* # hash ldlm_stats stats uuid ```
+Some data is imported from attached clients and is available in a directory called `exports` located in the corresponding per-service directory on a Lustre server. For example:
+
+```console
+oss:/root# lctl list_param obdfilter.testfs-OST0000.exports.*
+# hash ldlm_stats stats uuid
+```
 
 ### Identifying Lustre File Systems and Servers
 
@@ -62,7 +91,11 @@ Several parameter files on the MGS list existing Lustre file systems and file sy
   mgs# lctl get_param mgs.*.filesystems
   testfs
   ```
-- To view the names of the servers in a file system in which least one server is running, enter: ```console lctl get_param mgs.*.live.<filesystem name> ```
+- To view the names of the servers in a file system in which least one server is running, enter:
+
+  ```console
+  lctl get_param mgs.*.live.<filesystem name>
+  ```
   For example:
   ```console
   mgs# lctl get_param mgs.*.live.testfs
@@ -104,7 +137,12 @@ Several parameter files on the MGS list existing Lustre file systems and file sy
   - Device name
   - Device UUID
   - Reference count (how many users this device has)
-- To display the name of any server, view the device label: ```console mds# e2label /dev/sda testfs-MDT0000 ```
+- To display the name of any server, view the device label:
+
+  ```console
+  mds# e2label /dev/sda
+  testfs-MDT0000
+  ```
 
 ## Tuning Multi-Block Allocation (mballoc)
 
@@ -128,9 +166,25 @@ The following `mballoc` tunables are available:
 | `mb_group_prealloc` | The amount of space (in kilobytes) preallocated for groups of small requests. |
 {% end %}
 
-Buddy group cache information found in `/sys/fs/ldiskfs/*disk_device*/mb_groups` may be useful for assessing on-disk fragmentation. For example: ```console cat /proc/fs/ldiskfs/loop0/mb_groups #group: free free frags first pa [ 2^0 2^1 2^2 2^3 2^4 2^5 2^6 2^7 2^8 2^9 2^10 2^11 2^12 2^13] #0 : 2936 2936 1 42 0 [ 0 0 0 1 1 1 1 2 0 1 2 0 0 0 ] ```
+Buddy group cache information found in `/sys/fs/ldiskfs/*disk_device*/mb_groups` may be useful for assessing on-disk fragmentation. For example:
 
-In this example, the columns show: - #group number - Available blocks in the group - Blocks free on a disk - Number of free fragments - First free block in the group - Number of preallocated chunks (not blocks) - A series of available chunks of different sizes
+```console
+cat /proc/fs/ldiskfs/loop0/mb_groups
+#group: free free frags first pa [ 2^0 2^1 2^2 2^3 2^4 2^5 2^6 2^7 2^8 2^9
+     2^10 2^11 2^12 2^13]
+#0    : 2936 2936 1     42    0  [ 0   0   0   1   1   1   1   2   0   1
+     2    0    0    0   ]
+```
+
+In this example, the columns show:
+
+- #group number
+- Available blocks in the group
+- Blocks free on a disk
+- Number of free fragments
+- First free block in the group
+- Number of preallocated chunks (not blocks)
+- A series of available chunks of different sizes
 
 ## Monitoring Lustre File System I/O
 
@@ -232,7 +286,11 @@ The `stats` file maintains statistics accumulate during typical operation of a c
 Client statistics are enabled by default.
 
 {% note() %}
-Statistics for all mounted file systems can be discovered by entering: ```console lctl get_param llite.*.stats ```
+Statistics for all mounted file systems can be discovered by entering:
+
+```console
+lctl get_param llite.*.stats
+```
 {% end %}
 
 **Example:**
@@ -255,7 +313,11 @@ setxattr               19059 samples [regs]
 getxattr               61169 samples [regs]
 ```
 
-The statistics can be cleared by echoing an empty string into the `stats` file or by using the command: ```console lctl set_param llite.*.stats=0 ```
+The statistics can be cleared by echoing an empty string into the `stats` file or by using the command:
+
+```console
+lctl set_param llite.*.stats=0
+```
 
 The statistics displayed are described in the table below.
 
@@ -307,7 +369,11 @@ R     8385   500     600      100        100       -610
 
 In this example, `snapshot_time` is the UNIX epoch instant the file was read. The tabular data is described in the table below.
 
-The `offset_stats` file can be cleared by entering: ```console lctl set_param llite.*.offset_stats=0 ```
+The `offset_stats` file can be cleared by entering:
+
+```console
+lctl set_param llite.*.offset_stats=0
+```
 
 {% table(widths="50,50") %}
 | **Field** | **Description** |
@@ -358,7 +424,11 @@ extents          calls  %      cum%   |     calls  %     cum%
 
 In this example, `snapshot_time` is the UNIX epoch instant the file was read. The table shows cumulative extents organized according to size with statistics provided separately for reads and writes. Each row in the table shows the number of RPCs for reads and writes respectively (`calls`), the relative percentage of total calls (`%`), and the cumulative percentage to that point in the table of calls (`cum %`).
 
-The file can be cleared by issuing the following command: ```console # lctl set_param llite.testfs-*.extents_stats=1 ```
+The file can be cleared by issuing the following command:
+
+```console
+# lctl set_param llite.testfs-*.extents_stats=1
+```
 
 #### Per-Process Client I/O Statistics
 
@@ -540,10 +610,27 @@ Ideally, an optimal amount of data is packed into each I/O RPC and a consistent 
 
 RPC stream tunables include:
 
-- `osc.*osc_instance*.checksums` - Controls whether the client will calculate data integrity checksums for the bulk data transferred to the OST. Data integrity checksums are enabled by default. The algorithm used can be set using the `checksum_type` parameter. - `osc.*osc_instance*.checksum_type` - Controls the data integrity checksum algorithm used by the client. The available algorithms are determined by the set of algorihtms. The checksum algorithm used by default is determined by first selecting the fastest algorithms available on the OST, and then selecting the fastest of those algorithms on the client, which depends on available optimizations in the CPU hardware and kernel. The default algorithm can be overridden by writing the algorithm name into the `checksum_type` parameter. Available checksum types can be seen on the client by reading the `checksum_type` parameter. Currently supported checksum types are: `adler`, `crc32`, `crc32c` In Lustre release 2.12 additional checksum types were added to allow end-to-end checksum integration with T10-PI capable hardware. The client will compute the appropriate checksum type, based on the checksum type used by the storage, for the RPC checksum, which will be verified by the server and passed on to the storage. The T10-PI checksum types are: `t10ip512`, `t10ip4K`, `t10crc512`, `t10crc4K` - `osc.*osc_instance*.max_dirty_mb` - Controls how many MiB of dirty data can be written into the client pagecache for writes by *each* OSC. When this limit is reached, additional writes block until previously-cached data is written to the server. This may be changed by the `lctl set_param` command. Only values larger than 0 and smaller than the lesser of 2048 MiB or 1/4 of client RAM are valid. Performance can suffers if the client cannot aggregate enough data per OSC to form a full RPC (as set by the `max_pages_per_rpc`) parameter, unless the application is doing very large writes itself. To maximize performance, the value for `max_dirty_mb` is recommended to be at least 4 * `max_pages_per_rpc` * `max_rpcs_in_flight`. - `osc.*osc_instance*.cur_dirty_bytes` - A read-only value that returns the current number of bytes written and cached by this OSC. - `osc.*osc_instance*.max_pages_per_rpc` - The maximum number of pages that will be sent in a single RPC request to the OST. The minimum value is one page and the maximum value is 16 MiB (4096 on systems with `PAGE_SIZE` of 4 KiB), with the default value of 4 MiB in one RPC. The upper limit may also be constrained by `ofd.*.brw_size` setting on the OSS, and applies to all clients connected to that OST. It is also possible to specify a units suffix (e.g. `max_pages_per_rpc=4M`), so the RPC size can be set independently of the client `PAGE_SIZE`. - `osc.*osc_instance*.max_rpcs_in_flight` - The maximum number of concurrent RPCs in flight from an OSC to its OST. If the OSC tries to initiate an RPC but finds that it already has the same number of RPCs outstanding, it will wait to issue further RPCs until some complete. The minimum setting is 1 and maximum setting is 256. The default value is 8 RPCs. To improve small file I/O performance, increase the `max_rpcs_in_flight` value. - `llite.*fsname_instance*.max_cached_mb` - Maximum amount of read+write data cached by the client. The default value is 1/2 of the client RAM.
+- `osc.*osc_instance*.checksums` - Controls whether the client will calculate data integrity checksums for the bulk data transferred to the OST. Data integrity checksums are enabled by default. The algorithm used can be set using the `checksum_type` parameter.
+- `osc.*osc_instance*.checksum_type` - Controls the data integrity checksum algorithm used by the client. The available algorithms are determined by the set of algorihtms. The checksum algorithm used by default is determined by first selecting the fastest algorithms available on the OST, and then selecting the fastest of those algorithms on the client, which depends on available optimizations in the CPU hardware and kernel. The default algorithm can be overridden by writing the algorithm name into the `checksum_type` parameter. Available checksum types can be seen on the client by reading the `checksum_type` parameter. Currently supported checksum types are: `adler`, `crc32`, `crc32c`
+  In Lustre release 2.12 additional checksum types were added to allow end-to-end checksum integration with T10-PI capable hardware. The client will compute the appropriate checksum type, based on the checksum type used by the storage, for the RPC checksum, which will be verified by the server and passed on to the storage. The T10-PI checksum types are: `t10ip512`, `t10ip4K`, `t10crc512`, `t10crc4K`
+- `osc.*osc_instance*.max_dirty_mb` - Controls how many MiB of dirty data can be written into the client pagecache for writes by *each* OSC. When this limit is reached, additional writes block until previously-cached data is written to the server. This may be changed by the `lctl set_param` command. Only values larger than 0 and smaller than the lesser of 2048 MiB or 1/4 of client RAM are valid. Performance can suffers if the client cannot aggregate enough data per OSC to form a full RPC (as set by the `max_pages_per_rpc`) parameter, unless the application is doing very large writes itself.
+  To maximize performance, the value for `max_dirty_mb` is recommended to be at least 4 * `max_pages_per_rpc` * `max_rpcs_in_flight`.
+- `osc.*osc_instance*.cur_dirty_bytes` - A read-only value that returns the current number of bytes written and cached by this OSC.
+- `osc.*osc_instance*.max_pages_per_rpc` - The maximum number of pages that will be sent in a single RPC request to the OST. The minimum value is one page and the maximum value is 16 MiB (4096 on systems with `PAGE_SIZE` of 4 KiB), with the default value of 4 MiB in one RPC. The upper limit may also be constrained by `ofd.*.brw_size` setting on the OSS, and applies to all clients connected to that OST. It is also possible to specify a units suffix (e.g. `max_pages_per_rpc=4M`), so the RPC size can be set independently of the client `PAGE_SIZE`.
+- `osc.*osc_instance*.max_rpcs_in_flight` - The maximum number of concurrent RPCs in flight from an OSC to its OST. If the OSC tries to initiate an RPC but finds that it already has the same number of RPCs outstanding, it will wait to issue further RPCs until some complete. The minimum setting is 1 and maximum setting is 256. The default value is 8 RPCs.
+  To improve small file I/O performance, increase the `max_rpcs_in_flight` value.
+- `llite.*fsname_instance*.max_cached_mb` - Maximum amount of read+write data cached by the client. The default value is 1/2 of the client RAM.
 
 {% note() %}
-The value for `*osc_instance*` and `*fsname_instance*` are unique to each mount point to allow associating osc, mdc, lov, lmv, and llite parameters with the same mount point. However, it is common for scripts to use a wildcard `*` or a filesystem-specific wildcard `*fsname-**` to specify the parameter settings uniformly on all clients. For example: ```console client$ lctl get_param osc.testfs-OST0000*.rpc_stats osc.testfs-OST0000-osc-ffff88107412f400.rpc_stats= snapshot_time: 1375743284.337839 (secs.usecs) read RPCs in flight: 0 write RPCs in flight: 0 ```
+The value for `*osc_instance*` and `*fsname_instance*` are unique to each mount point to allow associating osc, mdc, lov, lmv, and llite parameters with the same mount point. However, it is common for scripts to use a wildcard `*` or a filesystem-specific wildcard `*fsname-**` to specify the parameter settings uniformly on all clients. For example:
+
+```console
+client$ lctl get_param osc.testfs-OST0000*.rpc_stats
+osc.testfs-OST0000-osc-ffff88107412f400.rpc_stats=
+snapshot_time:         1375743284.337839 (secs.usecs)
+read RPCs in flight:  0
+write RPCs in flight: 0
+```
 {% end %}
 
 ### Tuning File Readahead and Directory Statahead {#TuningClientReadahead}
@@ -840,11 +927,92 @@ req_timeout               6 samples [sec] 1 10 15 105
 
 The Lustre software provides two sets of static (fixed) timeouts, LND timeouts and Lustre timeouts, which are used when adaptive timeouts are not enabled.
 
-- **LND timeouts** - LND timeouts ensure that point-to-point communications across a network complete in a finite time in the presence of failures, such as packages lost or broken connections. LND timeout parameters are set for each individual LND. LND timeouts are logged with the `S_LND` flag set. They are not printed as console messages, so check the Lustre log for `D_NETERROR` messages or enable printing of `D_NETERROR` messages to the console using: ```console lctl set_param printk=+neterror ``` Congested routers can be a source of spurious LND timeouts. To avoid this situation, increase the number of LNet router buffers to reduce back-pressure and/or increase LND timeouts on all nodes on all connected networks. Also consider increasing the total number of LNet router nodes in the system so that the aggregate router bandwidth matches the aggregate server bandwidth. - **Lustre timeouts**- Lustre timeouts ensure that Lustre RPCs complete in a finite time in the presence of failures when adaptive timeouts are not enabled. Adaptive timeouts are enabled by default. To disable adaptive timeouts at run time, set `at_max` to 0 by running on the MGS: ```console # lctl conf_param fsname.sys.at_max=0 ``` {% note() %} Changing the state of adaptive timeouts at runtime may cause transient client timeouts, recovery, and reconnection. {% end %} Lustre timeouts are always printed as console messages. If Lustre timeouts are not accompanied by LND timeouts, increase the Lustre timeout on both servers and clients. Lustre timeouts are set across the whole filesystem using a command such as the following: ```console mgs# lctl set_param -P timeout=30 ``` Timeout parameters are described in the table below. {% table(widths="30,70") %} | Parameter | Description | | --- | --- | | `timeout` | The time that a client waits for a server to complete an RPC (default 100s). Servers wait half this time for a normal client RPC to complete and a quarter of this time for a single bulk request (read or write of up to 4 MB) to complete. The client pings recoverable targets (MDS and OSTs) at one quarter of the timeout, and the server waits one and a half times the timeout before evicting a client for being "stale." <br> Lustre client sends periodic 'ping' messages to servers with which it has had no communication for the specified period of time. Any network activity between a client and a server in the file system also serves as a ping. | | `ldlm_timeout` | The time that a server waits for a client to reply to an initial AST (lock cancellation request). The default is 20s for an OST and 6s for an MDS. If the client replies to the AST, the server will give it a normal timeout (half the client timeout) to flush any dirty data and release the lock. | | `fail_loc` | An internal debugging failure hook. The default value of `0` means that no failure will be triggered or injected. | | `dump_on_timeout` | Triggers a dump of the Lustre debug log when a timeout occurs. The default value of `0` (zero) means a dump of the Lustre debug log will not be triggered. | | `dump_on_eviction` | Triggers a dump of the Lustre debug log when an eviction occurs. The default value of `0` (zero) means a dump of the Lustre debug log will not be triggered. | {% end %}
+- **LND timeouts** - LND timeouts ensure that point-to-point communications across a network complete in a finite time in the presence of failures, such as packages lost or broken connections. LND timeout parameters are set for each individual LND.
+  LND timeouts are logged with the `S_LND` flag set. They are not printed as console messages, so check the Lustre log for `D_NETERROR` messages or enable printing of `D_NETERROR` messages to the console using:
+
+  ```console
+  lctl set_param printk=+neterror
+  ```
+  Congested routers can be a source of spurious LND timeouts. To avoid this situation, increase the number of LNet router buffers to reduce back-pressure and/or increase LND timeouts on all nodes on all connected networks. Also consider increasing the total number of LNet router nodes in the system so that the aggregate router bandwidth matches the aggregate server bandwidth.
+- **Lustre timeouts**- Lustre timeouts ensure that Lustre RPCs complete in a finite time in the presence of failures when adaptive timeouts are not enabled. Adaptive timeouts are enabled by default. To disable adaptive timeouts at run time, set `at_max` to 0 by running on the MGS:
+
+  ```console
+  # lctl conf_param fsname.sys.at_max=0
+  ```
+  {% note() %}
+  Changing the state of adaptive timeouts at runtime may cause transient client timeouts, recovery, and reconnection.
+  {% end %}
+  Lustre timeouts are always printed as console messages.
+  If Lustre timeouts are not accompanied by LND timeouts, increase the Lustre timeout on both servers and clients. Lustre timeouts are set across the whole filesystem using a command such as the following:
+
+  ```console
+  mgs# lctl set_param -P timeout=30
+  ```
+  Timeout parameters are described in the table below.
+
+{% table(widths="30,70") %}
+| Parameter | Description |
+| --- | --- |
+| `timeout` | The time that a client waits for a server to complete an RPC (default 100s). Servers wait half this time for a normal client RPC to complete and a quarter of this time for a single bulk request (read or write of up to 4 MB) to complete. The client pings recoverable targets (MDS and OSTs) at one quarter of the timeout, and the server waits one and a half times the timeout before evicting a client for being "stale." <br> Lustre client sends periodic 'ping' messages to servers with which it has had no communication for the specified period of time. Any network activity between a client and a server in the file system also serves as a ping. |
+| `ldlm_timeout` | The time that a server waits for a client to reply to an initial AST (lock cancellation request). The default is 20s for an OST and 6s for an MDS. If the client replies to the AST, the server will give it a normal timeout (half the client timeout) to flush any dirty data and release the lock. |
+| `fail_loc` | An internal debugging failure hook. The default value of `0` means that no failure will be triggered or injected. |
+| `dump_on_timeout` | Triggers a dump of the Lustre debug log when a timeout occurs. The default value of `0` (zero) means a dump of the Lustre debug log will not be triggered. |
+| `dump_on_eviction` | Triggers a dump of the Lustre debug log when an eviction occurs. The default value of `0` (zero) means a dump of the Lustre debug log will not be triggered. |
+{% end %}
 
 ## Monitoring LNet
 
-LNet information is located via `lctl get_param` in these parameters: - `peers` - Shows all NIDs known to this node and provides information on the queue state. Example: ```console # lctl get_param peers nid refs state max rtr min tx min queue 0@lo 1 ~rtr 0 0 0 0 0 0 192.168.10.35@tcp 1 ~rtr 8 8 8 8 6 0 192.168.10.36@tcp 1 ~rtr 8 8 8 8 6 0 192.168.10.37@tcp 1 ~rtr 8 8 8 8 6 0 ``` The fields are explained in the table below: {% table(widths="27,73") %} | **Field** | **Description** | | --- | --- | | `refs` | A reference count. | | `state` | If the node is a router, indicates the state of the router. Possible values are: <br> `NA` - Indicates the node is not a router. <br> `up/down`- Indicates if the node (router) is up or down. | | `max ` | Maximum number of concurrent sends from this peer. | | `rtr ` | Number of available routing buffer credits. | | `min ` | Minimum number of routing buffer credits seen. | | `tx ` | Number of available send credits. | | `min ` | Minimum number of send credits seen. | | `queue ` | Total bytes in active/queued sends. | {% end %} Credits are initialized to allow a certain number of operations (in the example above the table, eight as shown in the `max` column. LNet keeps track of the minimum number of credits ever seen over time showing the peak congestion that has occurred during the time monitored. Fewer available credits indicates a more congested resource. The number of credits currently available is shown in the `tx` column. The maximum number of send credits is shown in the `max` column and never changes. The number of currently active transmits can be derived by `(max - tx)`, as long as `tx` is greater than or equal to 0. Once `tx` is less than 0, it indicates the number of transmits on that peer which have been queued for lack of credits. The number of router buffer credits available for consumption by a peer is shown in `rtr` column. The number of routing credits can be configured separately at the LND level or at the LNet level by using the `peer_buffer_credits` module parameter for the appropriate module. If the routing credits is not set explicitly, it'll default to the maximum transmit credits defined by `peer_credits` module parameter. Whenever a gateway routes a message from a peer, it decrements the number of available routing credits for that peer. If that value goes to zero, then messages will be queued. Negative values show the number of queued message waiting to be routed. The number of messages which are currently being routed from a peer can be derived by `(max_rtr_credits - rtr)`. LNet also limits concurrent sends and number of router buffers allocated to a single peer so that no peer can occupy all resources. - `nis` - Shows current queue health on the node. Example: ```console # lctl get_param nis nid refs peer max tx min 0@lo 3 0 0 0 0 192.168.10.34@tcp 4 8 256 256 252 ``` The fields are explained in the table below. {% table(widths="27,73") %} | **Field** | **Description** | | --- | --- | | ` nid ` | Network interface. | | ` refs ` | Internal reference counter. | | ` peer ` | Number of peer-to-peer send credits on this NID. Credits are used to size buffer pools. | | ` max ` | Total number of send credits on this NID. | | ` tx ` | Current number of send credits available on this NID. | | ` min ` | Lowest number of send credits available on this NID. | | ` queue ` | Total bytes in active/queued sends. | {% end %} **Analysis:** Subtracting `max` from `tx` (`max` - `tx`) yields the number of sends currently active. A large or increasing number of active sends may indicate a problem.
+LNet information is located via `lctl get_param` in these parameters:
+
+- `peers` - Shows all NIDs known to this node and provides information on the queue state.
+  Example:
+  ```console
+  # lctl get_param peers
+  nid                refs   state  max  rtr  min   tx    min   queue
+  0@lo               1      ~rtr   0    0    0     0     0     0
+  192.168.10.35@tcp  1      ~rtr   8    8    8     8     6     0
+  192.168.10.36@tcp  1      ~rtr   8    8    8     8     6     0
+  192.168.10.37@tcp  1      ~rtr   8    8    8     8     6     0
+  ```
+  The fields are explained in the table below:
+  {% table(widths="27,73") %}
+  | **Field** | **Description** |
+  | --- | --- |
+  | `refs` | A reference count. |
+  | `state` | If the node is a router, indicates the state of the router. Possible values are: <br> `NA` - Indicates the node is not a router. <br> `up/down`- Indicates if the node (router) is up or down. |
+  | `max ` | Maximum number of concurrent sends from this peer. |
+  | `rtr ` | Number of available routing buffer credits. |
+  | `min ` | Minimum number of routing buffer credits seen. |
+  | `tx ` | Number of available send credits. |
+  | `min ` | Minimum number of send credits seen. |
+  | `queue ` | Total bytes in active/queued sends. |
+  {% end %}
+  Credits are initialized to allow a certain number of operations (in the example above the table, eight as shown in the `max` column. LNet keeps track of the minimum number of credits ever seen over time showing the peak congestion that has occurred during the time monitored. Fewer available credits indicates a more congested resource.
+  The number of credits currently available is shown in the `tx` column. The maximum number of send credits is shown in the `max` column and never changes. The number of currently active transmits can be derived by `(max - tx)`, as long as `tx` is greater than or equal to 0. Once `tx` is less than 0, it indicates the number of transmits on that peer which have been queued for lack of credits.
+  The number of router buffer credits available for consumption by a peer is shown in `rtr` column. The number of routing credits can be configured separately at the LND level or at the LNet level by using the `peer_buffer_credits` module parameter for the appropriate module. If the routing credits is not set explicitly, it'll default to the maximum transmit credits defined by `peer_credits` module parameter. Whenever a gateway routes a message from a peer, it decrements the number of available routing credits for that peer. If that value goes to zero, then messages will be queued. Negative values show the number of queued message waiting to be routed. The number of messages which are currently being routed from a peer can be derived by `(max_rtr_credits - rtr)`.
+  LNet also limits concurrent sends and number of router buffers allocated to a single peer so that no peer can occupy all resources.
+- `nis` - Shows current queue health on the node.
+  Example:
+  ```console
+  # lctl get_param nis
+  nid                    refs   peer    max   tx    min
+  0@lo                   3      0       0     0     0
+  192.168.10.34@tcp      4      8       256   256   252
+  ```
+  The fields are explained in the table below.
+  {% table(widths="27,73") %}
+  | **Field** | **Description** |
+  | --- | --- |
+  | ` nid ` | Network interface. |
+  | ` refs ` | Internal reference counter. |
+  | ` peer ` | Number of peer-to-peer send credits on this NID. Credits are used to size buffer pools. |
+  | ` max ` | Total number of send credits on this NID. |
+  | ` tx ` | Current number of send credits available on this NID. |
+  | ` min ` | Lowest number of send credits available on this NID. |
+  | ` queue ` | Total bytes in active/queued sends. |
+  {% end %}
+  **Analysis:**
+  Subtracting `max` from `tx` (`max` - `tx`) yields the number of sends currently active. A large or increasing number of active sends may indicate a problem.
 
 ## Allocating Free Space on OSTs {#balancing_free_space}
 
@@ -928,8 +1096,16 @@ For each service, tunable parameters as shown below are available.
   ```console
   # lctl set_param service.threads_min|max|started=num
   ```
-- To permanently set this tunable, run the following command on the MGS: ```console mgs# lctl set_param -P service.threads_min|max|started ```
-  For Lustre 2.5 or earlier, run: ```console mgs# lctl conf_param obdname|fsname.obdtype.threads_min|max|started ```
+- To permanently set this tunable, run the following command on the MGS:
+
+  ```console
+  mgs# lctl set_param -P service.threads_min|max|started
+  ```
+  For Lustre 2.5 or earlier, run:
+
+  ```console
+  mgs# lctl conf_param obdname|fsname.obdtype.threads_min|max|started
+  ```
 
 The following examples show how to set thread counts and get the number of running threads for the service `ost_io` using the tunable `*service*.threads_*min|max|started*`.
 
@@ -952,7 +1128,12 @@ The following examples show how to set thread counts and get the number of runni
   ```console
   # lctl conf_param testfs.ost.ost_io.threads_max=256
   ```
-  For version 2.5 or later, run: ```console # lctl set_param -P ost.OSS.ost_io.threads_max=256 ost.OSS.ost_io.threads_max=256 ```
+  For version 2.5 or later, run:
+
+  ```console
+  # lctl set_param -P ost.OSS.ost_io.threads_max=256
+  ost.OSS.ost_io.threads_max=256
+  ```
 - To check if the `threads_max` setting is active, run:
   ```console
   # lctl get_param ost.OSS.ost_io.threads_max
@@ -971,16 +1152,66 @@ By default, a detailed log of all operations is generated to aid in debugging. F
 
 The overhead of debugging can affect the performance of Lustre file system. Therefore, to minimize the impact on performance, the debug level can be lowered, which affects the amount of debugging information kept in the internal log buffer but does not alter the amount of information to goes into syslog. You can raise the debug level when you need to collect logs to debug problems.
 
-The debugging mask can be set using "symbolic names". The symbolic format is shown in the examples below. - To verify the debug level used, examine the parameter that controls debugging by running: ```console # lctl get_param debug debug= ioctl neterror warning error emerg ha config console ``` - To turn off debugging except for network error debugging, run the following command on all nodes concerned: ```console # sysctl -w lnet.debug="neterror" debug=neterror ``` - To turn off debugging completely (except for the minimum error reporting to the console), run the following command on all nodes concerned: ```console # lctl set_param debug=0 debug=0 ``` - To set an appropriate debug level for a production environment, run: ```console # lctl set_param debug="warning dlmtrace error emerg ha rpctrace vfstrace" debug=warning dlmtrace error emerg ha rpctrace vfstrace ``` The flags shown in this example collect enough high-level information to aid debugging, but they do not cause any serious performance impact. - To add new flags to flags that have already been set, precede each one with a "`+`": ```console # lctl set_param debug="+neterror +ha" debug=+neterror +ha # lctl get_param debug debug=neterror warning error emerg ha console ``` - To remove individual flags, precede them with a "`-`": ```console # lctl set_param debug="-ha" debug=-ha # lctl get_param debug debug=neterror warning error emerg console ```
+The debugging mask can be set using "symbolic names". The symbolic format is shown in the examples below.
+
+- To verify the debug level used, examine the parameter that controls debugging by running:
+  ```console
+  # lctl get_param debug
+  debug=
+  ioctl neterror warning error emerg ha config console
+  ```
+- To turn off debugging except for network error debugging, run the following command on all nodes concerned:
+  ```console
+  # sysctl -w lnet.debug="neterror"
+  debug=neterror
+  ```
+
+- To turn off debugging completely (except for the minimum error reporting to the console), run the following command on all nodes concerned:
+  ```console
+  # lctl set_param debug=0
+  debug=0
+  ```
+- To set an appropriate debug level for a production environment, run:
+  ```console
+  # lctl set_param debug="warning dlmtrace error emerg ha rpctrace vfstrace"
+  debug=warning dlmtrace error emerg ha rpctrace vfstrace
+  ```
+  The flags shown in this example collect enough high-level information to aid debugging, but they do not cause any serious performance impact.
+
+- To add new flags to flags that have already been set, precede each one with a "`+`":
+  ```console
+  # lctl set_param debug="+neterror +ha"
+  debug=+neterror +ha
+  # lctl get_param debug
+  debug=neterror warning error emerg ha console
+  ```
+- To remove individual flags, precede them with a "`-`":
+  ```console
+  # lctl set_param debug="-ha"
+  debug=-ha
+  # lctl get_param debug
+  debug=neterror warning error emerg console
+  ```
 
 Debugging parameters include:
 
 - `subsystem_debug` - Controls the debug logs for subsystems.
 - `debug_path` - Indicates the location where the debug log is dumped when triggered automatically or manually. The default path is `/tmp/lustre-log`.
 
-These parameters can also be set using: ```console sysctl -w lnet.debug={value} ```
+These parameters can also be set using:
 
-Additional useful parameters: - `panic_on_lbug` - Causes ''panic'' to be called when the Lustre software detects an internal problem (an `LBUG` log entry); panic crashes the node. This is particularly useful when a kernel crash dump utility is configured. The crash dump is triggered when the internal inconsistency is detected by the Lustre software. - `upcall` - Allows you to specify the path to the binary which will be invoked when an `LBUG` log entry is encountered. This binary is called with four parameters: - The string ''`LBUG`''. - The file where the `LBUG` occurred. - The function name. - The line number in the file
+```console
+sysctl -w lnet.debug={value}
+```
+
+Additional useful parameters:
+
+- `panic_on_lbug` - Causes ''panic'' to be called when the Lustre software detects an internal problem (an `LBUG` log entry); panic crashes the node. This is particularly useful when a kernel crash dump utility is configured. The crash dump is triggered when the internal inconsistency is detected by the Lustre software.
+- `upcall` - Allows you to specify the path to the binary which will be invoked when an `LBUG` log entry is encountered. This binary is called with four parameters:
+  - The string ''`LBUG`''.
+  - The file where the `LBUG` occurred.
+  - The function name.
+  - The line number in the file
 
 ### Interpreting OST Statistics
 

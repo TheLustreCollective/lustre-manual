@@ -11,7 +11,11 @@ This chapter describes interoperability between Lustre software releases. It als
 
 ## Release Interoperability and Upgrade Requirements {#interop_upgrade_requirement}
 
-**Lustre software release 2.x (major) upgrade:** - All servers must be upgraded at the same time, while some or all clients may be upgraded independently of the servers. - All servers must be be upgraded to a Linux kernel supported by the Lustre software. See the Lustre Release Notes for your Lustre version for a list of tested Linux distributions. - Clients to be upgraded must be running a compatible Linux distribution as described in the Release Notes.
+**Lustre software release 2.x (major) upgrade:**
+
+- All servers must be upgraded at the same time, while some or all clients may be upgraded independently of the servers.
+- All servers must be be upgraded to a Linux kernel supported by the Lustre software. See the Lustre Release Notes for your Lustre version for a list of tested Linux distributions.
+- Clients to be upgraded must be running a compatible Linux distribution as described in the Release Notes.
 
 **Lustre software release 2.x.y release (minor) upgrade:**
 
@@ -33,9 +37,13 @@ The procedure for upgrading from a Lustre software release 2.x to a more recent 
 6. Install the Lustre server packages on all Lustre servers (MGS, MDSs, and OSSs).
   1. Log onto a Lustre server as the `root` user
   2. Use the `yum` command to install the packages:
-    ```console # yum --nogpgcheck install pkg1.rpm pkg2.rpm ... ```
+    ```console
+    # yum --nogpgcheck install pkg1.rpm pkg2.rpm ...
+    ```
   3. Verify the packages are installed correctly:
-    ```console rpm -qa|egrep "lustre|wc" ```
+    ```console
+    rpm -qa|egrep "lustre|wc"
+    ```
   4. Repeat these steps on each Lustre server.
 7. Download the Lustre client RPMs for your platform from the [Lustre Releases](https://wiki.whamcloud.com/display/PUB/Lustre+Releases) repository. See [Packages Installed on Lustre Clients](@/02-installation/installing-lustre.md#table-installed_client_pkg) for a list of required packages.
   {% note() %}
@@ -44,23 +52,64 @@ The procedure for upgrading from a Lustre software release 2.x to a more recent 
 8. Install the Lustre client packages on each of the Lustre clients to be upgraded.
   1. Log onto a Lustre client as the `root` user.
   2. Use the `yum` command to install the packages:
-    ```console # yum --nogpgcheck install pkg1.rpm pkg2.rpm ... ```
+    ```console
+    # yum --nogpgcheck install pkg1.rpm pkg2.rpm ...
+    ```
   3. Verify the packages were installed correctly:
-    ```console # rpm -qa|egrep "lustre|kernel" ```
+    ```console
+    # rpm -qa|egrep "lustre|kernel"
+    ```
   4. Repeat these steps on each Lustre client.
 9. The DNE feature allows using multiple MDTs within a single filesystem namespace, and each MDT can each serve one or more remote sub-directories in the file system. The `root` directory is always located on MDT0.
   Note that clients running a release prior to the Lustre software release 2.4 can only see the namespace hosted by MDT0 and will return an IO error if an attempt is made to access a directory on another MDT.
-  (Optional) To format an additional MDT, complete these steps: 1. Determine the index used for the first MDT (each MDT must have unique index). Enter: ```console client$ lctl dl | grep mdc 36 UP mdc lustre-MDT0000-mdc-ffff88004edf3c00 4c8be054-144f-9359-b063-8477566eb84e 5 ``` In this example, the next available index is 1. 2. Format the new block device as a new MDT at the next available MDT index by entering (on one line): ```console mds# mkfs.lustre --reformat --fsname=filesystem_name --mdt \ --mgsnode=mgsnode --index new_mdt_index /dev/mdt1_device ```
-10. (Optional) If you are upgrading from a release before Lustre 2.10, to enable the project quota feature enter the following on every ldiskfs backend target while unmounted: ```console tune2fs -O project /dev/dev ```
+  (Optional) To format an additional MDT, complete these steps:
+
+  1. Determine the index used for the first MDT (each MDT must have unique index). Enter:
+
+    ```console
+    client$ lctl dl | grep mdc
+    36 UP mdc lustre-MDT0000-mdc-ffff88004edf3c00
+          4c8be054-144f-9359-b063-8477566eb84e 5
+    ```
+    In this example, the next available index is 1.
+  2. Format the new block device as a new MDT at the next available MDT index by entering (on one line):
+
+    ```console
+    mds# mkfs.lustre --reformat --fsname=filesystem_name --mdt \
+        --mgsnode=mgsnode --index new_mdt_index
+    /dev/mdt1_device
+    ```
+10. (Optional) If you are upgrading from a release before Lustre 2.10, to enable the project quota feature enter the following on every ldiskfs backend target while unmounted:
+
+  ```console
+  tune2fs -O project /dev/dev
+  ```
   {% note() %}
   Enabling the `project` feature will prevent the filesystem from being used by older versions of ldiskfs, so it should only be enabled if the project quota feature is required and/or after it is known that the upgraded release does not need to be downgraded.
   {% end %}
-11. When setting up the file system, enter: ```console conf_param $FSNAME.quota.mdt=$QUOTA_TYPE conf_param $FSNAME.quota.ost=$QUOTA_TYPE ```
-12. (Optional) If upgrading an ldiskfs MDT formatted prior to Lustre 2.13, the "wide striping" feature that allows files to have more than 160 stripes and store other large xattrs was not enabled by default. This feature can be enabled on existing MDTs by running the following command on all MDT devices: ```console mds# tune2fs -O ea_inode /dev/mdtdev ```
+11. When setting up the file system, enter:
+
+  ```console
+  conf_param $FSNAME.quota.mdt=$QUOTA_TYPE
+  conf_param $FSNAME.quota.ost=$QUOTA_TYPE
+  ```
+12. (Optional) If upgrading an ldiskfs MDT formatted prior to Lustre 2.13, the "wide striping" feature that allows files to have more than 160 stripes and store other large xattrs was not enabled by default. This feature can be enabled on existing MDTs by running the following command on all MDT devices:
+
+  ```console
+  mds# tune2fs -O ea_inode /dev/mdtdev
+  ```
   For more information about wide striping, see [Lustre Striping Internals](@/03-administration/managing-striping-free-space.md#wide_striping).
 13. Start the Lustre file system by starting the components in the order shown in the following steps:
-  1. Mount the MGT. On the MGS, run ```console mgs# mount -a -t lustre ```
-  2. Mount the MDT(s). On each MDT, run: ```console mds# mount -a -t lustre ```
+  1. Mount the MGT. On the MGS, run
+
+    ```console
+    mgs# mount -a -t lustre
+    ```
+  2. Mount the MDT(s). On each MDT, run:
+
+    ```console
+    mds# mount -a -t lustre
+    ```
   3. Mount all the OSTs. On each OSS node, run:
     ```console
     oss# mount -a -t lustre
@@ -76,13 +125,31 @@ The procedure for upgrading from a Lustre software release 2.x to a more recent 
     ```console
     client# mount -a -t lustre
     ```
-14. (Optional) If you are upgrading from a release before Lustre 2.7, to enable OST FIDs to also store the OST index (to improve reliability of LFSCK and debug messages), *after* the OSTs are mounted run once on each OSS: ```console oss# lctl set_param osd-ldiskfs.*.osd_index_in_idif=1 ```
+14. (Optional) If you are upgrading from a release before Lustre 2.7, to enable OST FIDs to also store the OST index (to improve reliability of LFSCK and debug messages), *after* the OSTs are mounted run once on each OSS:
+
+  ```console
+  oss# lctl set_param osd-ldiskfs.*.osd_index_in_idif=1
+  ```
   {% note() %}
   Enabling the `index_in_idif` feature will prevent the OST from being used by older versions of Lustre, so it should only be enabled once it is known there is no need for the OST to be downgraded to an earlier release.
   {% end %}
-15. If a new MDT was added to the filesystem, the new MDT must be attached into the namespace by creating one or more *new* DNE subdirectories with the `lfs mkdir` command that use the new MDT: ```console client# lfs mkdir -i new_mdt_index /testfs/new_dir ```
-  In Lustre 2.8 and later, it is possible to split a new directory across multiple MDTs by creating it with multiple stripes: ```console client# lfs mkdir -c 2 /testfs/new_striped_dir ```
-  In Lustre 2.13 and later, it is possible to set the default directory layout on *existing* directories so new remote subdirectories are created on less-full MDTs: ```console client# lfs setdirstripe -D -c 1 -i -1 /testfs/some_dir ``` See [Directory creation by space/inode usage](@/03-administration/lustre-operations.md#lfsmkdirbyspace) for details.
+15. If a new MDT was added to the filesystem, the new MDT must be attached into the namespace by creating one or more *new* DNE subdirectories with the `lfs mkdir` command that use the new MDT:
+
+  ```console
+  client# lfs mkdir -i new_mdt_index /testfs/new_dir
+  ```
+  In Lustre 2.8 and later, it is possible to split a new directory across multiple MDTs by creating it with multiple stripes:
+
+  ```console
+  client# lfs mkdir -c 2 /testfs/new_striped_dir
+  ```
+  In Lustre 2.13 and later, it is possible to set the default directory layout on *existing* directories so new remote subdirectories are created on less-full MDTs:
+
+  ```console
+  client# lfs setdirstripe -D -c 1 -i -1 /testfs/some_dir
+  ```
+
+  See [Directory creation by space/inode usage](@/03-administration/lustre-operations.md#lfsmkdirbyspace) for details.
   In Lustre 2.15 and later, if no default directory layout is set on the root directory, the MDS will *automatically* set the default directory layout the root directory to distribute the top-level directories round-robin across all MDTs, see [Filesystem-wide default directory striping](@/03-administration/lustre-operations.md#fsdefaultlmv).
 
 {% note() %}
@@ -107,19 +174,35 @@ To upgrade Lustre software release 2.x.y to a more recent minor release, complet
 5. Install the Lustre server packages on the Lustre server.
   1. Log onto the Lustre server as the `root` user
   2. Use the `yum` command to install the packages:
-    ```console # yum --nogpgcheck install pkg1.rpm pkg2.rpm ... ```
+    ```console
+    # yum --nogpgcheck install pkg1.rpm pkg2.rpm ...
+    ```
   3. Verify the packages are installed correctly:
-    ```console rpm -qa|egrep "lustre|wc" ```
-  4. Mount the Lustre server to restart the Lustre software on the server: ```console server# mount -a -t lustre ```
+    ```console
+    rpm -qa|egrep "lustre|wc"
+    ```
+  4. Mount the Lustre server to restart the Lustre software on the server:
+
+    ```console
+    server# mount -a -t lustre
+    ```
   5. Repeat these steps on each Lustre server.
 6. Download the Lustre client RPMs for your platform from the [Lustre Releases](https://wiki.whamcloud.com/display/PUB/Lustre+Releases) repository. See [Packages Installed on Lustre Clients](@/02-installation/installing-lustre.md#table-installed_client_pkg) for a list of required packages.
 7. Install the Lustre client packages on each of the Lustre clients to be upgraded.
   1. Log onto a Lustre client as the `root` user.
   2. Use the `yum` command to install the packages:
-    ```console # yum --nogpgcheck install pkg1.rpm pkg2.rpm ... ```
+    ```console
+    # yum --nogpgcheck install pkg1.rpm pkg2.rpm ...
+    ```
   3. Verify the packages were installed correctly:
-    ```console # rpm -qa|egrep "lustre|kernel" ```
-  4. Mount the Lustre client to restart the Lustre software on the client: ```console client# mount -a -t lustre ```
+    ```console
+    # rpm -qa|egrep "lustre|kernel"
+    ```
+  4. Mount the Lustre client to restart the Lustre software on the client:
+
+    ```console
+    client# mount -a -t lustre
+    ```
   5. Repeat these steps on each Lustre client.
 
 If you have a problem upgrading a Lustre file system, see [Reporting a Lustre File System Bug](@/05-troubleshooting/lustre-troubleshooting.md#reporting_lustre_problem)for some suggestions for how to get help.

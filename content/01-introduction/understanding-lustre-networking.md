@@ -42,7 +42,12 @@ The Lustre networking stack is comprised of two layers, the LNet code module and
 
 LNets are uniquely identified by a label comprised of a string corresponding to an LND and a number, such as tcp0, o2ib0, or o2ib1, that uniquely identifies each LNet. Each node on an LNet has at least one network identifier (NID). A NID is a combination of the address of the network interface and the LNet label in the form:`*address*@*LNet_label*`.
 
-Examples: ```console 192.168.1.2@tcp0 10.13.24.90@o2ib1 ```
+Examples:
+
+```console
+192.168.1.2@tcp0
+10.13.24.90@o2ib1
+```
 
 In certain circumstances it might be desirable for Lustre file system traffic to pass between multiple LNets. This is possible using LNet routing. It is important to realize that LNet routing is not the same as network routing. For more details about LNet routing, see [Configuring Lustre Networking (LNet)](@/02-installation/configuring-l-net.md)
 
