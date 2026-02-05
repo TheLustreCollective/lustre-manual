@@ -3,9 +3,7 @@ title = "Lustre File System Failover and Multiple-Mount Protection"
 weight = 13
 +++
 
-This chapter describes the multiple-mount protection (MMP) feature, which protects the file
-    system from being mounted simultaneously to more than one node. It includes the following
-    sections:
+This chapter describes the multiple-mount protection (MMP) feature, which protects the file system from being mounted simultaneously to more than one node. It includes the following sections:
 
 - [Overview of Multiple-Mount Protection](@/03-administration/managing-failover.md#overview_mmp)
 - [Working with Multiple-Mount Protection](@/03-administration/managing-failover.md#section_etn_4zf_tl)
@@ -16,15 +14,9 @@ For information about configuring a Lustre file system for failover, see [Config
 
 ## Overview of Multiple-Mount Protection {#overview_mmp}
 
-The multiple-mount protection (MMP) feature protects the Lustre file system from being
-      mounted simultaneously to more than one node. This feature is important in a shared storage
-      environment (for example, when a failover pair of OSSs share a LUN).
+The multiple-mount protection (MMP) feature protects the Lustre file system from being mounted simultaneously to more than one node. This feature is important in a shared storage environment (for example, when a failover pair of OSSs share a LUN).
 
-The backend file system, `ldiskfs`, supports the MMP mechanism. A block
-      in the file system is updated by a `kmmpd` daemon at one second intervals,
-      and a sequence number is written in this block. If the file system is cleanly unmounted, then
-      a special "clean" sequence is written to this block. When mounting the file system,
-        `ldiskfs` checks if the MMP block has a clean sequence or not.
+The backend file system, `ldiskfs`, supports the MMP mechanism. A block in the file system is updated by a `kmmpd` daemon at one second intervals, and a sequence number is written in this block. If the file system is cleanly unmounted, then a special "clean" sequence is written to this block. When mounting the file system, `ldiskfs` checks if the MMP block has a clean sequence or not.
 
 Even if the MMP block has a clean sequence, `ldiskfs` waits for some interval to guard against the following situations:
 
@@ -39,13 +31,9 @@ The MMP feature is only supported on Linux kernel versions newer than 2.6.9.
 
 ## Working with Multiple-Mount Protection {#section_etn_4zf_tl}
 
-On a new Lustre file system, MMP is automatically enabled by
-        `mkfs.lustre` at format time if failover is being used and the kernel and
-        `e2fsprogs` version support it. On an existing file system, a Lustre file
-      system administrator can manually enable MMP when the file system is unmounted.
+On a new Lustre file system, MMP is automatically enabled by `mkfs.lustre` at format time if failover is being used and the kernel and `e2fsprogs` version support it. On an existing file system, a Lustre file system administrator can manually enable MMP when the file system is unmounted.
 
-Use the following commands to determine whether MMP is running in the Lustre file system
-      and to enable or disable the MMP feature.
+Use the following commands to determine whether MMP is running in the Lustre file system and to enable or disable the MMP feature.
 
 To determine if MMP is enabled, run:
 
@@ -73,7 +61,4 @@ To manually enable MMP, run:
 tune2fs -O mmp /dev/block_device
 ```
 
-When MMP is enabled, if `ldiskfs` detects multiple mount attempts after
-      the file system is mounted, it blocks these later mount attempts and reports the time when the
-      MMP block was last updated, the node name, and the device name of the node where the file
-      system is currently mounted.
+When MMP is enabled, if `ldiskfs` detects multiple mount attempts after the file system is mounted, it blocks these later mount attempts and reports the time when the MMP block was last updated, the node name, and the device name of the node where the file system is currently mounted.

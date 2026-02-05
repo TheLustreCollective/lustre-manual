@@ -3,8 +3,7 @@ title = "Configuring Shared-Secret Key (SSK) Security"
 weight = 18
 +++
 
-This chapter describes how to configure Shared-Secret Key security
-  and includes the following sections:
+This chapter describes how to configure Shared-Secret Key security and includes the following sections:
 
 - [SSK Security Overview](@/03-administration/lustre-shared-secret-key.md#sskoverview)
 - [SSK Security Flavors](@/03-administration/lustre-shared-secret-key.md#ssksecurityflavors)
@@ -16,13 +15,7 @@ This chapter describes how to configure Shared-Secret Key security
 
 ## SSK Security Overview {#sskoverview}
 
-The SSK feature ensures integrity and data protection for Lustre
-    PtlRPC traffic. Key files containing a shared secret and session-specific
-    attributes are distributed to Lustre hosts. This authorizes Lustre hosts
-    to mount the file system and optionally enables secure data transport,
-    depending on which security flavor is configured. The administrator handles
-    the generation, distribution, and installation of SSK key files, see
-    [Key File Management](@/03-administration/lustre-shared-secret-key.md#sskkeyfilemanagement).
+The SSK feature ensures integrity and data protection for Lustre PtlRPC traffic. Key files containing a shared secret and session-specific attributes are distributed to Lustre hosts. This authorizes Lustre hosts to mount the file system and optionally enables secure data transport, depending on which security flavor is configured. The administrator handles the generation, distribution, and installation of SSK key files, see [Key File Management](@/03-administration/lustre-shared-secret-key.md#sskkeyfilemanagement).
 
 ### Key features
 
@@ -32,149 +25,86 @@ SSK provides the following key features:
 - Data Transport Privacy
   - Encrypts Lustre RPCs
   - Prevents eavesdropping
-- Data Transport Integrity - Keyed-Hashing Message
-          Authentication Code (HMAC)
+- Data Transport Integrity - Keyed-Hashing Message Authentication Code (HMAC)
   - Prevents man-in-the-middle attacks
   - Ensures RPCs cannot be altered undetected
 
 ## SSK Security Flavors {#ssksecurityflavors}
 
-SSK is implemented as a Generic Security Services (GSS) mechanism
-    through Lustre's support of the GSS Application Program Interface (GSSAPI).
-    The SSK GSS mechanism supports five flavors that offer varying levels of
-    protection.
+SSK is implemented as a Generic Security Services (GSS) mechanism through Lustre's support of the GSS Application Program Interface (GSSAPI). The SSK GSS mechanism supports five flavors that offer varying levels of protection.
 
 Flavors provided:
 
 - `skn` - SSK Null (Authentication)
-- `ska` - SSK Authentication and Integrity for
-        non-bulk RPCs
+- `ska` - SSK Authentication and Integrity for non-bulk RPCs
 - `ski` - SSK Authentication and Integrity
-- `skpi` - SSK Authentication, Privacy, and
-        Authentication
-- `gssnull` - Provides no protection. Used for
-        testing purposes only
+- `skpi` - SSK Authentication, Privacy, and Authentication
+- `gssnull` - Provides no protection. Used for testing purposes only
 
-The table below describes the security characteristics of each
-    flavor:
+The table below describes the security characteristics of each flavor:
 
 <a id="ex-sskflavortable"></a>
+{% table(widths="20,20,20,20,20") %}
 |  | skn | ska | ski | skpi |
 | --- | --- | --- | --- | --- |
-| Required to mount file system | 
-               <br> Yes | 
-               <br> Yes | 
-               <br> Yes | 
-               <br> Yes |
-| Provides RPC Integrity | 
-               <br> No | 
-               <br> Yes | 
-               <br> Yes | 
-               <br> Yes |
-| Provides RPC Privacy | 
-               <br> No | 
-               <br> No | 
-               <br> No | 
-               <br> Yes |
-| Provides Bulk RPC Integrity | 
-               <br> No | 
-               <br> No | 
-               <br> Yes | 
-               <br> Yes |
-| Provides Bulk RPC Privacy | 
-               <br> No | 
-               <br> No | 
-               <br> No | 
-               <br> Yes |
+| Required to mount file system | Yes | Yes | Yes | Yes |
+| Provides RPC Integrity | No | Yes | Yes | Yes |
+| Provides RPC Privacy | No | No | No | Yes |
+| Provides Bulk RPC Integrity | No | No | Yes | Yes |
+| Provides Bulk RPC Privacy | No | No | No | Yes |
+{% end %}
 *SSK Security Flavor Protections*
 
 Valid non-GSS flavors include:
 
-`null` - Provides no protection. This is the
-    default flavor.
+`null` - Provides no protection. This is the default flavor.
 
 `plain` - Plaintext with a hash on each RPC.
 
 ### Secure RPC Rules
 
-Secure RPC configuration rules are written to the Lustre log
-      (llog) with the `lctl` command. Rules are processed
-      with the llog and dictate the security flavor that is used for a
-      particular Lustre network and direction.
+Secure RPC configuration rules are written to the Lustre log (llog) with the `lctl` command. Rules are processed with the llog and dictate the security flavor that is used for a particular Lustre network and direction.
 
 {% note() %}
-Rules take affect in a matter of seconds and impact both existing
-        and new connections.
+Rules take affect in a matter of seconds and impact both existing and new connections.
 {% end %}
 
 Rule format:
 
 *target*.srpc.flavor.*network*[.*direction*]=*flavor*
 
-- *target* - This could be the
-          file system name or a specific
-          MDT/OST device name.
-- *network* - LNet network
-          name of the RPC initiator. For example
-          `tcp1` or `o2ib0`. This can also
-          be the keyword `default` that applies to all
-          networks otherwise specified.
-- *direction* - Direction is
-          optional. This could be one of
-          `mdt2mdt`, `mdt2ost`,`
-          cli2mdt`, or `cli2ost`.
+- *target* - This could be the file system name or a specific MDT/OST device name.
+- *network* - LNet network name of the RPC initiator. For example `tcp1` or `o2ib0`. This can also be the keyword `default` that applies to all networks otherwise specified.
+- *direction* - Direction is optional. This could be one of `mdt2mdt`, `mdt2ost`,` cli2mdt`, or `cli2ost`.
 
 {% note() %}
-To secure the connection to the MGS use the
-        `mgssec=`*flavor*
-        mount option. This is required because security rules are unknown to
-        the initiator until after the MGS connection has been established.
+To secure the connection to the MGS use the `mgssec=`*flavor* mount option. This is required because security rules are unknown to the initiator until after the MGS connection has been established.
 {% end %}
 
-The examples below are for a test Lustre file system named
-      *testfs*.
+The examples below are for a test Lustre file system named *testfs*.
 
 #### Defining Rules
 
-Rules can be defined and deleted in any order. The rule with the
-        greatest specificity for a given connection is applied. The
-        *fsname*`.srpc.flavor.default`
-        rule is the broadest rule as it applies to all non-MGS connections for
-        the file system in the absence of a more specific rule. You may tailor
-        SSK security to your needs by further specifying a specific
-        `target`, `network`, and/or
-        `direction`.
+Rules can be defined and deleted in any order. The rule with the greatest specificity for a given connection is applied. The *fsname*`.srpc.flavor.default` rule is the broadest rule as it applies to all non-MGS connections for the file system in the absence of a more specific rule. You may tailor SSK security to your needs by further specifying a specific `target`, `network`, and/or `direction`.
 
-The following example illustrates an approach to configuring SSK
-        security for an environment consisting of three LNet networks. The
-        requirements for this example are:
+The following example illustrates an approach to configuring SSK security for an environment consisting of three LNet networks. The requirements for this example are:
 
 - All non-MGS connections must be authenticated.
-- PtlRPC traffic on LNet network `tcp0` must
-            be encrypted.
-- LNet networks `tcp1` and
-            `o2ib0` are local physically secure networks that
-            require high performance. Do not encrypt PtlRPC traffic on these
-            networks.
+- PtlRPC traffic on LNet network `tcp0` must be encrypted.
+- LNet networks `tcp1` and `o2ib0` are local physically secure networks that require high performance. Do not encrypt PtlRPC traffic on these networks.
 
-1. Ensure that all non-MGS connections are authenticated and
-            encrypted by default.
+1. Ensure that all non-MGS connections are authenticated and encrypted by default.
   ```console
   mgs# lctl conf_param testfs.srpc.flavor.default=skpi
   ```
-2. Override the file system default security flavor on LNet
-            networks `tcp1` and `o2ib0` with
-            `ska`. Security flavor `ska`
-            provides authentication but without the performance impact of
-            encryption and bulk RPC integrity.
+2. Override the file system default security flavor on LNet networks `tcp1` and `o2ib0` with `ska`. Security flavor `ska` provides authentication but without the performance impact of encryption and bulk RPC integrity.
   ```console
   mgs# lctl conf_param testfs.srpc.flavor.tcp1=ska
   mgs# lctl conf_param testfs.srpc.flavor.o2ib0=ska
   ```
 
 {% note() %}
-Currently the "`lctl set_param -P`" format does
-          not work with sptlrpc.
+Currently the "`lctl set_param -P`" format does not work with sptlrpc.
 {% end %}
 
 #### Listing Rules
@@ -193,12 +123,9 @@ testfs.srpc.flavor.o2ib=ski
 
 #### Deleting Rules
 
-To delete a security flavor for an LNet network use the
-        `conf_param -d` command to delete the flavor for that
-        network:
+To delete a security flavor for an LNet network use the `conf_param -d` command to delete the flavor for that network:
 
-For example, to delete the
-        `testfs.srpc.flavor.o2ib1=ski` rule, enter:
+For example, to delete the `testfs.srpc.flavor.o2ib1=ski` rule, enter:
 
 ```console
 mgs# lctl conf_param -d testfs.srpc.flavor.o2ib1
@@ -206,122 +133,61 @@ mgs# lctl conf_param -d testfs.srpc.flavor.o2ib1
 
 ## SSK Key Files {#sskkeyfiles}
 
-SSK key files are a collection of attributes formatted as fixed
-    length values and stored in a file, which are distributed by the
-    administrator to client and server nodes. Attributes include:
+SSK key files are a collection of attributes formatted as fixed length values and stored in a file, which are distributed by the administrator to client and server nodes. Attributes include:
 
-- **Version** - Key file schema
-        version number. Not user-defined.
-- **Type** - A mandatory attribute
-        that denotes the Lustre role of the key file consumer. Valid key types
-        are:
-          
-- **mgs** - for MGS when the
-              `mgssec` `mount.lustre` option
-              is used.
-- **server** - for MDS and OSS
-              servers
-- **client** - for clients as
-              well as servers who communicate with other servers in a client
-              context (e.g. MDS communication with OSTs).
-- **HMAC algorithm** - The Keyed-Hash
-        Message Authentication Code algorithm used for integrity. Valid
-        algorithms are (Default: SHA256):
-          
-- SHA256
-- SHA512
-- **Cryptographic algorithm** - Cipher
-        for encryption. Valid algorithms are (Default: AES-256-CTR).
+- **Version** - Key file schema version number. Not user-defined.
+- **Type** - A mandatory attribute that denotes the Lustre role of the key file consumer. Valid key types are: - **mgs** - for MGS when the `mgssec` `mount.lustre` option is used. - **server** - for MDS and OSS servers - **client** - for clients as well as servers who communicate with other servers in a client context (e.g. MDS communication with OSTs).
+- **HMAC algorithm** - The Keyed-Hash Message Authentication Code algorithm used for integrity. Valid algorithms are (Default: SHA256): - SHA256 - SHA512
+- **Cryptographic algorithm** - Cipher for encryption. Valid algorithms are (Default: AES-256-CTR).
   - AES-256-CTR
-- **Session security context expiration** -
-        Seconds before session contexts generated from key expire and are
-        regenerated (Default: 604800 seconds (7 days)).
-- **Shared key length** - Shared key
-        length in bits (Default: 256).
-- **Prime length** - Length of prime
-        (p) in bits used for the Diffie-Hellman Key Exchange (DHKE).
-        (Default: 2048). This is generated only for client keys and can take a
-        while to generate. This value also sets the minimum prime length that
-        servers and MGS will accept from a client. Clients attempting to
-        connect with a prime length less than the minimum will be rejected.
-        In this way servers can guarantee the minimum encryption level that
-        will be permitted.
-- **File system name** - Lustre File
-        system name for key.
-- **MGS NIDs** - Comma-separated list
-        of MGS NIDs. Only required when `mgssec` is used
-        (Default: "").
-- **Nodemap name** - Nodemap name for
-        key (Default: "default"). See [Role of Nodemap in SSK](@/03-administration/lustre-shared-secret-key.md#ssknodemaprole)
-- **Shared key** - Shared secret used
-        by all SSK flavors to provide authentication.
-- **Prime (p)** - Prime used for the
-        DHKE. This is only used for keys with `Type=client`.
+- **Session security context expiration** - Seconds before session contexts generated from key expire and are regenerated (Default: 604800 seconds (7 days)).
+- **Shared key length** - Shared key length in bits (Default: 256).
+- **Prime length** - Length of prime (p) in bits used for the Diffie-Hellman Key Exchange (DHKE). (Default: 2048). This is generated only for client keys and can take a while to generate. This value also sets the minimum prime length that servers and MGS will accept from a client. Clients attempting to connect with a prime length less than the minimum will be rejected. In this way servers can guarantee the minimum encryption level that will be permitted.
+- **File system name** - Lustre File system name for key.
+- **MGS NIDs** - Comma-separated list of MGS NIDs. Only required when `mgssec` is used (Default: "").
+- **Nodemap name** - Nodemap name for key (Default: "default"). See [Role of Nodemap in SSK](@/03-administration/lustre-shared-secret-key.md#ssknodemaprole)
+- **Shared key** - Shared secret used by all SSK flavors to provide authentication.
+- **Prime (p)** - Prime used for the DHKE. This is only used for keys with `Type=client`.
 
 {% note() %}
-Key files provide a means to authenticate Lustre connections;
-      always store and transfer key files securely. Key files must not be
-      world writable or they will fail to load.
+Key files provide a means to authenticate Lustre connections; always store and transfer key files securely. Key files must not be world writable or they will fail to load.
 {% end %}
 
 ### Key File Management {#sskkeyfilemanagement}
 
-The `lgss_sk` utility is used to write, modify,
-      and read SSK key files. `lgss_sk` can be used to load
-      key files singularly into the kernel keyring. `lgss_sk`
-      options include:
+The `lgss_sk` utility is used to write, modify, and read SSK key files. `lgss_sk` can be used to load key files singularly into the kernel keyring. `lgss_sk` options include:
 
 <a id="table-lgss_sk_params"></a>
+{% table(widths="33,17,50") %}
 | Parameter | Value | Description |
 | --- | --- | --- |
-| `-l\|--load` | *filename* | Install key from file into user's session keyring. Must
-                be executed by *root*. |
+| `-l\|--load` | *filename* | Install key from file into user's session keyring. Must be executed by *root*. |
 | `-m\|--modify` | *filename* | Modify a file's key attributes |
 | `-r\|--read` | *filename* | Show file's key attributes |
 | `-w\|--write` | *filename* | Generate key file |
 | `-c\|--crypt` | *cipher* | Cipher for encryption (Default: AES Counter mode) <br> AES-256-CTR |
 | `-i\|--hmac` | *hash* | Hash algorithm for intregrity (Default: SHA256) <br> SHA256 or SHA512 |
-| `-e\|--expire` | *seconds* | Seconds before contexts from key expire (Default: 604800
-                (7 days)) |
+| `-e\|--expire` | *seconds* | Seconds before contexts from key expire (Default: 604800 (7 days)) |
 | `-f\|--fsname` | *name* | File system name for key |
-| `-g\|--mgsnids` | *NID(s)* | Comma separated list of MGS NID(s). Only required when
-                mgssec is used (Default: "") |
+| `-g\|--mgsnids` | *NID(s)* | Comma separated list of MGS NID(s). Only required when mgssec is used (Default: "") |
 | `-n\|--nodemap` | *map* | Nodemap name for key (Default: "default") |
 | `-p\|--prime-bits` | *length* | Prime length (p) for DHKE in bits (Default: 2048) |
 | `-t\|--type` | *type* | Key type (mgs, server, client) |
 | `-k\|--key-bits` | *length* | Shared key length in bits (Default: 256) |
 | `-d\|--data` | *file* | Shared key random data source (Default: /dev/random) |
 | `-v\|--verbose` |  | Increase verbosity for errors |
+{% end %}
 *lgss_sk Parameters*
 
 #### Writing Key Files
 
-Key files are generated by the `lgss_sk`
-        utility. Parameters are specified on the command line followed by the
-        `--write` parameter and the filename to write
-        to. The `lgss_sk` utility will not overwrite files
-        so the filename must be unique. Mandatory parameters for generating
-        key files are `--type`, either
-        `--fsname` or `--mgsnids`, and
-        `--write`; all other parameters
-        are optional.
+Key files are generated by the `lgss_sk` utility. Parameters are specified on the command line followed by the `--write` parameter and the filename to write to. The `lgss_sk` utility will not overwrite files so the filename must be unique. Mandatory parameters for generating key files are `--type`, either `--fsname` or `--mgsnids`, and `--write`; all other parameters are optional.
 
-`lgss_sk` uses `/dev/random`
-        as the default entropy data source; you may override this with the
-        `--data` parameter. When no hardware random
-        number generator is available on the system where
-        `lgss_sk` is executing, you may need to press keys on
-        the keyboard or move the mouse (if directly attached to the system)
-        or cause disk IO (if system is remote), in order to generate entropy
-        for the shared key. It is possible to use
-        `/dev/urandom` for testing purposes but this may
-        provide less security in some cases.
+`lgss_sk` uses `/dev/random` as the default entropy data source; you may override this with the `--data` parameter. When no hardware random number generator is available on the system where `lgss_sk` is executing, you may need to press keys on the keyboard or move the mouse (if directly attached to the system) or cause disk IO (if system is remote), in order to generate entropy for the shared key. It is possible to use `/dev/urandom` for testing purposes but this may provide less security in some cases.
 
 Example:
 
-To create a *server* type key file for the
-        *testfs* Lustre file system for clients in the
-        *biology* nodemap, enter:
+To create a *server* type key file for the *testfs* Lustre file system for clients in the *biology* nodemap, enter:
 
 ```console
 server# lgss_sk -t server -f testfs -n biology \
@@ -330,23 +196,15 @@ server# lgss_sk -t server -f testfs -n biology \
 
 #### Modifying Key Files
 
-Like writing key files you modify them by specifying the
-        paramaters on the command line that you want to change. Only key file
-        attributes associated with the parameters provided are changed; all
-        other attributes remain unchanged.
+Like writing key files you modify them by specifying the paramaters on the command line that you want to change. Only key file attributes associated with the parameters provided are changed; all other attributes remain unchanged.
 
-To modify a key file's *Type* to
-        *client* and populate the
-        *Prime (p)* key attribute, if it is missing,
-        enter:
+To modify a key file's *Type* to *client* and populate the *Prime (p)* key attribute, if it is missing, enter:
 
 ```console
 client# lgss_sk -t client -m testfs.client.biology.key
 ```
 
-To add MGS NIDs `192.168.1.101@tcp,10.10.0.101@o2ib`
-        to server key file `testfs.server.biology.key` and
-        client key file `testfs.client.biology.key`, enter
+To add MGS NIDs `192.168.1.101@tcp,10.10.0.101@o2ib` to server key file `testfs.server.biology.key` and client key file `testfs.client.biology.key`, enter
 
 ```console
 server# lgss_sk -g 192.168.1.101@tcp,10.10.0.101@o2ib \
@@ -356,11 +214,7 @@ client# lgss_sk -g 192.168.1.101@tcp,10.10.0.101@o2ib \
 -m testfs.client.biology.key
 ```
 
-To modify the `testfs.server.biology.key` on
-         the MGS to support MGS connections from *biology*
-         clients, modify the key file's *Type* to include
-         *mgs* in addition to *server*,
-         enter:
+To modify the `testfs.server.biology.key` on the MGS to support MGS connections from *biology* clients, modify the key file's *Type* to include *mgs* in addition to *server*, enter:
 
 ```console
 mgs# lgss_sk -t mgs,server -m testfs.server.biology.key
@@ -368,9 +222,7 @@ mgs# lgss_sk -t mgs,server -m testfs.server.biology.key
 
 #### Reading Key Files
 
-Read key files with the `lgss_sk` utility and
-        `--read` parameter. Read the keys modified in the
-        previous examples:
+Read key files with the `lgss_sk` utility and `--read` parameter. Read the keys modified in the previous examples:
 
 ```console
 mgs# lgss_sk -r testfs.server.biology.key
@@ -423,42 +275,26 @@ Prime (p) :
 
 #### Loading Key Files
 
-Key files can be loaded into the kernel keyring with the
-        `lgss_sk` utility or at mount time with the
-        `skpath` mount option. The `skpath`
-        method has the advantage that it accepts a directory path and loads
-        all key files within the directory into the keyring. The
-        `lgss_sk` utility loads a single key file into the
-        keyring with each invocation. Key files must not be world writable or
-        they will fail to load.
+Key files can be loaded into the kernel keyring with the `lgss_sk` utility or at mount time with the `skpath` mount option. The `skpath` method has the advantage that it accepts a directory path and loads all key files within the directory into the keyring. The `lgss_sk` utility loads a single key file into the keyring with each invocation. Key files must not be world writable or they will fail to load.
 
-Third party tools can also load the keys if desired. The only
-        caveat is that the key must be available when the request_key upcall
-        to userspace is made and they use the correct key descriptions for a
-        key so that it can be found during the upcall
-        (see Key Descriptions).
+Third party tools can also load the keys if desired. The only caveat is that the key must be available when the request_key upcall to userspace is made and they use the correct key descriptions for a key so that it can be found during the upcall (see Key Descriptions).
 
 Examples:
 
-Load the `testfs.server.biology.key` key file
-        using `lgss_sk`,
-        enter:
+Load the `testfs.server.biology.key` key file using `lgss_sk`, enter:
 
 ```console
 server# lgss_sk -l testfs.server.biology.key
 ```
 
-Use the `skpath` mount option to load all of
-        the key files in the `/secure_directory` directory
-        when mounting a storage target, enter:
+Use the `skpath` mount option to load all of the key files in the `/secure_directory` directory when mounting a storage target, enter:
 
 ```console
 server# mount -t lustre -o skpath=/secure_directory \
 /storage/target /mount/point
 ```
 
-Use the `skpath` mount option to load key files
-        into the keyring on a client, enter:
+Use the `skpath` mount option to load key files into the keyring on a client, enter:
 
 ```console
 client# mount -t lustre -o skpath=/secure_directory \
@@ -467,53 +303,24 @@ mgsnode:/testfs /mnt/testfs
 
 ## Lustre GSS Keyring {#ssklustregsskeyring}
 
-The Lustre GSS Keyring binary `lgss_keyring` is
-    used by SSK to handle the upcall from kernel space into user space via
-    `request-key`. The purpose of
-    `lgss_keyring` is to create a token that is passed as
-    part of the security context initialization RPC (SEC_CTX_INIT)
+The Lustre GSS Keyring binary `lgss_keyring` is used by SSK to handle the upcall from kernel space into user space via `request-key`. The purpose of `lgss_keyring` is to create a token that is passed as part of the security context initialization RPC (SEC_CTX_INIT)
 
 ### Setup
 
-The Lustre GSS keyring types of flavors utilize the Linux kernel
-      keyring infrastructure to maintain keys as well as to perform the
-      upcall from kernel space to userspace for key
-      negotiation/establishment. The GSS keyring establishes a key type
-      (see *request-key(8)*) named `lgssc`
-      when the Lustre `ptlrpc_gss` kernel module is loaded.
-      When a security context must be established it creates a key and uses the
-      `request-key` binary in an upcall to establish the key.
-      This key will look for the configuration file in
-      `/etc/request-key.d` with the name
-      *keytype*.conf, for Lustre this is
-      `lgssc.conf`.
+The Lustre GSS keyring types of flavors utilize the Linux kernel keyring infrastructure to maintain keys as well as to perform the upcall from kernel space to userspace for key negotiation/establishment. The GSS keyring establishes a key type (see *request-key(8)*) named `lgssc` when the Lustre `ptlrpc_gss` kernel module is loaded. When a security context must be established it creates a key and uses the `request-key` binary in an upcall to establish the key. This key will look for the configuration file in `/etc/request-key.d` with the name *keytype*.conf, for Lustre this is `lgssc.conf`.
 
-Each node participating in SSK Security must have a
-      `/etc/request-key.d/lgssc.conf` file that contains the
-      following single line:
+Each node participating in SSK Security must have a `/etc/request-key.d/lgssc.conf` file that contains the following single line:
 
-`
-        create lgssc * * /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S
-        `
+` create lgssc * * /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S `
 
-The `request-key` binary will call
-      `lgss_keyring` with the arguments following it with
-      their substituted values (see `request-key.conf(5)`).
+The `request-key` binary will call `lgss_keyring` with the arguments following it with their substituted values (see `request-key.conf(5)`).
 
 ### Server Setup
 
-Lustre servers do not use the Linux
-      `request-key` mechanism as clients do. Instead
-      servers run a daemon that uses a pipefs with the kernel to trigger
-      events based on read/write to a file descriptor. The server-side
-      binary is `lsvcgssd`. It can be executed in the
-      foreground or as a daemon. Below are the parameters for the
-      `lsvcgssd` binary which requires various security
-      flavors (`gssnull, krb5, sk`) to be enabled
-      explicitly. This ensures that only required functionality is
-      enabled.
+Lustre servers do not use the Linux `request-key` mechanism as clients do. Instead servers run a daemon that uses a pipefs with the kernel to trigger events based on read/write to a file descriptor. The server-side binary is `lsvcgssd`. It can be executed in the foreground or as a daemon. Below are the parameters for the `lsvcgssd` binary which requires various security flavors (`gssnull, krb5, sk`) to be enabled explicitly. This ensures that only required functionality is enabled.
 
 <a id="table-lsvcgssdparameters"></a>
+{% table(widths="50,50") %}
 | Parameter | Description |
 | --- | --- |
 | `-f` | Run in foreground |
@@ -525,22 +332,17 @@ Lustre servers do not use the Linux
 | `-k` | Enable Kerberos support |
 | `-s` | Enable Shared Key support |
 | `-z` | Enable `gssnull` support |
+{% end %}
 *lsvcgssd Parameters*
 
-A SysV style init script is installed for starting and stopping
-      the `lsvcgssd` daemon. The init script checks the
-      `LSVCGSSARGS` variable in the
-      `/etc/sysconfig/lsvcgss` configuration file for
-      startup parameters.
+A SysV style init script is installed for starting and stopping the `lsvcgssd` daemon. The init script checks the `LSVCGSSARGS` variable in the `/etc/sysconfig/lsvcgss` configuration file for startup parameters.
 
-Keys during the upcall on the client and handling of an RPC on
-      the server are found by using a specific key description for each key
-      in the kernel keyring.
+Keys during the upcall on the client and handling of an RPC on the server are found by using a specific key description for each key in the kernel keyring.
 
-For each MGS NID there must be a separate key loaded. The format
-      of the key description should be:
+For each MGS NID there must be a separate key loaded. The format of the key description should be:
 
 <a id="table-sskkeydescription"></a>
+{% table(widths="14,43,43") %}
 | Type | Key Description | Example |
 | --- | --- | --- |
 | MGC | lustre:MGC*NID* | `lustre:MGC192.168.1.10@tcp` |
@@ -548,13 +350,10 @@ For each MGS NID there must be a separate key loaded. The format
 | MDT | lustre:*fsname*:*NodemapName* | `lustre:testfs:biology` |
 | OST | lustre:*fsname*:*NodemapName* | `lustre:testfs:biology` |
 | MGS | lustre:MGS | `lustre:MGS` |
+{% end %}
 *Key Descriptions*
 
-All keys for Lustre use the `user` type for
-        keys and are attached to the user's keyring.
-        This is not configurable.
-        Below is an example showing how to list the user's keyring, load
-        a key file, read the key, and clear the key from the kernel keyring.
+All keys for Lustre use the `user` type for keys and are attached to the user's keyring. This is not configurable. Below is an example showing how to list the user's keyring, load a key file, read the key, and clear the key from the kernel keyring.
 
 ```console
 client# keyctl show
@@ -612,8 +411,7 @@ Session Keyring
 
 ### Debugging GSS Keyring
 
-Lustre client and server support several debug levels, which
-      can be seen below.
+Lustre client and server support several debug levels, which can be seen below.
 
 Debug levels:
 
@@ -623,8 +421,7 @@ Debug levels:
 - 3 - Debug
 - 4 - Trace
 
-To set the debug level on the client use the Lustre
-      parameter:
+To set the debug level on the client use the Lustre parameter:
 
 `sptlrpc.gss.lgss_keyring.debug_level`
 
@@ -634,88 +431,40 @@ For example to set the debug level to trace, enter:
 client# lctl set_param sptlrpc.gss.lgss_keyring.debug_level=4
 ```
 
-Server-side verbosity is increased by adding additional verbose
-      flags (`-v`) to the command line arguments for the
-      daemon. The following command runs the `lsvcgssd`
-      daemon in the foreground with debug verbosity supporting gssnull and
-      SSK
+Server-side verbosity is increased by adding additional verbose flags (`-v`) to the command line arguments for the daemon. The following command runs the `lsvcgssd` daemon in the foreground with debug verbosity supporting gssnull and SSK
 
 ```console
 server# lsvcgssd -f -vvv -z -s
 ```
 
-`lgss_keyring` is called as part of the
-      `request-key` upcall which has no standard output;
-      therefore logging is done through syslog. The server-side logging with
-      `lsvcgssd` is written to standard output when
-      executing in the foreground and to syslog in daemon mode.
+`lgss_keyring` is called as part of the `request-key` upcall which has no standard output; therefore logging is done through syslog. The server-side logging with `lsvcgssd` is written to standard output when executing in the foreground and to syslog in daemon mode.
 
 ### Revoking Keys
 
-The keys discussed above with `lgss_sk` and the
-      `skpath` mount options are not revoked. They are only
-      used to create valid contexts for client connections. Instead of
-      revoking them they can be invalidated in one of two ways.
+The keys discussed above with `lgss_sk` and the `skpath` mount options are not revoked. They are only used to create valid contexts for client connections. Instead of revoking them they can be invalidated in one of two ways.
 
-- Unloading the key from the user keyring on the server will
-          cause new client connections to fail. If no longer necessary it
-          can be deleted.
-- Changing the nodemap name for the clients on the servers.
-          Since the nodemap is an integral part of the shared key context
-          instantiation, renaming the nodemap a group of NIDs belongs to
-          will prevent any new contexts.
+- Unloading the key from the user keyring on the server will cause new client connections to fail. If no longer necessary it can be deleted.
+- Changing the nodemap name for the clients on the servers. Since the nodemap is an integral part of the shared key context instantiation, renaming the nodemap a group of NIDs belongs to will prevent any new contexts.
 
-There currently does not exist a mechanism to flush contexts
-        from Lustre. Targets could be unmounted from the servers to purge
-        contexts. Alternatively shorter context expiration could be used
-        when the key is created so that contexts need to be refreshed more
-        frequently than the default. 3600 seconds could be reasonable
-        depending on the use case so that contexts will have to be
-        renegotiated every hour.
+There currently does not exist a mechanism to flush contexts from Lustre. Targets could be unmounted from the servers to purge contexts. Alternatively shorter context expiration could be used when the key is created so that contexts need to be refreshed more frequently than the default. 3600 seconds could be reasonable depending on the use case so that contexts will have to be renegotiated every hour.
 
 ## Role of Nodemap in SSK {#ssknodemaprole}
 
-SSK uses Nodemap (See [Mapping UIDs and GIDs with Nodemap](@/03-administration/lustre-nodemap.md))
-    policy group names and their associated NID range(s) as a mechanism to
-    prevent key file forgery, and to control the range of NIDs on which a
-    given key file can be used.
+SSK uses Nodemap (See [Mapping UIDs and GIDs with Nodemap](@/03-administration/lustre-nodemap.md)) policy group names and their associated NID range(s) as a mechanism to prevent key file forgery, and to control the range of NIDs on which a given key file can be used.
 
-Clients assume they are in the nodemap specified in the key file
-    they use. When clients instantiate security contexts an upcall is
-    triggered that specifies information about the context that triggers it.
-    From this context information `request-key` calls
-    `lgss_keyring`, which in turn looks up the key with
-    description lustre:*fsname* or
-    lustre:*target_name* for the MGC. Using
-    the key found in the user keyring matching the description, the nodemap
-    name is read from the key, hashed with SHA256, and sent to the server.
+Clients assume they are in the nodemap specified in the key file they use. When clients instantiate security contexts an upcall is triggered that specifies information about the context that triggers it. From this context information `request-key` calls `lgss_keyring`, which in turn looks up the key with description lustre:*fsname* or lustre:*target_name* for the MGC. Using the key found in the user keyring matching the description, the nodemap name is read from the key, hashed with SHA256, and sent to the server.
 
-Servers look up the client's NID to determine which nodemap
-    the NID is associated with and sends the nodemap name to
-    `lsvcgssd`. The `lsvcgssd` daemon
-    verifies whether the HMAC equals the nodemap value sent by the client.
-    This prevents forgery and invalidates the key when a client's NID
-    is not associated with the nodemap name defined on the servers.
+Servers look up the client's NID to determine which nodemap the NID is associated with and sends the nodemap name to `lsvcgssd`. The `lsvcgssd` daemon verifies whether the HMAC equals the nodemap value sent by the client. This prevents forgery and invalidates the key when a client's NID is not associated with the nodemap name defined on the servers.
 
-It is not required to activate the Nodemap feature in order for SSK
-    to perform client NID to nodemap name lookups.
+It is not required to activate the Nodemap feature in order for SSK to perform client NID to nodemap name lookups.
 
 ## SSK Examples {#sskexamples}
 
-The examples in this section use 1 MGS/MDS (NID 172.16.0.1@tcp),
-    1 OSS (NID 172.16.0.3@tcp), and 2 clients. The Lustre file system name is
-    *testfs*.
+The examples in this section use 1 MGS/MDS (NID 172.16.0.1@tcp), 1 OSS (NID 172.16.0.3@tcp), and 2 clients. The Lustre file system name is *testfs*.
 
 ### Securing Client to Server Communications
 
-This example illustrates how to configure SSK to apply Privacy and
-      Integrity protections to client-to-server PtlRPC traffic on the
-      `tcp` network. Rules that specify a direction,
-      specifically `cli2mdt` and `cli2ost`,
-      are used. This permits server-to-server communications to continue using
-      `null` which is the *default* flavor
-      for all Lustre connections. This arrangement provides no server-to-server
-      protections, see [Securing Server to Server Communications](@/03-administration/lustre-shared-secret-key.md#ssks2sexample).
+This example illustrates how to configure SSK to apply Privacy and Integrity protections to client-to-server PtlRPC traffic on the `tcp` network. Rules that specify a direction, specifically `cli2mdt` and `cli2ost`, are used. This permits server-to-server communications to continue using `null` which is the *default* flavor for all Lustre connections. This arrangement provides no server-to-server protections, see [Securing Server to Server Communications](@/03-administration/lustre-shared-secret-key.md#ssks2sexample).
 
 1. Create secure directory for storing SSK key files.
   ```console
@@ -733,57 +482,36 @@ This example illustrates how to configure SSK to apply Privacy and
   mds# lgss_sk -t server -f testfs -w \
   /secure_directory/testfs.server.key
   ```
-3. Securely copy the /secure_directory/testfs.server.key key
-          file to the OSS.
+3. Securely copy the /secure_directory/testfs.server.key key file to the OSS.
   ```console
   mds# scp /secure_directory/testfs.server.key \
   oss:/secure_directory/
   ```
-4. Securely copy the
-          `/secure_directory/testfs.server.key` key file to
-          `/secure_directory/testfs.client.key` on
-          *client1*.
+4. Securely copy the `/secure_directory/testfs.server.key` key file to `/secure_directory/testfs.client.key` on *client1*.
   ```console
   mds# scp /secure_directory/testfs.server.key \
   client1:/secure_directory/testfs.client.key
   ```
-5. Modify the key file type to `client` on
-          *client1*. This operation also generates a prime
-          number of `Prime length` to populate the
-          `Prime (p)` attribute. Run:
+5. Modify the key file type to `client` on *client1*. This operation also generates a prime number of `Prime length` to populate the `Prime (p)` attribute. Run:
   ```console
   client1# lgss_sk -t client \
   -m /secure_directory/testfs.client.key
   ```
-6. Create a `/etc/request-key.d/lgssc.conf` file
-          on all nodes that contains this line
-          '`create lgssc * * /usr/sbin/lgss_keyring %o %k %t %d %c %u
-          %g %T %P %S`' without the single quotes. Run:
+6. Create a `/etc/request-key.d/lgssc.conf` file on all nodes that contains this line '`create lgssc * * /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S`' without the single quotes. Run:
   ```console
   mds# echo create lgssc \* \* /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S > /etc/request-key.d/lgssc.conf
   oss# echo create lgssc \* \* /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S > /etc/request-key.d/lgssc.conf
   client1# echo create lgssc \* \* /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S > /etc/request-key.d/lgssc.conf
   client2# echo create lgssc \* \* /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S > /etc/request-key.d/lgssc.conf
   ```
-7. Configure the `lsvcgss` daemon on the MDS and
-          OSS. Set the `LSVCGSSDARGS` variable in
-          `/etc/sysconfig/lsvcgss` on the MDS to
-          "`-s -m`". On the OSS, set the
-          `LSVCGSSDARGS` variable in
-          `/etc/sysconfig/lsvcgss` to
-          "`-s -o`".
-8. Start the `lsvcgssd` daemon on the MDS and
-          OSS. Run:
+7. Configure the `lsvcgss` daemon on the MDS and OSS. Set the `LSVCGSSDARGS` variable in `/etc/sysconfig/lsvcgss` on the MDS to "`-s -m`". On the OSS, set the `LSVCGSSDARGS` variable in `/etc/sysconfig/lsvcgss` to "`-s -o`".
+8. Start the `lsvcgssd` daemon on the MDS and OSS. Run:
   ```console
   mds# systemctl start lsvcgss.service
   oss# systemctl start lsvcgss.service
   ```
-9. Mount the MDT and OST with the
-          `-o skpath=/secure_directory` mount option. The
-          `skpath` option loads all SSK key files found in the
-          directory into the kernel keyring.
-10. Set client to MDT and client to OST security flavor to SSK
-          Privacy and Integrity, `skpi`:
+9. Mount the MDT and OST with the `-o skpath=/secure_directory` mount option. The `skpath` option loads all SSK key files found in the directory into the kernel keyring.
+10. Set client to MDT and client to OST security flavor to SSK Privacy and Integrity, `skpi`:
   ```console
   mds# lctl conf_param testfs.srpc.flavor.tcp.cli2mdt=skpi
   mds# lctl conf_param testfs.srpc.flavor.tcp.cli2ost=skpi
@@ -794,38 +522,19 @@ This example illustrates how to configure SSK to apply Privacy and
   client2# mount -t lustre -o skpath=/secure_directory 172.16.0.1@tcp:/testfs /mnt/testfs
   mount.lustre: mount 172.16.0.1@tcp:/testfs at /mnt/testfs failed: Connection refused
   ```
-12. *client2* failed to authenticate because it
-          does not have a valid key file. Repeat steps 4 and 5, substitute
-          client1 for client2, then mount the testfs file system on
-          client2:
+12. *client2* failed to authenticate because it does not have a valid key file. Repeat steps 4 and 5, substitute client1 for client2, then mount the testfs file system on client2:
   ```console
   client2# mount -t lustre -o skpath=/secure_directory 172.16.0.1@tcp:/testfs /mnt/testfs
   ```
-13. Verify that the `mdc` and
-          `osc` connections are using the SSK mechanism and
-          that `rpc` and `bulk` security
-          flavors are `skpi`. See
-          [Viewing Secure PtlRPC Contexts](@/03-administration/lustre-shared-secret-key.md#ssksptlrpcctx).
-  Notice the `mgc` connection to the MGS has no
-            secure PtlRPC security context. This is because
-            `skpi` security was only specified for
-            client-to-MDT and client-to-OST connections in step 10. The
-            following example details the steps necessary to secure the
-            connection to the MGS.
+13. Verify that the `mdc` and `osc` connections are using the SSK mechanism and that `rpc` and `bulk` security flavors are `skpi`. See [Viewing Secure PtlRPC Contexts](@/03-administration/lustre-shared-secret-key.md#ssksptlrpcctx).
+  Notice the `mgc` connection to the MGS has no secure PtlRPC security context. This is because `skpi` security was only specified for client-to-MDT and client-to-OST connections in step 10. The following example details the steps necessary to secure the connection to the MGS.
 
 ### Securing MGS Communications
 
 This example builds on the previous example.
 
-1. Enable `lsvcgss` MGS service support on MGS.
-          Edit `/etc/sysconfig/lsvcgss` on the MGS and add
-          the (`-g`) parameter to the
-          `LSVCGSSDARGS` variable. Restart the
-          `lsvcgss` service.
-2. Add *mgs* key type and
-          *MGS NIDs* to
-          `/secure_directory/testfs.server.key`
-          on MDS.
+1. Enable `lsvcgss` MGS service support on MGS. Edit `/etc/sysconfig/lsvcgss` on the MGS and add the (`-g`) parameter to the `LSVCGSSDARGS` variable. Restart the `lsvcgss` service.
+2. Add *mgs* key type and *MGS NIDs* to `/secure_directory/testfs.server.key` on MDS.
   ```console
   mgs# lgss_sk -t mgs,server -g 172.16.0.1@tcp,172.16.0.2@tcp -m /secure_directory/testfs.server.key
   ```
@@ -833,32 +542,23 @@ This example builds on the previous example.
   ```console
   mgs# lgss_sk -l /secure_directory/testfs.server.key
   ```
-4. Add *MGS NIDs* to
-          `/secure_directory/testfs.client.key`
-          on client, client1.
+4. Add *MGS NIDs* to `/secure_directory/testfs.client.key` on client, client1.
   ```console
   client1# lgss_sk -g 172.16.0.1@tcp,172.16.0.2@tcp -m /secure_directory/testfs.client.key
   ```
-5. Unmount the testfs file system on client1, then mount with the
-          `mgssec=skpi` mount option:
+5. Unmount the testfs file system on client1, then mount with the `mgssec=skpi` mount option:
   ```console
   cli1# mount -t lustre -o mgssec=skpi,skpath=/secure_directory 172.16.0.1@tcp:/testfs /mnt/testfs
   ```
-6. Verify that client1's MGC connection is using the SSK
-          mechanism and `skpi` security flavor. See
-          [Viewing Secure PtlRPC Contexts](@/03-administration/lustre-shared-secret-key.md#ssksptlrpcctx).
+6. Verify that client1's MGC connection is using the SSK mechanism and `skpi` security flavor. See [Viewing Secure PtlRPC Contexts](@/03-administration/lustre-shared-secret-key.md#ssksptlrpcctx).
 
 ### Securing Server to Server Communications {#ssks2sexample}
 
-This example illustrates how to configure SSK to apply
-      *Integrity* protection, `ski` flavor,
-      to MDT-to-OST PtlRPC traffic on the `tcp` network.
+This example illustrates how to configure SSK to apply *Integrity* protection, `ski` flavor, to MDT-to-OST PtlRPC traffic on the `tcp` network.
 
 This example builds on the previous example.
 
-1. Create a Nodemap policy group named
-          `LustreServers` on the MGS for the Lustre Servers,
-          enter:
+1. Create a Nodemap policy group named `LustreServers` on the MGS for the Lustre Servers, enter:
   ```console
   mgs# lctl nodemap_add LustreServers
   ```
@@ -866,63 +566,40 @@ This example builds on the previous example.
   ```console
   mgs# lctl nodemap_add_range --name LustreServers --range 172.16.0.[1-3]@tcp
   ```
-3. Create key file of type `mgs,server` for use
-          with nodes in the *LustreServers* Nodemap range.
+3. Create key file of type `mgs,server` for use with nodes in the *LustreServers* Nodemap range.
   ```console
   mds# lgss_sk -t mgs,server -f testfs -g \
   172.16.0.1@tcp,172.16.0.2@tcp -n LustreServers -w \
   /secure_directory/testfs.LustreServers.key
   ```
-4. Securely copy the
-          `/secure_directory/testfs.LustreServers.key` key
-          file to the OSS.
+4. Securely copy the `/secure_directory/testfs.LustreServers.key` key file to the OSS.
   ```console
   mds# scp /secure_directory/testfs.LustreServers.key oss:/secure_directory/
   ```
-5. On the MDS and OSS, copy
-          `/secure_directory/testfs.LustreServers.key` to
-          `/secure_directory/testfs.LustreServers.client.key`.
-6. On each server modify the key file type of
-          `/secure_directory/testfs.LustreServers.client.key`
-          to be of type client. This operation also generates a prime number
-          of *Prime length* to populate the
-          *Prime (p)* attribute. Run:
+5. On the MDS and OSS, copy `/secure_directory/testfs.LustreServers.key` to `/secure_directory/testfs.LustreServers.client.key`.
+6. On each server modify the key file type of `/secure_directory/testfs.LustreServers.client.key` to be of type client. This operation also generates a prime number of *Prime length* to populate the *Prime (p)* attribute. Run:
   ```console
   mds# lgss_sk -t client -m \
   /secure_directory/testfs.LustreServers.client.key
   oss# lgss_sk -t client -m \
   /secure_directory/testfs.LustreServers.client.key
   ```
-7. Load the
-          `/secure_directory/testfs.LustreServers.key` and
-          `/secure_directory/testfs.LustreServers.client.key`
-          key files into the keyring on the MDS and OSS, enter:
+7. Load the `/secure_directory/testfs.LustreServers.key` and `/secure_directory/testfs.LustreServers.client.key` key files into the keyring on the MDS and OSS, enter:
   ```console
   mds# lgss_sk -l /secure_directory/testfs.LustreServers.key
   mds# lgss_sk -l /secure_directory/testfs.LustreServers.client.key
   oss# lgss_sk -l /secure_directory/testfs.LustreServers.key
   oss# lgss_sk -l /secure_directory/testfs.LustreServers.client.key
   ```
-8. Set MDT to OST security flavor to SSK Integrity,
-          `ski`:
+8. Set MDT to OST security flavor to SSK Integrity, `ski`:
   ```console
   mds# lctl conf_param testfs.srpc.flavor.tcp.mdt2ost=ski
   ```
-9. Verify that the `osc` and
-          `osp` connections to the OST have a secure
-          `ski` security context. See
-          [Viewing Secure PtlRPC Contexts](@/03-administration/lustre-shared-secret-key.md#ssksptlrpcctx).
+9. Verify that the `osc` and `osp` connections to the OST have a secure `ski` security context. See [Viewing Secure PtlRPC Contexts](@/03-administration/lustre-shared-secret-key.md#ssksptlrpcctx).
 
 ## Viewing Secure PtlRPC Contexts {#ssksptlrpcctx}
 
-From the client (or servers which have mgc, osc, mdc contexts) you
-    can view info regarding all users' contexts and the flavor in use for
-    an import.
-    For user's contexts (srpc_context), SSK and gssnull only support
-    a single root UID so there should only be one context. The other file in
-    the import (srpc_info) has additional sptlrpc details. The
-    `rpc` and `bulk` flavors allow you to
-    verify which security flavor is in use.
+From the client (or servers which have mgc, osc, mdc contexts) you can view info regarding all users' contexts and the flavor in use for an import. For user's contexts (srpc_context), SSK and gssnull only support a single root UID so there should only be one context. The other file in the import (srpc_info) has additional sptlrpc details. The `rpc` and `bulk` flavors allow you to verify which security flavor is in use.
 
 ```console
 client1# lctl get_param *.*.srpc_*

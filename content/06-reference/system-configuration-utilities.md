@@ -23,8 +23,7 @@ This chapter includes system configuration utilities and includes the following 
 
 ## l_getidentity {#l_getidentity}
 
-The l_getidentity tool normally handles Lustre user/group mapping
-      upcall.
+The l_getidentity tool normally handles Lustre user/group mapping upcall.
 
 ### Synopsis
 
@@ -34,25 +33,18 @@ l_getidentity { $FSNAME-MDT{xxxx}| -d} {uid}
 
 ### Description
 
-The `l_getidentity` utility is called from the
-        MDS to map a numeric UID value into the list of supplementary group
-        values for that UID, and writes this into the
-        `mdt.*.identity_info` parameter file.  The list of
-        supplementary groups is cached in the kernel to avoid repeated
-        upcalls.  See [User/Group Upcall](@/06-reference/lustre-programming-interfaces.md#identity_upcall) for more
-        details.
+The `l_getidentity` utility is called from the MDS to map a numeric UID value into the list of supplementary group values for that UID, and writes this into the `mdt.*.identity_info` parameter file. The list of supplementary groups is cached in the kernel to avoid repeated upcalls. See [User/Group Upcall](@/06-reference/lustre-programming-interfaces.md#identity_upcall) for more details.
 
-The `l_getidentity` utility can also be run
-        directly for debugging purposes to ensure that the UID mapping for a
-        particular user is configured correctly, by using the
-        `-d` argument instead of the MDT name.
+The `l_getidentity` utility can also be run directly for debugging purposes to ensure that the UID mapping for a particular user is configured correctly, by using the `-d` argument instead of the MDT name.
 
 ### Options
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
 | `${FSNAME}-MDT{xxxx}` | Metadata server target name |
 | `uid` | User identifier |
+{% end %}
 
 ### Files
 
@@ -92,18 +84,9 @@ For non-interactive use, use the second invocation, which runs the command after
 
 ### Setting Parameters with lctl
 
-Lustre parameters are not always accessible using the procfs
-      interface, as it is platform-specific. As a solution,
-      `lctl {get,set}_param` provides a platform-independent
-      interface to the Lustre tunables. Avoid any direct references to
-      `/proc` and `/sys` files in scripts.
-      For future portability, instead use lctl {get,set}_param, which handles
-      these details internally.
+Lustre parameters are not always accessible using the procfs interface, as it is platform-specific. As a solution, `lctl {get,set}_param` provides a platform-independent interface to the Lustre tunables. Avoid any direct references to `/proc` and `/sys` files in scripts. For future portability, instead use lctl {get,set}_param, which handles these details internally.
 
-When the file system is running, use the
-      `lctl set_param` command on the affected node(s) to
-      *temporarily* set parameters (mapping to items in).
-      The `lctl set_param` command uses this syntax:
+When the file system is running, use the `lctl set_param` command on the affected node(s) to *temporarily* set parameters (mapping to items in). The `lctl set_param` command uses this syntax:
 
 ```console
 lctl set_param [-n] [-P] [-d] obdtype.obdname.property=value
@@ -115,21 +98,9 @@ For example:
 mds# lctl set_param mdt.testfs-MDT0000.identity_upcall=NONE
 ```
 
-Use `-P` option to set parameters
-      permanently. Option `-d `deletes permanent parameters.
-      For example:
+Use `-P` option to set parameters permanently. Option `-d `deletes permanent parameters. For example: ```console mgs# lctl set_param -P mdt.testfs-MDT0000.identity_upcall=NONE mgs# lctl set_param -P -d mdt.testfs-MDT0000.identity_upcall ```
 
-```console
-mgs# lctl set_param -P mdt.testfs-MDT0000.identity_upcall=NONE
-mgs# lctl set_param -P -d mdt.testfs-MDT0000.identity_upcall
-```
-
-Many permanent parameters can be set with the
-      `lctl conf_param` utility. In general,
-      `lctl conf_param` can be used to specify any OBD
-      device parameter settable in a /proc/fs/lustre file. The
-      `lctl conf_param` command must be run on the MGS node,
-      and uses this syntax:
+Many permanent parameters can be set with the `lctl conf_param` utility. In general, `lctl conf_param` can be used to specify any OBD device parameter settable in a /proc/fs/lustre file. The `lctl conf_param` command must be run on the MGS node, and uses this syntax:
 
 ```console
 obd|fsname.obdtype.property=value)
@@ -143,14 +114,10 @@ $ lctl conf_param testfs.llite.max_read_ahead_mb=16
 ```
 
 {% caution() %}
-The `lctl conf_param` command
-          *permanently* sets parameters in the file system
-          configuration for all nodes of the specified type.
+The `lctl conf_param` command *permanently* sets parameters in the file system configuration for all nodes of the specified type.
 {% end %}
 
-To get current Lustre parameter settings, use the
-        `lctl get_param` command on the desired node with the
-        same parameter name as `lctl set_param`:
+To get current Lustre parameter settings, use the `lctl get_param` command on the desired node with the same parameter name as `lctl set_param`:
 
 ```console
 # lctl get_param [-n] obdtype.obdname.parameter
@@ -178,6 +145,7 @@ For more information on using lctl to set temporary and permanent parameters, se
 
 **Network Configuration**
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
 | `network up\|down\|tcp\|elan` | Starts or stops LNet, or selects a network type for other `lctl` LNet commands. |
@@ -189,16 +157,20 @@ For more information on using lctl to set temporary and permanent parameters, se
 | `conn_list` | Prints all the connected remote NIDs for a given *network* type. |
 | `active_tx` | This command prints active transmits. It is only used for the Elan *network* type. |
 | `route_list` | Prints the complete routing table. |
+{% end %}
 
 **Device Selection**
 
+{% table(widths="33,33,33") %}
 | **Option** |  | **Description** |
 | --- | --- | --- |
 | `device *devname*` |  | This selects the specified OBD device. All other commands depend on the device being set. |
 | `device_list` |  | Shows the local Lustre OBDs, a/k/a `dl`. |
+{% end %}
 
 **Device Operations**
 
+{% table(widths="33,33,33") %}
 | **Option** | **Description** |  |
 | --- | --- | --- |
 | `list_param [-F\|-R] *parameter* *[parameter ...]*` | Lists the Lustre or LNet parameter name. |  |
@@ -210,20 +182,12 @@ For more information on using lctl to set temporary and permanent parameters, se
 |  | `-F` | When `-N` is specified, adds '/', '@' or '=' for directories, symlinks and writeable files, respectively. |
 | `set_param [-n] *parameter*=*value*` | Sets the value of a Lustre or LNet parameter from the specified path. |  |
 |  | `-n` | Disables printing of the key name when printing values. |
-| `conf_param [-d] *device\|fsname* *parameter*=*value*` | Sets a permanent configuration parameter for any device
-                  via the MGS. This command must be run on the MGS node. <br> All writeable parameters under
-                  `lctl list_param` (e.g.
-                  `lctl list_param -F osc.*.* \| grep =`) can
-                  be permanently set using `lctl conf_param`,
-                  but the conversion of `list_param` names to
-                  `conf_param` names is not obvious, so it is
-                  preferred to use the `set_param -P` command. <br> For more information on setting permanent parameters, see
-                [Setting Permanent Parameters](@/03-administration/lustre-operations.md#setting_permanent_params)
-                (Setting Permanent Parameters). |  |
+| `conf_param [-d] *device\|fsname* *parameter*=*value*` | Sets a permanent configuration parameter for any device via the MGS. This command must be run on the MGS node. <br> All writeable parameters under `lctl list_param` (e.g. `lctl list_param -F osc.*.* \| grep =`) can be permanently set using `lctl conf_param`, but the conversion of `list_param` names to `conf_param` names is not obvious, so it is preferred to use the `set_param -P` command. <br> For more information on setting permanent parameters, see [Setting Permanent Parameters](@/03-administration/lustre-operations.md#setting_permanent_params) (Setting Permanent Parameters). |  |
 |  | `-d *device\|fsname*.*parameter*` | Deletes a parameter setting (use the default value at the next restart). A null value for *value* also deletes the parameter setting. |
 | `activate` | Re-activates an import after the deactivate operation. This setting is only effective until the next restart (see `conf_param`). |  |
 | `deactivate` | Deactivates an import, in particular meaning do not assign new file stripes to an OSC. Running lctl deactivate on the MDS stops new objects from being allocated on the OST. Running lctl deactivate on Lustre clients causes them to return -EIO when accessing objects on the OST instead of waiting for recovery. |  |
 | `abort_recovery` | Aborts the recovery process on a re-starting MDT or OST. |  |
+{% end %}
 
 {% note() %}
 Lustre tunables are not always accessible using the procfs interface, as it is platform-specific. As a solution, `lctl {get,set,list}_param` has been introduced as a platform-independent interface to the Lustre tunables. Avoid direct references to `/proc/{fs,sys}/{lustre,lnet}`. For future portability, use `lctl {get,set,list}_param` instead.
@@ -233,30 +197,26 @@ Lustre tunables are not always accessible using the procfs interface, as it is p
 
 Lustre can emulate a virtual block device upon a regular file. This emulation is needed when you are trying to set up a swap space via the file.
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
 | `blockdev_attach *filename* */dev/lloop_device*` | Attaches a regular Lustre file to a block device. If the device node does not exist, `lctl` creates it. It is recommend that a device node is created by `lctl` since the emulator uses a dynamical major number. |
 | `blockdev_detach */dev/lloop_device*` | Detaches the virtual block device. |
 | `blockdev_info */dev/lloop_device*` | Provides information about the Lustre file attached to the device node. |
+{% end %}
 
 **Changelogs**
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
-| `changelog_register` | Registers a new changelog user for a particular device.
-                Changelog entries are saved persistently on the MDT with each
-                filesystem operation, and are only purged beyond all registered
-                user's minimum set point (see
-                `lfs changelog_clear`). This may cause the
-                Changelog to consume a large amount of space, eventually
-                filling the MDT, if a changelog user is registered but never
-                consumes those records. |
-| changelog_deregister *id* | Unregisters an existing changelog user. If the
-                user's "clear" record number is the minimum for
-                the device, changelog records are purged until the next minimum. |
+| `changelog_register` | Registers a new changelog user for a particular device. Changelog entries are saved persistently on the MDT with each filesystem operation, and are only purged beyond all registered user's minimum set point (see `lfs changelog_clear`). This may cause the Changelog to consume a large amount of space, eventually filling the MDT, if a changelog user is registered but never consumes those records. |
+| changelog_deregister *id* | Unregisters an existing changelog user. If the user's "clear" record number is the minimum for the device, changelog records are purged until the next minimum. |
+{% end %}
 
 **Debug**
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
 | `debug_daemon` | Starts and stops the debug daemon, and controls the output filename and size. |
@@ -268,15 +228,18 @@ Lustre can emulate a virtual block device upon a regular file. This emulation is
 | `show *subsystem_id\|debug_mask*` | Shows specific types of messages. |
 | `debug_list *subsystems\|types*` | Lists all subsystem and debug types. |
 | `modules *path*` | Provides GDB-friendly module information. |
+{% end %}
 
 ### Options
 
 Use the following options to invoke lctl.
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
 | `--device` | Device to be used for the operation (specified by name or number). See device_list. |
 | `--ignore_errors \| ignore_errors` | Ignores errors during script processing. |
+{% end %}
 
 ### Examples
 
@@ -301,8 +264,7 @@ lctl > quit
 
 ## ll_decode_filter_fid {#config_ll_decode_filter_fid}
 
-The `ll_decode_filter_fid` utility displays the
-    Lustre object ID and MDT parent FID.
+The `ll_decode_filter_fid` utility displays the Lustre object ID and MDT parent FID.
 
 ### Synopsis
 
@@ -312,23 +274,11 @@ ll_decode_filter_fid object_file [object_file ...]
 
 ### Description
 
-The ll_decode_filter_fid utility decodes and prints the Lustre OST
-        object ID, MDT FID, stripe index for the specified OST object(s), which
-        is stored in the "trusted.fid" attribute on each OST object.
-        This is accessible to `ll_decode_filter_fid` when the
-        OST file system is mounted locally as type ldiskfs for maintenance.
+The ll_decode_filter_fid utility decodes and prints the Lustre OST object ID, MDT FID, stripe index for the specified OST object(s), which is stored in the "trusted.fid" attribute on each OST object. This is accessible to `ll_decode_filter_fid` when the OST file system is mounted locally as type ldiskfs for maintenance.
 
-The "trusted.fid" extended attribute is stored on each
-        OST object when it is first modified (data written or attributes set),
-        and is not accessed or modified by Lustre after that time.
+The "trusted.fid" extended attribute is stored on each OST object when it is first modified (data written or attributes set), and is not accessed or modified by Lustre after that time.
 
-The OST object ID (objid) may be useful in case of OST directory
-        corruption, though LFSCK can normally reconstruct the entire OST object
-        directory tree, see [Checking the file system with LFSCK](@/05-troubleshooting/trouble-shooting-recovery.md#lfsckadmin) for details.
-        The MDS FID can be useful to determine which MDS inode an OST object
-        is (or was) used by. The stripe index can be used in conjunction with
-        other OST objects to reconstruct the layout of a file even if the MDT
-        inode was lost.
+The OST object ID (objid) may be useful in case of OST directory corruption, though LFSCK can normally reconstruct the entire OST object directory tree, see [Checking the file system with LFSCK](@/05-troubleshooting/trouble-shooting-recovery.md#lfsckadmin) for details. The MDS FID can be useful to determine which MDS inode an OST object is (or was) used by. The stripe index can be used in conjunction with other OST objects to reconstruct the layout of a file even if the MDT inode was lost.
 
 ### Examples
 
@@ -348,8 +298,7 @@ The idx field shows the stripe number of this OST object in the Lustre RAID-0 st
 
 ## llobdstat {#config_llobdstat}
 
-The `llobdstat` utility displays the
-    Lustre object ID and MDT parent FID.
+The `llobdstat` utility displays the Lustre object ID and MDT parent FID.
 
 ### Synopsis
 
@@ -433,13 +382,11 @@ llstat [-c] [-g] [-i interval] stats_file
 
 ### Description
 
-The llstat utility displays statistics from any of the Lustre
-        statistics parameter files on the local node that share a common format
-        and are updated at `interval` seconds.  To stop stats
-        printing, use `CTRL`-`C.`
+The llstat utility displays statistics from any of the Lustre statistics parameter files on the local node that share a common format and are updated at `interval` seconds. To stop stats printing, use `CTRL`-`C.`
 
 ### Options
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
 | `-c` | Clears the statistics file. |
@@ -447,6 +394,7 @@ The llstat utility displays statistics from any of the Lustre
 | `-g` | Specifies graphable output format. |
 | `-h` | Displays help information. |
 | `stats_file` | Specifies either the full path to a statistics file or the shorthand reference, `mds` or `ost` |
+{% end %}
 
 ### Example
 
@@ -496,6 +444,7 @@ Running a full verification can be time-consuming for very large devices. We rec
 
 ### Options
 
+{% table(widths="33,33,33") %}
 | **Option** |  | **Description** |
 | --- | --- | --- |
 | `-c\|--chunksize` | I/O chunk size in bytes (default value is 1048576). |  |
@@ -505,11 +454,10 @@ Running a full verification can be time-consuming for very large devices. We rec
 | `-l\|--long` | Runs a full check, writing and then reading and verifying every block on the disk. |  |
 | `-p\|--partial` | Runs a partial check, only doing periodic checks across the device (1 GB steps). |  |
 | `-r\|--read` | Runs the test in read (verify) mode only, after having previously run the test in `-w` mode. |  |
-| `-t *timestamp*` | Sets the test start time as printed at the start of a previously-interrupted
-                  test to ensure that validation data is the same across the entire file system
-                  (default value is the current time()). |  |
+| `-t *timestamp*` | Sets the test start time as printed at the start of a previously-interrupted test to ensure that validation data is the same across the entire file system (default value is the current time()). |  |
 | `-v\|--verbose` | Runs the test in verbose mode, listing each read and write operation. |  |
 | `-w\|--write` | Runs the test in write (test-pattern) mode (default runs both read and write). |  |
+{% end %}
 
 ### Examples
 
@@ -549,12 +497,14 @@ The lshowmount utility shows the hosts that have Lustre mounted to a server. Thi
 
 ### Options
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
 | `-e\|--enumerate` | Causes lshowmount to list each client mounted on a separate line instead of trying to compress the list of clients into a hostrange string. |
 | `-h\|--help` | Causes lshowmount to print out a usage message. |
 | `-l\|--lookup` | Causes lshowmount to try to look up the hostname for NIDs that look like IP addresses. |
 | `-v\|--verbose` | Causes lshowmount to output export information for each service instead of only displaying the aggregate information for all Lustre services on the server. |
+{% end %}
 
 ### Files
 
@@ -668,6 +618,7 @@ Before using lustre_rsync:
 
 ### Options
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
 | `--source=*src*` | The path to the root of the Lustre file system (source) which will be synchronized. This is a mandatory option if a valid status log created during a previous synchronization operation (--statuslog) is not specified. |
@@ -679,6 +630,7 @@ Before using lustre_rsync:
 | `--verbose` | Produces a verbose output. |
 | `--dry-run` | Shows the output of lustre_rsync commands (copy, mkdir, etc.) on the target file system without actually executing them. |
 | `--abort-on-err` | Shows the output of lustre_rsync commands (copy, mkdir, etc.) on the target file system without actually executing them. |
+{% end %}
 
 ### Examples
 
@@ -750,46 +702,34 @@ mkfs.lustre target_type [options] device
 
 where *target_type* is one of the following:
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
 | `--ost` | Object storage target (OST) |
 | `--mdt` | Metadata storage target (MDT) |
 | `--network=*net,...*` | Network(s) to which to restrict this OST/MDT. This option can be repeated as necessary. |
-| `--mgs` | Configuration management service (MGS), one per site. This service can be
-                  combined with one `--mdt` service by specifying both
-                  types. |
+| `--mgs` | Configuration management service (MGS), one per site. This service can be combined with one `--mdt` service by specifying both types. |
+{% end %}
 
 ### Description
 
-`mkfs.lustre` is used to format a disk device for use as part of a
-        Lustre file system. After formatting, a disk can be mounted to start the Lustre service
-        defined by this command.
+`mkfs.lustre` is used to format a disk device for use as part of a Lustre file system. After formatting, a disk can be mounted to start the Lustre service defined by this command.
 
-When the file system is created, parameters can simply be added as a
-          `--param` option to the `mkfs.lustre` command. See [Setting Tunable Parameters with mkfs.lustre](@/03-administration/lustre-operations.md#tuning_params_mkfs_lustre).
+When the file system is created, parameters can simply be added as a `--param` option to the `mkfs.lustre` command. See [Setting Tunable Parameters with mkfs.lustre](@/03-administration/lustre-operations.md#tuning_params_mkfs_lustre)
 
+{% table(widths="20,20,60") %}
 | **Option** | **Description** |  |
 | --- | --- | --- |
 | `--backfstype=*fstype*` | Forces a particular format for the backing file system such as ldiskfs (the default) or zfs. |  |
 | `--comment=*comment*` | Sets a user comment about this disk, ignored by the Lustre software. |  |
 | `--device-size=*#*>KB` | Sets the device size for loop devices. |  |
 | `--dryrun` | Only prints what would be done; it does not affect the disk. |  |
-| --servicenode=*nid,...* | --servicenode <br> --failnode |  |
-| `--failnode=*nid,...*` | Sets the NID(s) of a failover service node for a primary server for a target.
-                  The `--failnode` option cannot be used with
-                    `--servicenode` option. See [Preparing a Lustre File System for Failover](@/02-installation/configuring-failover.md#failover_setup)
-                  for more details.{% note() %}
-When the `--failnode` option is used, certain
-                      restrictions apply (see [Preparing a Lustre File System for Failover](@/02-installation/configuring-failover.md#failover_setup)).
-{% end %} |  |
-| `--fsname=*filesystem_name*` | The Lustre file system of which this service/node will be a part. The default
-                  file system name is `lustre`. <br> Note: The file system name is limited to 8 characters. |  |
-| `--index=*index_number*` | Specifies the OST or MDT number (0...N). This allows mapping between the OSS
-                  and MDS node and the device on which the OST or MDT is located. |  |
+| `--servicenode=*nid,...*` | Sets the NID(s) of all service nodes, including primary and failover partner service nodes. The `--servicenode` option cannot be used with `--failnode` option. See [Preparing a Lustre File System for Failover](@/02-installation/configuring-failover.md#failover_setup) for more details. |  |
+| `--failnode=*nid,...*` | Sets the NID(s) of a failover service node for a primary server for a target. The `--failnode` option cannot be used with `--servicenode` option. See [Preparing a Lustre File System for Failover](@/02-installation/configuring-failover.md#failover_setup) for more details.Note: When the `--failnode` option is used, certain restrictions apply (see [Preparing a Lustre File System for Failover](@/02-installation/configuring-failover.md#failover_setup)). |  |
+| `--fsname=*filesystem_name*` | The Lustre file system of which this service/node will be a part. The default file system name is `lustre`. <br> Note: The file system name is limited to 8 characters. |  |
+| `--index=*index_number*` | Specifies the OST or MDT number (0...N). This allows mapping between the OSS and MDS node and the device on which the OST or MDT is located. |  |
 | `--mkfsoptions=*opts*` | Formats options for the backing file system. For example, ext3 options could be set here. |  |
-| `--mountfsoptions=*opts*` | Sets the mount options used when the backing file system is mounted. <br> Warning: Unlike earlier versions of `mkfs.lustre`, this version completely replaces
-                    the default mount options with those specified on the command line, and issues a
-                    warning on stderr if any default mount options are omitted. <br> The defaults for ldiskfs are: <br> MGS/MDT: `errors=remount-ro,iopen_nopriv,user_xattr` <br> OST: `errors=remount-ro,extents,mballoc` <br> OST: `errors=remount-ro` <br> Use care when altering the default mount options. |  |
+| `--mountfsoptions=*opts*` | Sets the mount options used when the backing file system is mounted. <br> Warning: Unlike earlier versions of `mkfs.lustre`, this version completely replaces the default mount options with those specified on the command line, and issues a warning on stderr if any default mount options are omitted. <br> The defaults for ldiskfs are: <br> MGS/MDT: `errors=remount-ro,iopen_nopriv,user_xattr` <br> OST: `errors=remount-ro,extents,mballoc` <br> OST: `errors=remount-ro` <br> Use care when altering the default mount options. |  |
 | `--network=*net,...*` | Network(s) to which to restrict this OST/MDT. This option can be repeated as necessary. |  |
 | `--mgsnode=*nid,...*` | Sets the NIDs of the MGS node, required for all targets other than the MGS. |  |
 | `--param *key*=*value*` | Sets the permanent parameter *key* to value *value*. This option can be repeated as necessary. Typical options might include: |  |
@@ -801,6 +741,7 @@ When the `--failnode` option is used, certain
 | `--reformat` | Reformats an existing Lustre disk. |  |
 | `--stripe-count-hint=stripes` | Used to optimize the MDT's inode size. |  |
 | `--verbose` | Prints more information. |  |
+{% end %}
 
 ### Examples
 
@@ -810,8 +751,7 @@ Creates a combined MGS and MDT for file system `testfs` on, e.g., node `cfs21`:
 mkfs.lustre --fsname=testfs --mdt --mgs /dev/sda1
 ```
 
-Creates an OST for file system `testfs` on any node (using the above
-        MGS):
+Creates an OST for file system `testfs` on any node (using the above MGS):
 
 ```console
 mkfs.lustre --fsname=testfs --mgsnode=cfs21@tcp0 --ost --index=0 /dev/sdb
@@ -831,11 +771,9 @@ mkfs.lustre --fsname=myfs1 --mdt --mgsnode=cfs22@tcp0 /dev/sda2
 
 ### See Also
 
-- [mkfs.lustre](@/06-reference/system-configuration-utilities.md#mkfs-lustre)
-            mkfs.lustre,
-- [mount.lustre](@/06-reference/system-configuration-utilities.md#mount-lustre)
-            mount.lustre,
-- [lfs](@/06-reference/user-utilities.md#userutilities-lfs)lfs
+- [mkfs.lustre](@/06-reference/system-configuration-utilities.md#mkfs-lustre) mkfs.lustre,
+- [mount.lustre](@/06-reference/system-configuration-utilities.md#mount-lustre) mount.lustre,
+- [lfs](@/06-reference/user-utilities.md#userutilities-lfs)
 
 ## mount.lustre {#mount-lustre}
 
@@ -853,195 +791,68 @@ The mount.lustre utility starts a Lustre client or target service. This program 
 
 There are two forms for the device option, depending on whether a client or a target service is started:
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
-| `*mgsname*:/*fsname**[/subdir]*` | Mounts the Lustre file system named
-              *fsname* (optionally starting at
-              subdirectory *subdir* within the
-              filesystem, if specified) on the client at the directory
-              *mountpoint*, by contacting the Lustre
-              Management Service at *mgsname*.  The
-              format for *mgsname* is defined below. A
-              client file system can be listed in `fstab(5)`
-              for automatic mount at boot time, is usable like any local file
-              system, and provides a full POSIX standard-compliant interface. |
-| *block_device* | Starts the target service defined by the
-                `mkfs.lustre(8)` command on the physical disk
-                *block_device*.  The
-		*block_device* may be specified using
-		`-L *label*` to find
-		the first block device with that label (e.g.
-		`testfs-MDT0000`), or by UUID using the
-		`-U *uuid*` option.
-		Care should be taken if there is a device-level backup of the
-		target filesystem on the same node, which would have a
-		duplicate label and UUID if it has not been changed with
-		`tune2fs(8)` or similar.  The mounted target
-		service filesystem mounted at
-		*mountpoint* is only useful for
-		`df(1)` operations and appears in
-		`/proc/mounts` to show the device is in use. |
+| `*mgsname*:/*fsname**[/subdir]*` | Mounts the Lustre file system named *fsname* (optionally starting at subdirectory *subdir* within the filesystem, if specified) on the client at the directory *mountpoint*, by contacting the Lustre Management Service at *mgsname*. The format for *mgsname* is defined below. A client file system can be listed in `fstab(5)` for automatic mount at boot time, is usable like any local file system, and provides a full POSIX standard-compliant interface. |
+| *block_device* | Starts the target service defined by the `mkfs.lustre(8)` command on the physical disk *block_device*. The *block_device* may be specified using `-L *label*` to find the first block device with that label (e.g. `testfs-MDT0000`), or by UUID using the `-U *uuid*` option. Care should be taken if there is a device-level backup of the target filesystem on the same node, which would have a duplicate label and UUID if it has not been changed with `tune2fs(8)` or similar. The mounted target service filesystem mounted at *mountpoint* is only useful for `df(1)` operations and appears in `/proc/mounts` to show the device is in use. |
+{% end %}
 
 ### Options
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
-| `mgsname=*mgsnode*[:*mgsnode*]` | *mgsname* is a colon-separated
-                list of *mgsnode* names where the MGS
-                service may run.  Multiple *mgsnode*
-                values can be specified if the MGS service is configured for
-                HA failover and may be running on any one of the nodes. |
-| `mgsnode=*mgsnid*[,*mgsnid*]` | Each *mgsnode* may specify a
-                comma-separated list of NIDs, if there are different LNet
-                interfaces for that `mgsnode`. |
-| `mgssec=*flavor*` | Specifies the encryption flavor for the initial network
-                RPC connection to the MGS.  Non-security flavors are:
-                `null`, `plain`, and
-                `gssnull`, which respectively disable, or
-                have no encryption or integrity features for testing purposes.
-                Kerberos flavors are: `krb5n`,
-                `krb5a`, `krb5i`, and
-                `krb5p`.  Shared-secret key flavors are:
-                `skn`, `ska`,
-                `ski`, and `skpi`, see the
-                [Configuring Shared-Secret Key (SSK) Security](@/03-administration/lustre-shared-secret-key.md) for more details.  The security
-                flavor for client-to-server connections is specified in the
-                filesystem configuration that the client fetches from the MGS. |
-| `skpath=*file\|directory*` | Path to a file or directory with the keyfile(s) to load for
-		this mount command.  Keys are inserted into the
-		`KEY_SPEC_SESSION_KEYRING` keyring in the
-		kernel with a description containing
-		`lustre:` and a suffix which depends on
-		whether the context of the mount command is for an MGS,
-		MDT/OST, or client. |
-| `exclude=*ostlist*` | Starts a client or MDT with a colon-separated list of
-                known inactive OSTs that it will not try to connect to. |
+| `mgsname=*mgsnode*[:*mgsnode*]` | *mgsname* is a colon-separated list of *mgsnode* names where the MGS service may run. Multiple *mgsnode* values can be specified if the MGS service is configured for HA failover and may be running on any one of the nodes. |
+| `mgsnode=*mgsnid*[,*mgsnid*]` | Each *mgsnode* may specify a comma-separated list of NIDs, if there are different LNet interfaces for that `mgsnode`. |
+| `mgssec=*flavor*` | Specifies the encryption flavor for the initial network RPC connection to the MGS. Non-security flavors are: `null`, `plain`, and `gssnull`, which respectively disable, or have no encryption or integrity features for testing purposes. Kerberos flavors are: `krb5n`, `krb5a`, `krb5i`, and `krb5p`. Shared-secret key flavors are: `skn`, `ska`, `ski`, and `skpi`, see the [Configuring Shared-Secret Key (SSK) Security](@/03-administration/lustre-shared-secret-key.md) for more details. The security flavor for client-to-server connections is specified in the filesystem configuration that the client fetches from the MGS. |
+| `skpath=*file\|directory*` | Path to a file or directory with the keyfile(s) to load for this mount command. Keys are inserted into the `KEY_SPEC_SESSION_KEYRING` keyring in the kernel with a description containing `lustre:` and a suffix which depends on whether the context of the mount command is for an MGS, MDT/OST, or client. |
+| `exclude=*ostlist*` | Starts a client or MDT with a colon-separated list of known inactive OSTs that it will not try to connect to. |
+{% end %}
 
-In addition to the standard mount(8) options, Lustre understands
-      the following client-specific options:
+In addition to the standard mount(8) options, Lustre understands the following client-specific options:
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
-| `always_ping` | The client will periodically ping the server when it is
-                idle, even if the server `ptlrpc` module
-                is configured with the `suppress_pings`
-                option.  This allows clients to reliably use the filesystem
-                even if they are not part of an external client health
-                monitoring mechanism. |
-| `flock` | Enables advisory file locking support between
-		participating applications using the `flock(2)`
-                system call.  This causes file locking to be coherent across all
-		client nodes also using this mount option.  This is useful if
-		applications need coherent userspace file locking across
-		multiple client nodes, but also imposes communications overhead
-		in order to maintain locking consistency between client nodes. |
-| `localflock` | Enables client-local `flock(2)` support,
-		using only client-local advisory file locking.  This is faster
-		than using the global `flock` option, and can
-		be used for applications that depend on functioning
-		`flock(2)` but run only on a single node.
-		It has minimal overhead using only the Linux kernel's locks. |
-| `noflock` | Disables `flock(2)` support entirely,
-                and is the default option. Applications calling
-                `flock(2)` get an
-                `ENOSYS` error. It is up to the administrator
-                to choose either the `localflock` or
-                `flock` mount option based on their
-                requirements.  It is possible to mount clients with different
-                options, and only those mounted with `flock`
-                will be coherent amongst each other. |
-| `lazystatfs` | Allows `statfs(2)` (as used by
-                `df(1)` and `lfs-df(1)`) to
-                return even if some OST or MDT is unresponsive or has been
-                temporarily or permanently disabled in the configuration.
-                This avoids blocking until all of the targets are available.
-                This is the default behavior since Lustre 2.9.0. |
-| `nolazystatfs` | Requires that `statfs(2)` block until all
-                OSTs and MDTs are available and have returned space usage. |
-| `user_xattr` | Enables get/set of extended attributes by regular users
-                in the `user.*` namespace. See the
-                `attr(5)` manual page for more details. |
-| `nouser_xattr` | Disables use of extended attributes in the
-                `user.*` namespace by regular users. Root
-                and system processes can still use extended attributes. |
+| `always_ping` | The client will periodically ping the server when it is idle, even if the server `ptlrpc` module is configured with the `suppress_pings` option. This allows clients to reliably use the filesystem even if they are not part of an external client health monitoring mechanism. |
+| `flock` | Enables advisory file locking support between participating applications using the `flock(2)` system call. This causes file locking to be coherent across all client nodes also using this mount option. This is useful if applications need coherent userspace file locking across multiple client nodes, but also imposes communications overhead in order to maintain locking consistency between client nodes. |
+| `localflock` | Enables client-local `flock(2)` support, using only client-local advisory file locking. This is faster than using the global `flock` option, and can be used for applications that depend on functioning `flock(2)` but run only on a single node. It has minimal overhead using only the Linux kernel's locks. |
+| `noflock` | Disables `flock(2)` support entirely, and is the default option. Applications calling `flock(2)` get an `ENOSYS` error. It is up to the administrator to choose either the `localflock` or `flock` mount option based on their requirements. It is possible to mount clients with different options, and only those mounted with `flock` will be coherent amongst each other. |
+| `lazystatfs` | Allows `statfs(2)` (as used by `df(1)` and `lfs-df(1)`) to return even if some OST or MDT is unresponsive or has been temporarily or permanently disabled in the configuration. This avoids blocking until all of the targets are available. This is the default behavior since Lustre 2.9.0. |
+| `nolazystatfs` | Requires that `statfs(2)` block until all OSTs and MDTs are available and have returned space usage. |
+| `user_xattr` | Enables get/set of extended attributes by regular users in the `user.*` namespace. See the `attr(5)` manual page for more details. |
+| `nouser_xattr` | Disables use of extended attributes in the `user.*` namespace by regular users. Root and system processes can still use extended attributes. |
 | `verbose` | Enable extra mount/umount console messages. |
 | `noverbose` | Disable mount/umount console messages. |
-| `user_fid2path` | Enable FID-to-path translation by regular users. <br> Note: This option allows a potential security hole because
-                  it allows regular users direct access to a file by its Lustre
-                  File ID.  This bypasses POSIX path-based permission checks,
-		  and could allow the user to access a file in a directory that
-		  they do not have access to. Regular POSIX file mode and ACL
-		  permission checks are still performed on the file itself, so
-		  users cannot access a file to which they have no permission. |
-| `nouser_fid2path` | Disable FID to path translation by
-                regular users. Root and processes with
-                `CAP_DAC_READ_SEARCH` can still perform FID
-                to path translation. |
+| `user_fid2path` | Enable FID-to-path translation by regular users. <br> Note: This option allows a potential security hole because it allows regular users direct access to a file by its Lustre File ID. This bypasses POSIX path-based permission checks, and could allow the user to access a file in a directory that they do not have access to. Regular POSIX file mode and ACL permission checks are still performed on the file itself, so users cannot access a file to which they have no permission. |
+| `nouser_fid2path` | Disable FID to path translation by regular users. Root and processes with `CAP_DAC_READ_SEARCH` can still perform FID to path translation. |
+{% end %}
 
-In addition to the standard mount options and backing disk type
-      (e.g. ldiskfs) options, Lustre understands the following server-specific
-      mount options:
+In addition to the standard mount options and backing disk type (e.g. ldiskfs) options, Lustre understands the following server-specific mount options:
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
 | `nosvc` | Starts the MGC (and MGS, if co-located) for a target service, not the actual service. |
 | `nomgs` | Starts only the MDT (with a co-located MGS), without starting the MGS. |
 | `abort_recov` | Aborts client recovery on that server and starts the target service immediately. |
-| `max_sectors_kb=*KB*` | Sets the block device parameter
-                `max_sectors_kb` limit for the MDT or OST
-                target being mounted to specified maximum number of kilobytes.
-                When `max_sectors_kb` isn't specified as a
-                mount option, it will automatically be set to the
-                `max_hw_sectors_kb` (up to a maximum of 16MiB)
-                for that block device. This default behavior is suited for
-                most users. When `max_sectors_kb=0` is used,
-                the current value for this tunable will be kept. |
+| `max_sectors_kb=*KB*` | Sets the block device parameter `max_sectors_kb` limit for the MDT or OST target being mounted to specified maximum number of kilobytes. When `max_sectors_kb` isn't specified as a mount option, it will automatically be set to the `max_hw_sectors_kb` (up to a maximum of 16MiB) for that block device. This default behavior is suited for most users. When `max_sectors_kb=0` is used, the current value for this tunable will be kept. |
 | `md_stripe_cache_size` | Sets the stripe cache size for server-side disk with a striped RAID configuration. |
-| `recovery_time_soft=*timeout*` | Allows `timeout` seconds for clients to
-                reconnect for recovery after a server crash. This timeout is
-                incrementally extended if it is about to expire and the server
-                is still handling new connections from recoverable clients. <br> The default soft recovery timeout is 3 times the value
-                of the Lustre timeout parameter (see
-                [Setting Static Timeouts](@/06-reference/lustre-proc.md#section_c24_nt5_dl)). The default Lustre
-                timeout is 100 seconds, which would make the soft recovery
-                timeout default to 300 seconds (5 minutes). The soft recovery
-                timeout is set at mount time and will not change if the Lustre
-                timeout is changed after mount time. |
-| `recovery_time_hard=*timeout*` | The server is allowed to incrementally extend its timeout
-                up to a hard maximum of *timeout*
-                seconds. <br> The default hard recovery timeout is 9 times the value
-                of the Lustre timeout parameter (see
-                [Setting Static Timeouts](@/06-reference/lustre-proc.md#section_c24_nt5_dl)). The default Lustre
-                timeout is 100 seconds, which would make the hard recovery
-                timeout default to 900 seconds (15 minutes). The hard recovery
-                timeout is set at mount time and will not change if the Lustre
-                timeout is changed after mount time. |
-| `noscrub` | Typically the MDT will detect restoration from a
-                file-level backup during mount. This mount option prevents
-                the OI Scrub from starting automatically when the MDT is
-                mounted. Manually starting LFSCK after mounting provides finer
-                control over the starting conditions. This mount option also
-                prevents OI scrub from occurring automatically when OI
-                inconsistency is detected (see
-                [Auto scrub](@/05-troubleshooting/trouble-shooting-recovery.md#lfsck_auto_scrub)). |
+| `recovery_time_soft=*timeout*` | Allows `timeout` seconds for clients to reconnect for recovery after a server crash. This timeout is incrementally extended if it is about to expire and the server is still handling new connections from recoverable clients. <br> The default soft recovery timeout is 3 times the value of the Lustre timeout parameter (see [Setting Static Timeouts](@/06-reference/lustre-proc.md#section_c24_nt5_dl)). The default Lustre timeout is 100 seconds, which would make the soft recovery timeout default to 300 seconds (5 minutes). The soft recovery timeout is set at mount time and will not change if the Lustre timeout is changed after mount time. |
+| `recovery_time_hard=*timeout*` | The server is allowed to incrementally extend its timeout up to a hard maximum of *timeout* seconds. <br> The default hard recovery timeout is 9 times the value of the Lustre timeout parameter (see [Setting Static Timeouts](@/06-reference/lustre-proc.md#section_c24_nt5_dl)). The default Lustre timeout is 100 seconds, which would make the hard recovery timeout default to 900 seconds (15 minutes). The hard recovery timeout is set at mount time and will not change if the Lustre timeout is changed after mount time. |
+| `noscrub` | Typically the MDT will detect restoration from a file-level backup during mount. This mount option prevents the OI Scrub from starting automatically when the MDT is mounted. Manually starting LFSCK after mounting provides finer control over the starting conditions. This mount option also prevents OI scrub from occurring automatically when OI inconsistency is detected (see [Auto scrub](@/05-troubleshooting/trouble-shooting-recovery.md#lfsck_auto_scrub)). |
+{% end %}
 
 ### Examples
 
-Starts a client for the Lustre file system
-      *chipfs* at mount point
-      */mnt/chip*. The Management Service is running on
-      a node reachable from this client via the cfs21@tcp0 NID.
+Starts a client for the Lustre file system *chipfs* at mount point */mnt/chip*. The Management Service is running on a node reachable from this client via the cfs21@tcp0 NID.
 
 ```console
 mount -t lustre cfs21@tcp0:/chipfs /mnt/chip
 ```
 
-Similar to the above example, but mounting a
-      subdirectory under *chipfs* as a fileset.
-      
-```console
-mount -t lustre cfs21@tcp0:/chipfs/v1_0 /mnt/chipv1_0
-```
+Similar to the above example, but mounting a subdirectory under *chipfs* as a fileset. ```console mount -t lustre cfs21@tcp0:/chipfs/v1_0 /mnt/chipv1_0 ```
 
 Starts the Lustre metadata target service from /dev/sda1 on mount point /mnt/test/mdt.
 
@@ -1080,6 +891,7 @@ The routerstat utility displays LNet router statistics. If no `*interval*` is sp
 
 The routerstat output includes the following fields:
 
+{% table(widths="50,50") %}
 | **Output** | **Description** |
 | --- | --- |
 | `M` | Number of messages currently being processed by LNet (The maximum number of messages ever processed by LNet concurrently) |
@@ -1088,9 +900,11 @@ The routerstat output includes the following fields:
 | `R` | Total size (length) of messages received in bytes/ Number of messages received |
 | `F` | Total size (length) of messages routed in bytes/ Number of messages routed |
 | `D` | Total size (length) of messages dropped in bytes/ Number of messages dropped |
+{% end %}
 
 When an `*interval*` is specified, additional lines of statistics are printed including the following fields:
 
+{% table(widths="50,50") %}
 | **Output** | **Description** |
 | --- | --- |
 | `M` | Number of messages currently being processed by LNet (The maximum number of messages ever processed by LNet concurrently) |
@@ -1099,6 +913,7 @@ When an `*interval*` is specified, additional lines of statistics are printed in
 | `R` | Rate of data received in Mbytes per second/ Count of messages received per second |
 | `F` | Rate of data routed in Mbytes per second/ Count of messages routed per second |
 | `D` | Rate of data dropped in Mbytes per second/ Count of messages dropped per second |
+{% end %}
 
 ### Example
 
@@ -1119,13 +934,11 @@ M   0( 13) E 0 S    7.00/     7 R    0.00/    14 F    0.00/     0 D 0.00/0
 
 ### Files
 
-The `routerstat` utility extracts statistics data
-      from the LNet `stats` parameter.
+The `routerstat` utility extracts statistics data from the LNet `stats` parameter.
 
 ## tunefs.lustre {#tunefs-lustre}
 
-The `tunefs.lustre` utility modifies configuration
-    information on a Lustre target disk.
+The `tunefs.lustre` utility modifies configuration information on a Lustre target disk.
 
 ### Synopsis
 
@@ -1135,30 +948,19 @@ tunefs.lustre [options] /dev/device
 
 ### Description
 
-`tunefs.lustre` is used to modify configuration
-      information on a Lustre target disk. This does not reformat the disk or
-      erase the target information, but incorrectly modifying the configuration
-      information may result in an unusable file system.
+`tunefs.lustre` is used to modify configuration information on a Lustre target disk. This does not reformat the disk or erase the target information, but incorrectly modifying the configuration information may result in an unusable file system.
 
 {% caution() %}
 Changes made here affect a file system only when the target is mounted the next time.
 {% end %}
 
-With `tunefs.lustre`, parameters are
-      "additive" -- new parameters are specified in addition to old
-      parameters, they do not replace them. To erase all previously-specified
-      `tunefs.lustre` parameters and use only newly-specified
-      parameters, run:
+With `tunefs.lustre`, parameters are "additive" -- new parameters are specified in addition to old parameters, they do not replace them. To erase all previously-specified `tunefs.lustre` parameters and use only newly-specified parameters, run:
 
 ```console
 $ tunefs.lustre --erase-params --param=new_parameters
 ```
 
-The `tunefs.lustre` command can be used to set any
-      parameter settable in a /proc/fs/lustre file and that has its own OBD
-      device. The parameter names generally take the form
-      *{obd|fsname}.obdtype.parameter=value*.
-      For example:
+The `tunefs.lustre` command can be used to set any parameter settable in a /proc/fs/lustre file and that has its own OBD device. The parameter names generally take the form *{obd|fsname}.obdtype.parameter=value*. For example:
 
 ```console
 $ tunefs.lustre --param mdt.identity_upcall=NONE /dev/sda1
@@ -1168,23 +970,15 @@ $ tunefs.lustre --param mdt.identity_upcall=NONE /dev/sda1
 
 The tunefs.lustre options are listed and explained below.
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
 | `--comment=*comment*` | Sets a user comment about this disk, ignored by Lustre. |
 | `--dryrun` | Only prints what would be done; does not affect the disk. |
 | `--erase-params` | Removes all previous parameter information. |
-| --servicenode=*nid,...* | --servicenode <br> --failnode |
-| `--failnode=*nid,...*` | Sets the NID(s) of a failover service node for a primary
-                  server for a target.  The `--failnode`
-                  option cannot be used with `--servicenode`
-                  option. See [Preparing a Lustre File System for Failover](@/02-installation/configuring-failover.md#failover_setup) for more details.
-                  {% note() %}
-When the `--failnode` option
-                    is used, certain restrictions apply (see
-                    [Preparing a Lustre File System for Failover](@/02-installation/configuring-failover.md#failover_setup)).
-{% end %} |
-| `--fsname=*filesystem_name*` | The Lustre file system of which this service will be a part. The default file
-                  system name is `lustre`. |
+| `--servicenode=*nid,...*` | Sets the NID(s) of all service nodes, including primary and failover partner service nodes. The `--servicenode` option cannot be used with `--failnode` option. See [Preparing a Lustre File System for Failover](@/02-installation/configuring-failover.md#failover_setup) for more details. |
+| `--failnode=*nid,...*` | Sets the NID(s) of a failover service node for a primary server for a target. The `--failnode` option cannot be used with `--servicenode` option. See [Preparing a Lustre File System for Failover](@/02-installation/configuring-failover.md#failover_setup) for more details. Note: When the `--failnode` option is used, certain restrictions apply (see [Preparing a Lustre File System for Failover](@/02-installation/configuring-failover.md#failover_setup)). |
+| `--fsname=*filesystem_name*` | The Lustre file system of which this service will be a part. The default file system name is `lustre`. |
 | `--index=*index*` | Forces a particular OST or MDT index. |
 | `--mountfsoptions=*opts*` | Sets the mount options used when the backing file system is mounted. <br> Warning: Unlike earlier versions of tunefs.lustre, this version completely replaces the existing mount options with those specified on the command line, and issues a warning on stderr if any default mount options are omitted. <br> The defaults for ldiskfs are: <br> MGS/MDT: `errors=remount-ro,iopen_nopriv,user_xattr` <br> OST: `errors=remount-ro,extents,mballoc` <br> OST: `errors=remount-ro` <br> Do not alter the default mount options unless you know what you are doing. |
 | `--network=*net,...*` | Network(s) to which to restrict this OST/MDT. This option can be repeated as necessary. |
@@ -1193,12 +987,8 @@ When the `--failnode` option
 | `--nomgs` | Removes a configuration management service to this target. |
 | `--quiet` | Prints less information. |
 | `--verbose` | Prints more information. |
-| `--writeconf` | Erases all configuration logs for the file system to which this MDT belongs,
-                  and regenerates them. This is dangerous operation. All clients must be unmounted
-                  and servers for this file system should be stopped. All targets (OSTs/MDTs) must
-                  then be restarted to regenerate the logs. No clients should be started until all
-                  targets have restarted. <br> The correct order of operations is: <br> Unmount all clients on the file system <br> Unmount the MDT and all OSTs on the file system <br> Run `tunefs.lustre --writeconf
-                        *device*` on every server <br> Mount the MDT and OSTs <br> Mount the clients |
+| `--writeconf` | Erases all configuration logs for the file system to which this MDT belongs, and regenerates them. This is dangerous operation. All clients must be unmounted and servers for this file system should be stopped. All targets (OSTs/MDTs) must then be restarted to regenerate the logs. No clients should be started until all targets have restarted. <br> The correct order of operations is: <br> Unmount all clients on the file system <br> Unmount the MDT and all OSTs on the file system <br> Run `tunefs.lustre --writeconf *device*` on every server <br> Mount the MDT and OSTs <br> Mount the clients |
+{% end %}
 
 ### Examples
 
@@ -1231,9 +1021,7 @@ Lustre includes per-client and improved MDT statistics:
 
 - Per-client statistics tracked on the servers
 
-Each MDS and OSS now tracks LDLM and operations statistics for
-      every connected client, for comparisons and simpler collection of
-      distributed job statistics.
+Each MDS and OSS now tracks LDLM and operations statistics for every connected client, for comparisons and simpler collection of distributed job statistics.
 
 ```console
 {mds,obdfilter}.*.exports
@@ -1241,8 +1029,7 @@ Each MDS and OSS now tracks LDLM and operations statistics for
 
 - Improved MDT statistics
 
-More detailed MDT operations statistics are collected for better
-      profiling.
+More detailed MDT operations statistics are collected for better profiling.
 
 ```console
 mdt.*.md_stats
@@ -1260,9 +1047,7 @@ The following utilities are part of the Lustre I/O kit. For more information, se
 
 #### sgpdd-survey
 
-The `sgpdd-survey` utility tests 'bare metal' performance,
-          bypassing as much of the kernel as possible. The `sgpdd-survey` tool does
-          not require Lustre, but it does require the sgp_dd package.
+The `sgpdd-survey` utility tests 'bare metal' performance, bypassing as much of the kernel as possible. The `sgpdd-survey` tool does not require Lustre, but it does require the sgp_dd package.
 
 {% caution() %}
 The `sgpdd-survey` utility erases all data on the device.
@@ -1270,8 +1055,7 @@ The `sgpdd-survey` utility erases all data on the device.
 
 #### obdfilter-survey
 
-The `obdfilter-survey` utility is a shell script that tests
-          performance of isolated OSTS, the network via echo clients, and an end-to-end test.
+The `obdfilter-survey` utility is a shell script that tests performance of isolated OSTS, the network via echo clients, and an end-to-end test.
 
 #### ior-survey
 
@@ -1279,8 +1063,7 @@ The ior-survey utility is a script used to run the IOR benchmark. Lustre include
 
 #### ost-survey
 
-The `ost-survey` utility is an OST performance survey that tests
-          client-to-disk performance of the individual OSTs in a Lustre file system.
+The `ost-survey` utility is an OST performance survey that tests client-to-disk performance of the individual OSTs in a Lustre file system.
 
 #### stats-collect
 
@@ -1288,32 +1071,16 @@ The stats-collect utility contains scripts used to collect application profiling
 
 ### Fileset Feature {#SystemConfigurationUtilities-fileset}
 
-With the fileset feature, Lustre now provides subdirectory mount
-      support.  Subdirectory mounts, also referred to as filesets, allow a
-      client to mount a child directory of a parent filesystem, thereby limiting
-      the filesystem namespace visibility on a specific client.  A common use
-      case is for a client to use a subdirectory mount when there is a desire to
-      limit the visibility of the entire filesystem namesapce to aid in the
-      prevention of accidental file deletions outside of the subdirectory
-      mount.
+With the fileset feature, Lustre now provides subdirectory mount support. Subdirectory mounts, also referred to as filesets, allow a client to mount a child directory of a parent filesystem, thereby limiting the filesystem namespace visibility on a specific client. A common use case is for a client to use a subdirectory mount when there is a desire to limit the visibility of the entire filesystem namesapce to aid in the prevention of accidental file deletions outside of the subdirectory mount.
 
-It is important to note that invocation of the subdirectory mount is
-      voluntary by the client and not does prevent access to files that are
-      visible in multiple subdirectory mounts via hard links.  Furthermore, it
-      does not prevent the client from subsequently mounting the whole file
-      system without a subdirectory being specified.
+It is important to note that invocation of the subdirectory mount is voluntary by the client and not does prevent access to files that are visible in multiple subdirectory mounts via hard links. Furthermore, it does not prevent the client from subsequently mounting the whole file system without a subdirectory being specified.
 
 <a id="understandinglustre-fig-fileset"></a>
 {{ figure(src="/figures/fileset.png", caption="Lustre fileset", alt="Lustre fileset") }}
 
 #### Examples
 
-The following example will mount the
-        `chipfs` filesystem on client1 and create a
-        subdirectory `v1_1` within that filesystem.  Client2
-        will then mount only the `v1_1` subdirectory as a
-        fileset, thereby limiting access to anything else in the
-        `chipfs` filesystem from client2.
+The following example will mount the `chipfs` filesystem on client1 and create a subdirectory `v1_1` within that filesystem. Client2 will then mount only the `v1_1` subdirectory as a fileset, thereby limiting access to anything else in the `chipfs` filesystem from client2.
 
 ```console
 client1# mount -t lustre mgs@tcp:/chipfs /mnt/chip
@@ -1324,8 +1091,7 @@ client1# mkdir /mnt/chip/v1_1
 client2# mount -t lustre mgs@tcp:/chipfs/v1_1 /mnt/chipv1_1
 ```
 
-You can check the created mounts in /etc/mtab. It should look like
-    the following:
+You can check the created mounts in /etc/mtab. It should look like the following:
 
 ```console
 client1
@@ -1345,21 +1111,14 @@ client1# lfs path2fid /mnt/chip/v1_2
 [0x200000400:0x2:0x0]
 ```
 
-If you try resolve the FID of the `/mnt/chip/v1_2`
-    path (as created in the example above) on client2, an error will be returned
-    as the FID can not be resolved on client2 since it is not part of the
-    mounted fileset on that client.  Recall that the fileset on client2 mounted
-    the `v1_1` subdirectory beneath the top level
-    `chipfs` filesystem.
+If you try resolve the FID of the `/mnt/chip/v1_2` path (as created in the example above) on client2, an error will be returned as the FID can not be resolved on client2 since it is not part of the mounted fileset on that client. Recall that the fileset on client2 mounted the `v1_1` subdirectory beneath the top level `chipfs` filesystem.
 
 ```console
 client2# lfs fid2path /mnt/chip/v1_2 [0x200000400:0x2:0x0]
 fid2path: error on FID [0x200000400:0x2:0x0]: No such file or directory
 ```
 
-Subdirectory mounts do not have the `.lustre`
-    pseudo directory, which prevents clients from opening or accessing files
-    only by FID.
+Subdirectory mounts do not have the `.lustre` pseudo directory, which prevents clients from opening or accessing files only by FID.
 
 ```console
 client1# ls /mnt/chipfs/.lustre

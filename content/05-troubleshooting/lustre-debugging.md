@@ -3,8 +3,7 @@ title = "Debugging a Lustre File System"
 weight = 3
 +++
 
-This chapter describes tips and information to debug a Lustre file system, and includes the
-    following sections:
+This chapter describes tips and information to debug a Lustre file system, and includes the following sections:
 
 - [Diagnostic and Debugging Tools](@/05-troubleshooting/lustre-debugging.md#debugging_tools)
 - [Lustre Debugging Procedures](@/05-troubleshooting/lustre-debugging.md#debugging_procedures)
@@ -12,209 +11,93 @@ This chapter describes tips and information to debug a Lustre file system, and i
 
 ## Diagnostic and Debugging Tools {#debugging_tools}
 
-A variety of diagnostic and analysis tools are available to debug
-      issues with the Lustre software. Some of these are provided in Linux
-      distributions, while others have been developed and are made available
-      by the Lustre project.
+A variety of diagnostic and analysis tools are available to debug issues with the Lustre software. Some of these are provided in Linux distributions, while others have been developed and are made available by the Lustre project.
 
 ### Lustre Debugging Tools {#section_dms_q21_kk}
 
-The following in-kernel debug mechanisms are incorporated into
-        the Lustre software:
+The following in-kernel debug mechanisms are incorporated into the Lustre software:
 
 - <a id="para_fkj_rld_hk"></a>
-**Debug logs**
-            - A circular debug buffer to which Lustre internal debug messages
-            are written (in contrast to error messages, which are printed to the
-            syslog or console). Entries in the Lustre debug log are controlled
-            by a mask set by `lctl set_param debug=*mask*`.
-            The log size defaults to 5 MB per CPU but can be increased as a
-            busy system will quickly overwrite 5 MB. When the buffer fills,
-            the oldest log records are discarded.
-- **`lctl get_param debug`** - This shows the current debug mask used to delimit
-            the debugging information written out to the kernel debug logs.
-- **`lctl debug_kernel *file*`** - Dump the Lustre kernel debug log to the specified
-            file as ASCII text for further debugging and analysis.
-- **`lctl set_param debug_mb=*size*`** - This sets the maximum size of the in-kernel Lustre
-            debug buffer, in units of MiB.
-- **Debug daemon**
-            - The debug daemon controls the continuous logging of debug
-            messages to a log file in userspace.
+**Debug logs** - A circular debug buffer to which Lustre internal debug messages are written (in contrast to error messages, which are printed to the syslog or console). Entries in the Lustre debug log are controlled by a mask set by `lctl set_param debug=*mask*`. The log size defaults to 5 MB per CPU but can be increased as a busy system will quickly overwrite 5 MB. When the buffer fills, the oldest log records are discarded.
+- **`lctl get_param debug`** - This shows the current debug mask used to delimit the debugging information written out to the kernel debug logs.
+- **`lctl debug_kernel *file*`** - Dump the Lustre kernel debug log to the specified file as ASCII text for further debugging and analysis.
+- **`lctl set_param debug_mb=*size*`** - This sets the maximum size of the in-kernel Lustre debug buffer, in units of MiB.
+- **Debug daemon** - The debug daemon controls the continuous logging of debug messages to a log file in userspace.
 
 The following tools are also provided with the Lustre software:
 
-- **`lctl`** - This tool is used with the debug_kernel option to
-            manually dump the Lustre debugging log or post-process debugging
-            logs that are dumped automatically. For more information about the
-            lctl tool, see [Using the lctl Tool to View Debug Messages](@/05-troubleshooting/lustre-debugging.md#using_lctl_tool) and [lctl](@/06-reference/system-configuration-utilities.md#lctl).
-- Lustre subsystem asserts - A panic-style assertion (LBUG) in the kernel causes the
-            Lustre file system to dump the debug log to the file
-                `/tmp/lustre-log.*timestamp*` where it can
-            be retrieved after a reboot. For more information, see [Viewing Error Messages](@/05-troubleshooting/lustre-troubleshooting.md#troubleshooting).
-- `
-              *lfs*
-            ` - This utility provides access to the layout of
-            of a Lustre file, along with other information relevant to users.
-            For more information about lfs, see [lfs](@/06-reference/user-utilities.md#userutilities-lfs).
+- **`lctl`** - This tool is used with the debug_kernel option to manually dump the Lustre debugging log or post-process debugging logs that are dumped automatically. For more information about the lctl tool, see [Using the lctl Tool to View Debug Messages](@/05-troubleshooting/lustre-debugging.md#using_lctl_tool) and [lctl](@/06-reference/system-configuration-utilities.md#lctl).
+- Lustre subsystem asserts - A panic-style assertion (LBUG) in the kernel causes the Lustre file system to dump the debug log to the file `/tmp/lustre-log.*timestamp*` where it can be retrieved after a reboot. For more information, see [Viewing Error Messages](@/05-troubleshooting/lustre-troubleshooting.md#troubleshooting).
+- ` *lfs* ` - This utility provides access to the layout of of a Lustre file, along with other information relevant to users. For more information about lfs, see [lfs](@/06-reference/user-utilities.md#userutilities-lfs).
 
 ### External Debugging Tools
 
-The tools described in this section are provided in the Linux
-        kernel or are available at an external website. For information about
-        using some of these tools for Lustre debugging, see
-        [Lustre Debugging Procedures](@/05-troubleshooting/lustre-debugging.md#debugging_procedures) and
-        [Lustre Debugging for Developers](@/05-troubleshooting/lustre-debugging.md#debugging_for_devs).
+The tools described in this section are provided in the Linux kernel or are available at an external website. For information about using some of these tools for Lustre debugging, see [Lustre Debugging Procedures](@/05-troubleshooting/lustre-debugging.md#debugging_procedures) and [Lustre Debugging for Developers](@/05-troubleshooting/lustre-debugging.md#debugging_for_devs).
 
 #### Tools for Administrators and Developers
 
-Some general debugging tools provided as a part of the standard Linux distribution
-          are:
+Some general debugging tools provided as a part of the standard Linux distribution are:
 
 - **`strace`** . This tool allows a system call to be traced.
 - **`/var/log/messages`** . `syslogd` prints fatal or serious messages at this log.
-- **Crash dumps** . On crash-dump enabled kernels,
-              sysrq c produces a crash dump. The Lustre software enhances this crash dump with a log
-              dump (the last 64 KB of the log) to the console.
+- **Crash dumps** . On crash-dump enabled kernels, sysrq c produces a crash dump. The Lustre software enhances this crash dump with a log dump (the last 64 KB of the log) to the console.
 - **`debugfs`**. Interactive file system debugger.
 
 The following logging and data collection tools can be used to collect information for debugging Lustre kernel issues:
 
-- **`kdump`**.
-            A Linux kernel crash utility useful for debugging a system running
-            Red Hat Enterprise Linux. For more information about
-            `kdump`, see the Red Hat knowledge base article
-            [How to
-            troubleshoot kernel crashes, hangs, or reboots with kdump on
-            Red Hat Enterprise Linux](https://access.redhat.com/solutions/6038). To download
-            `kdump`, install the RPM package via
-            `yum install kexec-tools`.
-- **`netconsole`**.
-            Enables kernel-level network logging over UDP. A system requires
-            (SysRq) allows users to collect relevant data through
-            `netconsole`.
-- *`wireshark`*. A network
-            packet inspection tool that allows debugging of information that was
-            sent between the various Lustre nodes. This tool is built on top of
-            `tcpdump` and can read packet dumps generated by
-            it.  There are plug-ins available to dissassemble the LNet and
-            Lustre protocols.  They are included with
-            `wireshark` since version 2.6.0.  See also the
-            [Wireshark Website](https://www.wireshark.org/)
-            for more details.
+- **`kdump`**. A Linux kernel crash utility useful for debugging a system running Red Hat Enterprise Linux. For more information about `kdump`, see the Red Hat knowledge base article [How to troubleshoot kernel crashes, hangs, or reboots with kdump on Red Hat Enterprise Linux](https://access.redhat.com/solutions/6038). To download `kdump`, install the RPM package via `yum install kexec-tools`.
+- **`netconsole`**. Enables kernel-level network logging over UDP. A system requires (SysRq) allows users to collect relevant data through `netconsole`.
+- *`wireshark`*. A network packet inspection tool that allows debugging of information that was sent between the various Lustre nodes. This tool is built on top of `tcpdump` and can read packet dumps generated by it. There are plug-ins available to dissassemble the LNet and Lustre protocols. They are included with `wireshark` since version 2.6.0. See also the [Wireshark Website](https://www.wireshark.org/) for more details.
 
 #### Tools for Developers
 
-The tools described in this section may be useful for debugging a Lustre file system
-          in a development environment.
+The tools described in this section may be useful for debugging a Lustre file system in a development environment.
 
 Of general interest is:
 
-- `
-                *leak_finder.pl*
-              ` . This program provided with the Lustre software is useful for finding
-              memory leaks in the code.
+- ` *leak_finder.pl* ` . This program provided with the Lustre software is useful for finding memory leaks in the code.
 
 A virtual machine is often used to create an isolated development and test environment. Some commonly-used virtual machines are:
 
-- **VirtualBox Open Source Edition**.
-            Provides enterprise-class virtualization capability for all major
-            platforms and is available free at
-            [https://www.virtualbox.org/wiki/Downloads](https://www.virtualbox.org/wiki/Downloads).
-- **VMware Server**.
-            Virtualization platform available as free introductory software at
-            [https://my.vmware.com/web/vmware/downloads/](https://my.vmware.com/web/vmware/downloads/).
-- **Xen**. A para-virtualized
-            environment with virtualization capabilities similar to VMware
-            Server and Virtual Box. However, Xen allows the use of modified
-            kernels to provide near-native performance and the ability to
-            emulate shared storage. For more information, go to
-            [https://xen.org/](https://xen.org/).
+- **VirtualBox Open Source Edition**. Provides enterprise-class virtualization capability for all major platforms and is available free at [https://www.virtualbox.org/wiki/Downloads](https://www.virtualbox.org/wiki/Downloads).
+- **VMware Server**. Virtualization platform available as free introductory software at [https://my.vmware.com/web/vmware/downloads/](https://my.vmware.com/web/vmware/downloads/).
+- **Xen**. A para-virtualized environment with virtualization capabilities similar to VMware Server and Virtual Box. However, Xen allows the use of modified kernels to provide near-native performance and the ability to emulate shared storage. For more information, go to [https://xen.org/](https://xen.org/).
 
 A variety of debuggers and analysis tools are available including:
 
-- **`kgdb`** . The Linux Kernel Source Level Debugger kgdb is
-              used in conjunction with the GNU Debugger `gdb`
-              for debugging the Linux kernel. For more information about using
-              `kgdb` with `gdb`, see
-              [Chapter 6. Running Programs Under gdb](https://www.linuxtopia.org/online_books/redhat_linux_debugging_with_gdb/running.html) in the
-              *Red Hat Linux 4 Debugging with GDB* guide.
+- **`kgdb`** . The Linux Kernel Source Level Debugger kgdb is used in conjunction with the GNU Debugger `gdb` for debugging the Linux kernel. For more information about using `kgdb` with `gdb`, see [Chapter 6. Running Programs Under gdb](https://www.linuxtopia.org/online_books/redhat_linux_debugging_with_gdb/running.html) in the *Red Hat Linux 4 Debugging with GDB* guide.
 - **`crash`** . Used to analyze saved crash dump data when a system had panicked or locked up or appears unresponsive. For more information about using crash to analyze a crash dump, see:
-  - Overview on how to use crash by the author:
-                  [White Paper: Red Hat Crash Utility](https://crash-utility.github.io/crash_whitepaper.html)
+  - Overview on how to use crash by the author: [White Paper: Red Hat Crash Utility](https://crash-utility.github.io/crash_whitepaper.html)
 
 ## Lustre Debugging Procedures {#debugging_procedures}
 
-The procedures below may be useful to administrators or developers
-      debugging a Lustre files system.
+The procedures below may be useful to administrators or developers debugging a Lustre files system.
 
 ### Understanding the Lustre Debug Messaging Format
 
-Lustre debug messages are categorized by originating subsystem,
-        message type, and location in the source code. For a list of subsystems
-        and message types, see [lctl](@/06-reference/system-configuration-utilities.md#lctl).
+Lustre debug messages are categorized by originating subsystem, message type, and location in the source code. For a list of subsystems and message types, see [lctl](@/06-reference/system-configuration-utilities.md#lctl).
 
 {% note() %}
-For a current list of subsystems and debug message types, see
-            `libcfs/include/libcfs/libcfs_debug.h` in the Lustre software
-          tree
+For a current list of subsystems and debug message types, see `libcfs/include/libcfs/libcfs_debug.h` in the Lustre software tree
 {% end %}
 
 The elements of a Lustre debug message are described in [Format of Lustre Debug Messages](@/05-troubleshooting/lustre-debugging.md#lustre_msg_format) Format of Lustre Debug Messages.
 
 #### Lustre Debug Messages {#lustre_debug_msg}
 
-Each Lustre debug message has the tag of the subsystem it originated in, the message
-          type, and the location in the source code. The subsystems and debug types used are as
-          follows:
+Each Lustre debug message has the tag of the subsystem it originated in, the message type, and the location in the source code. The subsystems and debug types used are as follows:
 
 - Standard Subsystems:
   mdc, mds, osc, ost, obdclass, obdfilter, llite, ptlrpc, portals, lnd, ldlm, lov
 
 - Debug Types:
-- | **Types** | **Description** |
-| --- | --- |
-| **trace** | Function entry/exit markers |
-| **dlmtrace** | Distributed locking-related information |
-| **inode** |  |
-| **super** |  |
-| **malloc** | Memory allocation or free information |
-| **cache** | Cache-related information |
-| **info** | Non-critical general information |
-| **dentry** | kernel namespace cache handling |
-| **mmap** | Memory-mapped IO interface |
-| **page** | Page cache and bulk data transfers |
-| **info** | Miscellaneous informational messages |
-| **net** | LNet network related debugging |
-| **console** | Significant system events, printed to console |
-| **warning** | Significant but non-fatal exceptions, printed
-                          to console |
-| **error** | Critical error messages, printed to console |
-| **neterror** | Significant LNet error messages |
-| **emerg** | Fatal system errors, printed to console |
-| **config** | Configuration and setup, enabled by default |
-| **ha** | Failover and recovery-related information,
-                        enabled by default |
-| **hsm** | Hierarchical space management/tiering |
-| **ioctl** | IOCTL-related information, enabled by default |
-| **layout** | File layout handling (PFL, FLR, DoM) |
-| **lfsck** | Filesystem consistency checking, enabled by
-                        default |
-| **other** | Miscellaneious other debug messages |
-| **quota** | Space accounting and management |
-| **reada** | Client readahead management |
-| **rpctrace** | Remote request/reply tracing and debugging |
-| **sec** | Security, Kerberos, Shared Secret Key handling |
-| **snapshot** | Filesystem snapshot management |
-| **vfstrace** | Kernel VFS interface operations |
+- {% table(widths="50,50") %} | **Types** | **Description** | | --- | --- | | **trace** | Function entry/exit markers | | **dlmtrace** | Distributed locking-related information | | **inode** | | | **super** | | | **malloc** | Memory allocation or free information | | **cache** | Cache-related information | | **info** | Non-critical general information | | **dentry** | kernel namespace cache handling | | **mmap** | Memory-mapped IO interface | | **page** | Page cache and bulk data transfers | | **info** | Miscellaneous informational messages | | **net** | LNet network related debugging | | **console** | Significant system events, printed to console | | **warning** | Significant but non-fatal exceptions, printed to console | | **error** | Critical error messages, printed to console | | **neterror** | Significant LNet error messages | | **emerg** | Fatal system errors, printed to console | | **config** | Configuration and setup, enabled by default | | **ha** | Failover and recovery-related information, enabled by default | | **hsm** | Hierarchical space management/tiering | | **ioctl** | IOCTL-related information, enabled by default | | **layout** | File layout handling (PFL, FLR, DoM) | | **lfsck** | Filesystem consistency checking, enabled by default | | **other** | Miscellaneious other debug messages | | **quota** | Space accounting and management | | **reada** | Client readahead management | | **rpctrace** | Remote request/reply tracing and debugging | | **sec** | Security, Kerberos, Shared Secret Key handling | | **snapshot** | Filesystem snapshot management | | **vfstrace** | Kernel VFS interface operations | {% end %}
 
 #### Format of Lustre Debug Messages {#lustre_msg_format}
 
-The Lustre software uses the `CDEBUG()` and
-            `CERROR()` macros to print the debug or error messages. To print the
-          message, the `CDEBUG()` macro uses the function
-            `libcfs_debug_msg()` (`libcfs/libcfs/tracefile.c`).
-          The message format is described below, along with an example.
+The Lustre software uses the `CDEBUG()` and `CERROR()` macros to print the debug or error messages. To print the message, the `CDEBUG()` macro uses the function `libcfs_debug_msg()` (`libcfs/libcfs/tracefile.c`). The message format is described below, along with an example.
 
+{% table(widths="50,50") %}
 | **Description** | **Parameter** |
 | --- | --- |
 | **subsystem** | 800000 |
@@ -226,6 +109,7 @@ The Lustre software uses the `CDEBUG()` and
 | **host pid (UML only) or zero** | 31070 |
 | **(file:line #:function_name())** | (obd_mount.c:2089:lustre_fill_super()) |
 | **debug message** | kmalloced '*obj': 24 at a375571c (tot 17447717) |
+{% end %}
 
 #### Lustre Debug Messages Buffer
 
@@ -233,10 +117,7 @@ Lustre debug messages are maintained in a buffer, with the maximum buffer size s
 
 ### Using the lctl Tool to View Debug Messages {#using_lctl_tool}
 
-The `lctl` tool allows debug messages to be
-        filtered based on subsystems and message types to extract information
-        useful for troubleshooting from a kernel debug log. For a command
-        reference, see [lctl](@/06-reference/system-configuration-utilities.md#lctl).
+The `lctl` tool allows debug messages to be filtered based on subsystems and message types to extract information useful for troubleshooting from a kernel debug log. For a command reference, see [lctl](@/06-reference/system-configuration-utilities.md#lctl).
 
 You can use `lctl` to:
 
@@ -322,7 +203,7 @@ To initiate the `debug_daemon` to start dumping the `debug_buffer` into a file, 
 lctl debug_daemon start filename [megabytes]
 ```
 
-The debug log will be written to the specified filename from the kernel.  The file will be limited to the optionally specified number of megabytes.
+The debug log will be written to the specified filename from the kernel. The file will be limited to the optionally specified number of megabytes.
 
 The daemon wraps around and dumps data to the beginning of the file when the output file size is over the limit of the user-specified file size. To decode the dumped file to ASCII and sort the log entries by time, run:
 
@@ -438,16 +319,9 @@ Use the `-ff` option, along with `-o`, to save the trace output in `filename.pid
 
 ### Looking at Disk Content
 
-In a Lustre file system, the inodes on the metadata server contain extended attributes
-        (EAs) that store information about file striping. EAs contain a list of all object IDs and
-        their locations (that is, the OST that stores them). The `lfs` tool can be
-        used to obtain this information for a given file using the `getstripe`
-        subcommand. Use a corresponding `lfs setstripe` command to specify striping
-        attributes for a new file or directory.
+In a Lustre file system, the inodes on the metadata server contain extended attributes (EAs) that store information about file striping. EAs contain a list of all object IDs and their locations (that is, the OST that stores them). The `lfs` tool can be used to obtain this information for a given file using the `getstripe` subcommand. Use a corresponding `lfs setstripe` command to specify striping attributes for a new file or directory.
 
-The `lfs getstripe` command takes a Lustre filename as input and lists
-        all the objects that form a part of this file. To obtain this information for the file
-          `/mnt/testfs/frog` in a Lustre file system, run:
+The `lfs getstripe` command takes a Lustre filename as input and lists all the objects that form a part of this file. To obtain this information for the file `/mnt/testfs/frog` in a Lustre file system, run:
 
 ```console
 $ lfs getstripe /mnt/testfs/frog
@@ -461,19 +335,9 @@ lmm_stripe_offset:  2
              0          873123        0xd52a3               0
 ```
 
-The `debugfs` tool is provided in the
-          `e2fsprogs` package. It can be used for interactive
-          debugging of an `ldiskfs` file system. The
-          `debugfs` tool can either be used to check status or
-          modify information in the file system. In a Lustre file system, all
-          objects that belong to a file are stored in an underlying
-          `ldiskfs` file system on the OSTs. The file system
-          uses the object IDs as the file names. Once the object IDs are known,
-          use the `debugfs` tool to obtain the attributes of
-          all objects from different OSTs.
+The `debugfs` tool is provided in the `e2fsprogs` package. It can be used for interactive debugging of an `ldiskfs` file system. The `debugfs` tool can either be used to check status or modify information in the file system. In a Lustre file system, all objects that belong to a file are stored in an underlying `ldiskfs` file system on the OSTs. The file system uses the object IDs as the file names. Once the object IDs are known, use the `debugfs` tool to obtain the attributes of all objects from different OSTs.
 
-A sample run for the `/mnt/testfs/frog` file used
-          in the above example is shown here:
+A sample run for the `/mnt/testfs/frog` file used in the above example is shown here:
 
 ```console
 $ debugfs -c -R "stat O/0/d$((818855 % 32))/818855" /dev/vgmyth/lvmythost2
@@ -509,8 +373,7 @@ strings /tmp/last_rcvd | head -1
 myth-OST0004_UUID
 ```
 
-It is also possible (and easier) to extract this from the file system label using the
-          `dumpe2fs` command:
+It is also possible (and easier) to extract this from the file system label using the `dumpe2fs` command:
 
 ```console
 dumpe2fs -h /dev/sdc | grep volume
@@ -534,8 +397,7 @@ It is possible to disable warning, error, and console messages, though it is str
 
 ### Tracing Lock Traffic
 
-The Lustre software provides a specific debug type category for tracing lock traffic.
-        Use:
+The Lustre software provides a specific debug type category for tracing lock traffic. Use:
 
 ```console
 lctl> filter all_types
@@ -545,13 +407,13 @@ lctl> debug_kernel [filename]
 
 ### Controlling Console Message Rate Limiting
 
-Some console messages which are printed by Lustre are rate limited.  When such messages are printed, they may be followed by a message saying "Skipped N previous similar message(s)," where N is the number of messages skipped.  This rate limiting can be completely disabled by a libcfs module parameter called `libcfs_console_ratelimit`.  To disable console message rate limiting, add this line to `/etc/modprobe.d/lustre.conf` and then reload Lustre modules.
+Some console messages which are printed by Lustre are rate limited. When such messages are printed, they may be followed by a message saying "Skipped N previous similar message(s)," where N is the number of messages skipped. This rate limiting can be completely disabled by a libcfs module parameter called `libcfs_console_ratelimit`. To disable console message rate limiting, add this line to `/etc/modprobe.d/lustre.conf` and then reload Lustre modules.
 
 ```console
 options libcfs libcfs_console_ratelimit=0
 ```
 
-It is also possible to set the minimum and maximum delays between rate-limited console messages using the module parameters `libcfs_console_max_delay` and `libcfs_console_min_delay`.  Set these in `/etc/modprobe.d/lustre.conf` and then reload Lustre modules.  Additional information on libcfs module parameters is available via `modinfo`:
+It is also possible to set the minimum and maximum delays between rate-limited console messages using the module parameters `libcfs_console_max_delay` and `libcfs_console_min_delay`. Set these in `/etc/modprobe.d/lustre.conf` and then reload Lustre modules. Additional information on libcfs module parameters is available via `modinfo`:
 
 ```console
 modinfo libcfs
@@ -559,8 +421,7 @@ modinfo libcfs
 
 ## Lustre Debugging for Developers {#debugging_for_devs}
 
-The procedures in this section may be useful to developers debugging Lustre source
-      code.
+The procedures in this section may be useful to developers debugging Lustre source code.
 
 ### Adding Debugging to the Lustre Source Code
 
@@ -574,19 +435,16 @@ To use these macros, you will need to set the `DEBUG_SUBSYSTEM` variable at the 
 
 A list of available macros with descriptions is provided in the table below.
 
+{% table(widths="50,50") %}
 | **Macro** | **Description** |
 | --- | --- |
-| **`LBUG()`** | A panic-style assertion in the kernel which causes the Lustre file system to
-                  dump its circular log to the `/tmp/lustre-log` file. This file
-                  can be retrieved after a reboot. `LBUG()` freezes the thread to
-                  allow capture of the panic stack. A system reboot is needed to clear the
-                  thread. |
+| **`LBUG()`** | A panic-style assertion in the kernel which causes the Lustre file system to dump its circular log to the `/tmp/lustre-log` file. This file can be retrieved after a reboot. `LBUG()` freezes the thread to allow capture of the panic stack. A system reboot is needed to clear the thread. |
 | **`LASSERT()`** | Validates a given expression as true, otherwise calls LBUG(). The failed expression is printed on the console, although the values that make up the expression are not printed. |
 | **`LASSERTF()`** | Similar to `LASSERT()` but allows a free-format message to be printed, like `printf/printk`. |
 | **`CDEBUG()`** | The basic, most commonly used debug macro that takes just one more argument than standard `printf()` - the debug type. This message adds to the debug log with the debug mask set accordingly. Later, when a user retrieves the log for troubleshooting, they can filter based on this type. <br> `CDEBUG(D_INFO, "debug message: rc=%d\n", number);` |
 | **`CDEBUG_LIMIT()`** | Behaves similarly to `CDEBUG()`, but rate limits this message when printing to the console (for `D_WARN`, `D_ERROR`, and `D_CONSOLE` message types. This is useful for messages that use a variable debug mask: <br> `CDEBUG(mask, "maybe bad: rc=%d\n", rc);` |
-| **`CERROR()`** | Internally using `CDEBUG_LIMIT(D_ERROR, ...)`, which unconditionally prints the message in the debug log and to the console. This is appropriate for serious errors or fatal conditions.  Messages printed to the console are prefixed with `LustreError:`, and are rate-limited, to avoid flooding the console with duplicates. <br> `CERROR("Something bad happened: rc=%d\n", rc);` |
-| **`CWARN()`** | Behaves similarly to `CERROR()`, but prefixes the messages with `Lustre:`. This is appropriate for important, but not fatal conditions.  Messages printed to the console are rate-limited. |
+| **`CERROR()`** | Internally using `CDEBUG_LIMIT(D_ERROR, ...)`, which unconditionally prints the message in the debug log and to the console. This is appropriate for serious errors or fatal conditions. Messages printed to the console are prefixed with `LustreError:`, and are rate-limited, to avoid flooding the console with duplicates. <br> `CERROR("Something bad happened: rc=%d\n", rc);` |
+| **`CWARN()`** | Behaves similarly to `CERROR()`, but prefixes the messages with `Lustre:`. This is appropriate for important, but not fatal conditions. Messages printed to the console are rate-limited. |
 | **`CNETERR()`** | Behaves similarly to `CERROR()`, but prints error messages for LNet if `D_NETERR` is set in the `debug` mask. This is appropriate for serious networking errors. Messages printed to the console are rate-limited. |
 | **`DEBUG_REQ()`** | Prints information about the given `ptlrpc_request` structure. <br> `DEBUG_REQ(D_RPCTRACE, req, ""Handled RPC: rc=%d\n", rc);` |
 | **`ENTRY`** | Add messages to the entry of a function to aid in call tracing (takes no arguments). When using these macros, cover all exit conditions with a single `EXIT`, `GOTO()`, or `RETURN()` macro to avoid confusion when the debug log reports that a function was entered, but never exited. |
@@ -594,18 +452,14 @@ A list of available macros with descriptions is provided in the table below.
 | **`GOTO()`** | Mark when code jumps via `goto` to the end of a function, to match `ENTRY`, and prints out the goto label and function return code in signed and unsigned decimal, and hexadecimal format. |
 | **`RETURN()`** | Mark the exit of a function, to match `ENTRY`, and prints out the function return code in signed and unsigned decimal, and hexadecimal format. |
 | **`LDLM_DEBUG()`** <br> **`LDLM_DEBUG_NOLOCK()`** | Used when tracing LDLM locking operations. These macros build a thin trace that shows the locking requests on a node, and can also be linked across the client and server node using the printed lock handles. |
-| **`OBD_FAIL_CHECK()`** | Allows insertion of failure points into the Lustre source code. This is useful
-                  to generate regression tests that can hit a very specific sequence of events. This
-                  works in conjunction with "`lctl set_param
-                      fail_loc=*fail_loc*`" to set a specific
-                  failure point for which a given `OBD_FAIL_CHECK()` will
-                  test. |
+| **`OBD_FAIL_CHECK()`** | Allows insertion of failure points into the Lustre source code. This is useful to generate regression tests that can hit a very specific sequence of events. This works in conjunction with "`lctl set_param fail_loc=*fail_loc*`" to set a specific failure point for which a given `OBD_FAIL_CHECK()` will test. |
 | **`OBD_FAIL_TIMEOUT()`** | Similar to `OBD_FAIL_CHECK()`. Useful to simulate hung, blocked or busy processes or network devices. If the given `fail_loc` is hit, `OBD_FAIL_TIMEOUT()` waits for the specified number of seconds. |
 | **`OBD_RACE()`** | Similar to `OBD_FAIL_CHECK()`. Useful to have multiple processes execute the same code concurrently to provoke locking races. The first process to hit `OBD_RACE()` sleeps until a second process hits `OBD_RACE()`, then both processes continue. |
 | **`OBD_FAIL_ONCE`** | A flag set on a `fail_loc` breakpoint to cause the `OBD_FAIL_CHECK()` condition to be hit only one time. Otherwise, a `fail_loc` is permanent until it is cleared with "`lctl set_param fail_loc=0`". |
 | **`OBD_FAIL_RAND`** | A flag set on a `fail_loc` breakpoint to cause `OBD_FAIL_CHECK()` to fail randomly; on average every (1 / fail_val) times. |
 | **`OBD_FAIL_SKIP`** | A flag set on a `fail_loc` breakpoint to cause `OBD_FAIL_CHECK()` to succeed `fail_val` times, and then fail permanently or once with `OBD_FAIL_ONCE`. |
 | **`OBD_FAIL_SOME`** | A flag set on `fail_loc` breakpoint to cause `OBD_FAIL_CHECK` to fail `fail_val` times, and then succeed. |
+{% end %}
 
 ### Accessing the `ptlrpc` Request History
 
@@ -636,23 +490,17 @@ Requests in the history include "live" requests that are currently being handled
 sequence:target_NID:client_NID:cliet_xid:request_length:rpc_phase service_specific_data
 ```
 
+{% table(widths="50,50") %}
 | **Parameter** | **Description** |
 | --- | --- |
 | **`seq`** | Request sequence number |
-| `
-                    *target NID*
-                  ` | Destination `NID` of the incoming request |
-| `
-                    *client ID*
-                  ` | Client `PID` and `NID` |
-| `
-                    *xid*
-                  ` | `rq_xid` |
+| ` *target NID* ` | Destination `NID` of the incoming request |
+| ` *client ID* ` | Client `PID` and `NID` |
+| ` *xid* ` | `rq_xid` |
 | **`length`** | Size of the request message |
-| **`phase`** | - New (waiting to be handled or could not be unpacked)
-- Interpret (unpacked or being handled)
-- Complete (handled) |
+| **`phase`** | - New (waiting to be handled or could not be unpacked) - Interpret (unpacked or being handled) - Complete (handled) |
 | **`svc specific`** | Service-specific request printout. Currently, the only service that does this is the OST (which prints the opcode if the message has been unpacked successfully |
+{% end %}
 
 ### Finding Memory Leaks Using `leak_finder.pl`
 
@@ -666,8 +514,7 @@ lctl set_param debug=+malloc
 
 Then complete the following steps:
 
-1. Dump the log into a user-specified log file using lctl
-            (see [Using the lctl Tool to View Debug Messages](@/05-troubleshooting/lustre-debugging.md#using_lctl_tool)).
+1. Dump the log into a user-specified log file using lctl (see [Using the lctl Tool to View Debug Messages](@/05-troubleshooting/lustre-debugging.md#using_lctl_tool)).
 2. Run the leak finder on the newly-created log dump:
   ```console
   perl leak_finder.pl ascii-logname

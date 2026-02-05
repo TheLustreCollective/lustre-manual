@@ -383,6 +383,8 @@ class DocBookConverter:
         text = self.convert_inline_text(elem).strip()
         if not text:
             return ''
+        # Collapse XML indentation/line breaks to single spaces
+        text = re.sub(r'\s+', ' ', text)
         return text
 
     def convert_simpara(self, elem):
@@ -420,6 +422,12 @@ class DocBookConverter:
             parts.append(result)
             if child.tail:
                 tail = child.tail
+                # Skip tail text that duplicates xref link title
+                if local == 'xref' and result.startswith('['):
+                    link_text = result.split('](')[0][1:]
+                    tail_stripped = tail.strip()
+                    if tail_stripped and tail_stripped in link_text:
+                        continue
                 # Ensure space after emphasis markers before word characters
                 if (result and tail and tail[0].isalnum()
                         and (result.endswith('**') or result.endswith('*'))):
@@ -831,6 +839,7 @@ class DocBookConverter:
         cols = int(tgroup.get('cols', '2'))
         header_rows = []
         body_rows = []
+        colwidths = []
 
         for child in tgroup:
             local = local_name(child)
@@ -843,7 +852,9 @@ class DocBookConverter:
                     if local_name(row) == 'row':
                         body_rows.append(self.convert_table_row(row, cols))
             elif local == 'colspec':
-                pass  # Column specs handled implicitly
+                cw = child.get('colwidth', '')
+                if cw:
+                    colwidths.append(cw)
 
         lines = []
         if header_rows:
@@ -857,7 +868,37 @@ class DocBookConverter:
         for row in body_rows:
             lines.append('| ' + ' | '.join(row) + ' |')
 
-        return '\n'.join(lines)
+        table_md = '\n'.join(lines)
+
+        # Wrap in table shortcode if colwidths are present
+        widths_str = self._colwidths_to_percentages(colwidths)
+        if widths_str:
+            return f'{{% table(widths="{widths_str}") %}}\n{table_md}\n{{% end %}}'
+
+        return table_md
+
+    @staticmethod
+    def _colwidths_to_percentages(colwidths):
+        """Convert DocBook star-notation colwidths to comma-separated percentages.
+
+        E.g. ['3*', '10*'] -> '23,77'
+        Returns empty string if no valid widths found.
+        """
+        if not colwidths:
+            return ''
+        values = []
+        for cw in colwidths:
+            # Strip the trailing '*' and parse as float
+            cw = cw.strip().rstrip('*')
+            try:
+                values.append(float(cw))
+            except ValueError:
+                return ''
+        total = sum(values)
+        if total <= 0:
+            return ''
+        percentages = [round(v / total * 100) for v in values]
+        return ','.join(str(p) for p in percentages)
 
     def convert_table_row(self, row, expected_cols):
         """Convert a table row to a list of cell texts."""
@@ -876,11 +917,23 @@ class DocBookConverter:
 
     def convert_table_entry(self, entry):
         """Convert a table entry/cell to inline text."""
+        # Check if entry has block-level children (para, lists, etc.)
+        block_tags = ('para', 'simpara', 'itemizedlist', 'orderedlist',
+                      'screen', 'programlisting', 'note', 'warning')
+        has_block = any(isinstance(c.tag, str) and local_name(c) in block_tags
+                        for c in entry)
+        if not has_block:
+            # Entry has inline/text content only (no block wrappers)
+            text = self.convert_inline_text(entry).strip()
+            # Collapse whitespace for table cells
+            text = re.sub(r'\s+', ' ', text).strip()
+            return text.replace('|', '\\|')
+
         parts = []
         for child in entry:
             if not isinstance(child.tag, str):
-                if child.tail:
-                    parts.append(child.tail)
+                if child.tail and child.tail.strip():
+                    parts.append(child.tail.strip())
                 continue
             local = local_name(child)
             if local == 'para':
@@ -923,11 +976,19 @@ class DocBookConverter:
                 if text:
                     parts.append(text)
 
-        # Collapse any fenced code blocks to inline code for table cells
+        # Normalize table cell content (must be single-line for markdown tables)
         cleaned = []
         for p in parts:
+            # Replace shortcode admonitions with inline text for table cells
+            p = re.sub(r'\{%\s*(\w+)\(\)\s*%\}\s*(.*?)\s*\{%\s*end\s*%\}',
+                        lambda m: f'{m.group(1).title()}: {m.group(2).strip()}',
+                        p, flags=re.DOTALL)
             # Replace fenced code blocks with inline code
-            p = re.sub(r'```\w*\n(.*?)\n```', lambda m: '`' + m.group(1).replace('\n', ' ').strip() + '`', p, flags=re.DOTALL)
+            p = re.sub(r'```\w*\n(.*?)\n```',
+                        lambda m: '`' + m.group(1).replace('\n', ' ').strip() + '`',
+                        p, flags=re.DOTALL)
+            # Collapse whitespace (XML indentation) to single spaces
+            p = re.sub(r'\s+', ' ', p).strip()
             cleaned.append(p)
         return ' <br> '.join(cleaned)
 

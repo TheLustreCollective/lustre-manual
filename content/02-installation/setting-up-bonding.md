@@ -20,8 +20,7 @@ Using network interface bonding is optional.
 
 Bonding, also known as link aggregation, trunking and port trunking, is a method of aggregating multiple physical network links into a single logical link for increased bandwidth.
 
-Several different types of bonding are available in the Linux distribution. All these
-      types are referred to as 'modes', and use the bonding kernel module.
+Several different types of bonding are available in the Linux distribution. All these types are referred to as 'modes', and use the bonding kernel module.
 
 Modes 0 to 3 allow load balancing and fault tolerance by using multiple interfaces. Mode 4 aggregates a group of interfaces into a single virtual interface where all members of the group share the same speed and duplex settings. This mode is described under IEEE spec 802.3ad, and it is referred to as either 'mode 4' or '802.3ad.'
 
@@ -87,20 +86,13 @@ Settings for eth1:
 
 Bonding module parameters control various aspects of bonding.
 
-Outgoing traffic is mapped across the slave interfaces according to the transmit hash
-      policy. We recommend that you set the `xmit_hash_policy` option to the
-      layer3+4 option for bonding. This policy uses upper layer protocol information if available to
-      generate the hash. This allows traffic to a particular network peer to span multiple slaves,
-      although a single connection does not span multiple slaves.
+Outgoing traffic is mapped across the slave interfaces according to the transmit hash policy. We recommend that you set the `xmit_hash_policy` option to the layer3+4 option for bonding. This policy uses upper layer protocol information if available to generate the hash. This allows traffic to a particular network peer to span multiple slaves, although a single connection does not span multiple slaves.
 
 ```console
 $ xmit_hash_policy=layer3+4
 ```
 
-The `miimon` option enables users to monitor the link status. (The
-      parameter is a time interval in milliseconds.) It makes an interface failure transparent to
-      avoid serious network degradation during link failures. A reasonable default setting is 100
-      milliseconds; run:
+The `miimon` option enables users to monitor the link status. (The parameter is a time interval in milliseconds.) It makes an interface failure transparent to avoid serious network degradation during link failures. A reasonable default setting is 100 milliseconds; run:
 
 ```console
 $ miimon=100
@@ -172,11 +164,7 @@ To set up bonding:
   {% note() %}
   You must `modprobe` the bonding module for each bonded interface. If you wish to create bond0 and bond1, two entries in `bond.conf` file are required.
   {% end %}
-  The examples below are from systems running Red Hat Enterprise Linux. For setup use:
-              `/etc/sysconfig/networking-scripts/ifcfg-*` The website referenced
-            below includes detailed instructions for other configuration methods, instructions to use
-            DHCP with bonding, and other setup details. We strongly recommend you use this
-            website.
+  The examples below are from systems running Red Hat Enterprise Linux. For setup use: `/etc/sysconfig/networking-scripts/ifcfg-*` The website referenced below includes detailed instructions for other configuration methods, instructions to use DHCP with bonding, and other setup details. We strongly recommend you use this website.
   [http://www.linuxfoundation.org/networking/bonding](https://wiki.linuxfoundation.org/networking/bonding)
 6. Check /proc/net/bonding to determine status on bonding. There should be a file there for each bond interface.
   ```console
@@ -298,10 +286,7 @@ Interrupt:9 Base address:0x1400
 
 ## Configuring a Lustre File System with Bonding {#configuring_lustre_with_bonding}
 
-The Lustre software uses the IP address of the bonded interfaces and requires no special
-      configuration. The bonded interface is treated as a regular TCP/IP interface. If needed,
-      specify `bond0` using the Lustre `networks` parameter in
-        `/etc/modprobe`.
+The Lustre software uses the IP address of the bonded interfaces and requires no special configuration. The bonded interface is treated as a regular TCP/IP interface. If needed, specify `bond0` using the Lustre `networks` parameter in `/etc/modprobe`.
 
 ```console
 options lnet networks=tcp(bond0)
@@ -311,11 +296,6 @@ options lnet networks=tcp(bond0)
 
 We recommend the following bonding references:
 
-- In the Linux kernel source tree, see
-            `documentation/networking/bonding.txt`
+- In the Linux kernel source tree, see `documentation/networking/bonding.txt`
 - [http://linux-ip.net/html/ether-bonding.html](http://linux-ip.net/html/ether-bonding.html).
-- Linux Foundation bonding website:
-        [https://www.linuxfoundation.org/networking/bonding](https://www.linuxfoundation.org/networking/bonding). This
-          is the most extensive reference and we highly recommend it. This
-          website includes explanations of more complicated setups, including
-          the use of DHCP with bonding.
+- Linux Foundation bonding website: [https://www.linuxfoundation.org/networking/bonding](https://www.linuxfoundation.org/networking/bonding). This is the most extensive reference and we highly recommend it. This website includes explanations of more complicated setups, including the use of DHCP with bonding.

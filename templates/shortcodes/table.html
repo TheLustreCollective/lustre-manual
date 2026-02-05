@@ -1,0 +1,4 @@
+{% set ws = widths | split(pat=",") %}
+<div class="sized-table" style="{% for w in ws %}--col-{{ loop.index }}: {{ w | trim }}%;{% endfor %}">
+{{ body | markdown | safe }}
+</div>

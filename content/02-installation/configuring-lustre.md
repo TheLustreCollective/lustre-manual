@@ -3,81 +3,45 @@ title = "Configuring a Lustre File System"
 weight = 7
 +++
 
-This chapter shows how to configure a simple Lustre file system
-  comprised of a combined MGS/MDT, an OST and a client. It includes:
+This chapter shows how to configure a simple Lustre file system comprised of a combined MGS/MDT, an OST and a client. It includes:
 
 - [Configuring a Simple Lustre File System](@/02-installation/configuring-lustre.md#lustre_configure)
 - [Additional Configuration Options](@/02-installation/configuring-lustre.md#lustre_configure_additional_options)
 
 ## Configuring a Simple Lustre File System {#lustre_configure}
 
-A Lustre file system can be set up in a variety of configurations by
-    using the administrative utilities provided with the Lustre software. The
-    procedure below shows how to configure a simple Lustre file system
-    consisting of a combined MGS/MDS, one OSS with two OSTs, and a client. For
-    an overview of the entire Lustre installation procedure, see 
-    [Installation Overview](@/02-installation/install-overview.md).
+A Lustre file system can be set up in a variety of configurations by using the administrative utilities provided with the Lustre software. The procedure below shows how to configure a simple Lustre file system consisting of a combined MGS/MDS, one OSS with two OSTs, and a client. For an overview of the entire Lustre installation procedure, see [Installation Overview](@/02-installation/install-overview.md).
 
-This configuration procedure assumes you have completed the
-    following:
+This configuration procedure assumes you have completed the following:
 
-- **Set up and configured your hardware**. For more information about hardware requirements, see 
-        [Determining Hardware Configuration Requirements and Formatting Options](@/02-installation/setting-up-lustre-system.md).
-- **Downloaded and installed the Lustre software.** For more information about preparing for and
-        installing the Lustre software, see 
-        [Installing the Lustre Software](@/02-installation/installing-lustre.md).
+- **Set up and configured your hardware**. For more information about hardware requirements, see [Determining Hardware Configuration Requirements and Formatting Options](@/02-installation/setting-up-lustre-system.md).
+- **Downloaded and installed the Lustre software.** For more information about preparing for and installing the Lustre software, see [Installing the Lustre Software](@/02-installation/installing-lustre.md).
 
-The following optional steps should also be completed, if needed,
-    before the Lustre software is configured:
+The following optional steps should also be completed, if needed, before the Lustre software is configured:
 
-- *Set up a hardware or software RAID on block devices to be used as OSTs or MDTs.* For information about setting up RAID,
-        see the documentation for your RAID controller or 
-        [Configuring Storage on a Lustre File System](@/02-installation/configuring-storage.md).
-- *Set up network interface bonding on Ethernet interfaces.* For information about setting up network
-        interface bonding, see 
-        [Setting Up Network Interface Bonding](@/02-installation/setting-up-bonding.md).
-- *Set* lnet 
-        *module parameters to specify how Lustre Networking (LNet) is to be configured to work with a Lustre file system and test the LNet configuration.* LNet will, by default, use the first TCP/IP
-        interface it discovers on a system. If this network configuration is
-        sufficient, you do not need to configure LNet. LNet configuration is
-        required if you are using InfiniBand or multiple Ethernet
-        interfaces.
+- *Set up a hardware or software RAID on block devices to be used as OSTs or MDTs.* For information about setting up RAID, see the documentation for your RAID controller or [Configuring Storage on a Lustre File System](@/02-installation/configuring-storage.md).
+- *Set up network interface bonding on Ethernet interfaces.* For information about setting up network interface bonding, see [Setting Up Network Interface Bonding](@/02-installation/setting-up-bonding.md).
+- *Set* lnet *module parameters to specify how Lustre Networking (LNet) is to be configured to work with a Lustre file system and test the LNet configuration.* LNet will, by default, use the first TCP/IP interface it discovers on a system. If this network configuration is sufficient, you do not need to configure LNet. LNet configuration is required if you are using InfiniBand or multiple Ethernet interfaces.
 
-For information about configuring LNet, see 
-    [Configuring Lustre Networking (LNet)](@/02-installation/configuring-l-net.md). For information about testing LNet, see
-    
-    [Testing Lustre Network Performance (LNet Self-Test)](@/04-tuning/l-net-self-test.md).
+For information about configuring LNet, see [Configuring Lustre Networking (LNet)](@/02-installation/configuring-l-net.md). For information about testing LNet, see [Testing Lustre Network Performance (LNet Self-Test)](@/04-tuning/l-net-self-test.md).
 
-- *Run the benchmark script `sgpdd-survey` to determine baseline performance of your hardware.* Benchmarking your hardware will simplify
-        debugging performance issues that are unrelated to the Lustre software
-        and ensure you are getting the best possible performance with your
-        installation. For information about running 
-        `sgpdd-survey`, see 
-        [Benchmarking Lustre File System Performance (Lustre I/O Kit)](@/04-tuning/benchmarking-tests.md).
+- *Run the benchmark script `sgpdd-survey` to determine baseline performance of your hardware.* Benchmarking your hardware will simplify debugging performance issues that are unrelated to the Lustre software and ensure you are getting the best possible performance with your installation. For information about running `sgpdd-survey`, see [Benchmarking Lustre File System Performance (Lustre I/O Kit)](@/04-tuning/benchmarking-tests.md).
 
 {% note() %}
-The 
-      `sgpdd-survey` script overwrites the device being tested
-      so it must be run before the OSTs are configured.
+The `sgpdd-survey` script overwrites the device being tested so it must be run before the OSTs are configured.
 {% end %}
 
-To configure a simple Lustre file system, complete these
-    steps:
+To configure a simple Lustre file system, complete these steps:
 
-1. Create a combined MGS/MDT file system on a block device. On the
-        MDS node, run:
+1. Create a combined MGS/MDT file system on a block device. On the MDS node, run:
   ```console
   mkfs.lustre --fsname=
   fsname --mgs --mdt --index=0
   /dev/block_device
   ```
-  The default file system name (
-          `fsname`) is 
-          `lustre`.
+  The default file system name ( `fsname`) is `lustre`.
   {% note() %}
-  If you plan to create multiple file systems, the MGS should be
-            created separately on its own dedicated block device, by
-            running:
+  If you plan to create multiple file systems, the MGS should be created separately on its own dedicated block device, by running:
 
   ```console
   mkfs.lustre --fsname=
@@ -85,8 +49,7 @@ To configure a simple Lustre file system, complete these
   /dev/block_device
   ```
 
-  See 
-            [Running Multiple Lustre File Systems](@/03-administration/lustre-operations.md#lustre_configure_multiple_fs)for more details.
+  See [Running Multiple Lustre File Systems](@/03-administration/lustre-operations.md#lustre_configure_multiple_fs)for more details.
   {% end %}
 2. Optionally add in additional MDTs.
   ```console
@@ -98,16 +61,14 @@ To configure a simple Lustre file system, complete these
   {% note() %}
   Up to 4095 additional MDTs can be added.
   {% end %}
-3. Mount the combined MGS/MDT file system on the block device. On
-        the MDS node, run:
+3. Mount the combined MGS/MDT file system on the block device. On the MDS node, run:
   ```console
   mount -t lustre
   /dev/block_device
   /mount_point
   ```
   {% note() %}
-  If you have created an MGS and an MDT on separate block
-            devices, mount them both.
+  If you have created an MGS and an MDT on separate block devices, mount them both.
   {% end %}
 4. Create the OST. On the OSS node, run:
   ```console
@@ -117,50 +78,24 @@ To configure a simple Lustre file system, complete these
   OST_index
   /dev/block_device
   ```
-  When you create an OST, you are formatting a 
-          `ldiskfs` or 
-          `ZFS` file system on a block storage device like you
-          would with any local file system.
-  You can have as many OSTs per OSS as the hardware or drivers
-          allow. For more information about storage and memory requirements for a
-          Lustre file system, see 
-          [Determining Hardware Configuration Requirements and Formatting Options](@/02-installation/setting-up-lustre-system.md).
-  You can only configure one OST per block device. You should
-          create an OST that uses the raw block device and does not use
-          partitioning.
-  You should specify the OST index number at format time in order
-          to simplify translating the OST number in error messages or file
-          striping to the OSS node and block device later on.
-  If you are using block devices that are accessible from multiple
-          OSS nodes, ensure that you mount the OSTs from only one OSS node at at
-          time. It is strongly recommended that multiple-mount protection be
-          enabled for such devices to prevent serious data corruption. For more
-          information about multiple-mount protection, see 
-          [Lustre File System Failover and Multiple-Mount Protection](@/03-administration/managing-failover.md).
+  When you create an OST, you are formatting a `ldiskfs` or `ZFS` file system on a block storage device like you would with any local file system.
+  You can have as many OSTs per OSS as the hardware or drivers allow. For more information about storage and memory requirements for a Lustre file system, see [Determining Hardware Configuration Requirements and Formatting Options](@/02-installation/setting-up-lustre-system.md).
+  You can only configure one OST per block device. You should create an OST that uses the raw block device and does not use partitioning.
+  You should specify the OST index number at format time in order to simplify translating the OST number in error messages or file striping to the OSS node and block device later on.
+  If you are using block devices that are accessible from multiple OSS nodes, ensure that you mount the OSTs from only one OSS node at at time. It is strongly recommended that multiple-mount protection be enabled for such devices to prevent serious data corruption. For more information about multiple-mount protection, see [Lustre File System Failover and Multiple-Mount Protection](@/03-administration/managing-failover.md).
   {% note() %}
-  The Lustre software currently supports block devices up to 128
-            TB on Red Hat Enterprise Linux 5 and 6 (up to 8 TB on other
-            distributions). If the device size is only slightly larger that 16
-            TB, it is recommended that you limit the file system size to 16 TB at
-            format time. We recommend that you not place DOS partitions on top of
-            RAID 5/6 block devices due to negative impacts on performance, but
-            instead format the whole disk for the file system.
+  The Lustre software currently supports block devices up to 128 TB on Red Hat Enterprise Linux 5 and 6 (up to 8 TB on other distributions). If the device size is only slightly larger that 16 TB, it is recommended that you limit the file system size to 16 TB at format time. We recommend that you not place DOS partitions on top of RAID 5/6 block devices due to negative impacts on performance, but instead format the whole disk for the file system.
   {% end %}
-5. Mount the OST. On the OSS node where the OST was created,
-        run:
+5. Mount the OST. On the OSS node where the OST was created, run:
   ```console
   mount -t lustre
   /dev/block_device
   /mount_point
   ```
   {% note() %}
-  To create additional OSTs, repeat Step 
-            [format_ost](@/02-installation/configuring-lustre.md#format_ost)and Step 
-            [mount_ost](@/02-installation/configuring-lustre.md#mount_ost), specifying the
-            next higher OST index number.
+  To create additional OSTs, repeat Step [format_ost](@/02-installation/configuring-lustre.md#format_ost)and Step [mount_ost](@/02-installation/configuring-lustre.md#mount_ost), specifying the next higher OST index number.
   {% end %}
-6. Mount the Lustre file system on the client. On the client node,
-        run:
+6. Mount the Lustre file system on the client. On the client node, run:
   ```console
   mount -t lustre
   MGS_node:/
@@ -168,97 +103,57 @@ To configure a simple Lustre file system, complete these
   /mount_point
   ```
   {% note() %}
-  To mount the filesystem on additional clients, repeat Step 
-            [mount_on_client](@/02-installation/configuring-lustre.md#mount_on_client).
+  To mount the filesystem on additional clients, repeat Step [mount_on_client](@/02-installation/configuring-lustre.md#mount_on_client).
   {% end %}
   {% note() %}
-  If you have a problem mounting the file system, check the
-            syslogs on the client and all the servers for errors and also check
-            the network settings. A common issue with newly-installed systems is
-            that 
-            `hosts.deny` or firewall rules may prevent
-            connections on port 988.
+  If you have a problem mounting the file system, check the syslogs on the client and all the servers for errors and also check the network settings. A common issue with newly-installed systems is that `hosts.deny` or firewall rules may prevent connections on port 988.
   {% end %}
-7. Verify that the file system started and is working correctly. Do
-        this by running 
-        `lfs df`, 
-        `dd` and 
-        `ls` commands on the client node.
-8. *(Optional)* Run benchmarking tools to validate the
-        performance of hardware and software layers in the cluster. Available
-        tools include:
-  - `obdfilter-survey`- Characterizes the storage
-              performance of a Lustre file system. For details, see 
-              [Testing OST Performance (obdfilter-survey)](@/04-tuning/benchmarking-tests.md#benchmark-ost_perf).
-  - `ost-survey`- Performs I/O against OSTs to detect
-              anomalies between otherwise identical disk subsystems. For details,
-              see 
-              [Testing OST I/O Performance (ost-survey)](@/04-tuning/benchmarking-tests.md#benchmark-ost_io).
+7. Verify that the file system started and is working correctly. Do this by running `lfs df`, `dd` and `ls` commands on the client node.
+8. *(Optional)* Run benchmarking tools to validate the performance of hardware and software layers in the cluster. Available tools include:
+  - `obdfilter-survey`- Characterizes the storage performance of a Lustre file system. For details, see [Testing OST Performance (obdfilter-survey)](@/04-tuning/benchmarking-tests.md#benchmark-ost_perf).
+  - `ost-survey`- Performs I/O against OSTs to detect anomalies between otherwise identical disk subsystems. For details, see [Testing OST I/O Performance (ost-survey)](@/04-tuning/benchmarking-tests.md#benchmark-ost_io).
 
 ### Simple Lustre Configuration Example
 
-To see the steps to complete for a simple Lustre file system
-      configuration, follow this example in which a combined MGS/MDT and two
-      OSTs are created to form a file system called 
-      `temp`. Three block devices are used, one for the
-      combined MGS/MDS node and one for each OSS node. Common parameters used
-      in the example are listed below, along with individual node
-      parameters.
+To see the steps to complete for a simple Lustre file system configuration, follow this example in which a combined MGS/MDT and two OSTs are created to form a file system called `temp`. Three block devices are used, one for the combined MGS/MDS node and one for each OSS node. Common parameters used in the example are listed below, along with individual node parameters.
 
+{% table(widths="3,32,32,32") %}
 | **Common Parameters** | **Value** | **Description** |  |
 | --- | --- | --- | --- |
 |  | **MGS node** | `10.2.0.1@tcp0` | Node for the combined MGS/MDS |
 |  | **file system** | `temp` | Name of the Lustre file system |
-|  | **network type** | `TCP/IP` | Network type used for Lustre file system 
-                `temp` |
+|  | **network type** | `TCP/IP` | Network type used for Lustre file system `temp` |
+{% end %}
 
+{% table(widths="25,25,25,25") %}
 | **Node Parameters** | **Value** | **Description** |  |
 | --- | --- | --- | --- |
 | MGS/MDS node |  |  |  |
-|  | **MGS/MDS node** | `mdt0` | MDS in Lustre file system 
-                `temp` |
+|  | **MGS/MDS node** | `mdt0` | MDS in Lustre file system `temp` |
 |  | **block device** | `/dev/sdb` | Block device for the combined MGS/MDS node |
-|  | **mount point** | `/mnt/mdt` | Mount point for the 
-                `mdt0` block device (
-                `/dev/sdb`) on the MGS/MDS node |
+|  | **mount point** | `/mnt/mdt` | Mount point for the `mdt0` block device ( `/dev/sdb`) on the MGS/MDS node |
 | First OSS node |  |  |  |
-|  | **OSS node** | `oss0` | First OSS node in Lustre file system 
-                `temp` |
-|  | **OST** | `ost0` | First OST in Lustre file system 
-                `temp` |
-|  | **block device** | `/dev/sdc` | Block device for the first OSS node (
-                `oss0`) |
-|  | **mount point** | `/mnt/ost0` | Mount point for the 
-                `ost0` block device (
-                `/dev/sdc`) on the 
-                `oss1` node |
+|  | **OSS node** | `oss0` | First OSS node in Lustre file system `temp` |
+|  | **OST** | `ost0` | First OST in Lustre file system `temp` |
+|  | **block device** | `/dev/sdc` | Block device for the first OSS node ( `oss0`) |
+|  | **mount point** | `/mnt/ost0` | Mount point for the `ost0` block device ( `/dev/sdc`) on the `oss1` node |
 | Second OSS node |  |  |  |
-|  | **OSS node** | `oss1` | Second OSS node in Lustre file system 
-                `temp` |
-|  | **OST** | `ost1` | Second OST in Lustre file system 
-                `temp` |
+|  | **OSS node** | `oss1` | Second OSS node in Lustre file system `temp` |
+|  | **OST** | `ost1` | Second OST in Lustre file system `temp` |
 |  | **block device** | `/dev/sdd` | Block device for the second OSS node (oss1) |
-|  | **mount point** | `/mnt/ost1` | Mount point for the 
-                `ost1` block device (
-                `/dev/sdd`) on the 
-                `oss1` node |
+|  | **mount point** | `/mnt/ost1` | Mount point for the `ost1` block device ( `/dev/sdd`) on the `oss1` node |
 | Client node |  |  |  |
-|  | **client node** | `client1` | Client in Lustre file system 
-                `temp` |
-|  | **mount point** | `/lustre` | Mount point for Lustre file system 
-                `temp` on the 
-                `client1` node |
+|  | **client node** | `client1` | Client in Lustre file system `temp` |
+|  | **mount point** | `/lustre` | Mount point for Lustre file system `temp` on the `client1` node |
+{% end %}
 
 {% note() %}
-We recommend that you use 'dotted-quad' notation for IP addresses
-        rather than host names to make it easier to read debug logs and debug
-        configurations with multiple interfaces.
+We recommend that you use 'dotted-quad' notation for IP addresses rather than host names to make it easier to read debug logs and debug configurations with multiple interfaces.
 {% end %}
 
 For this example, complete the steps below:
 
-1. Create a combined MGS/MDT file system on the block device. On
-          the MDS node, run:
+1. Create a combined MGS/MDT file system on the block device. On the MDS node, run:
   ```console
   [root@mds /]# mkfs.lustre --fsname=temp --mgs --mdt --index=0 /dev/sdb
   ```
@@ -285,8 +180,7 @@ For this example, complete the steps below:
   dir_index,uninit_groups -F /dev/sdb
   Writing CONFIGS/mountdata
   ```
-2. Mount the combined MGS/MDT file system on the block device. On
-          the MDS node, run:
+2. Mount the combined MGS/MDT file system on the block device. On the MDS node, run:
   ```console
   [root@mds /]# mount -t lustre /dev/sdb /mnt/mdt
   ```
@@ -298,16 +192,9 @@ For this example, complete the steps below:
   Lustre: temp-MDT0000.mdt: set parameter identity_upcall=/usr/sbin/l_getidentity
   Lustre: Server temp-MDT0000 on device /dev/sdb has started
   ```
-3. Create and mount 
-          `ost0`.
-  In this example, the OSTs (
-            `ost0` and 
-            `ost1`) are being created on different OSS nodes (
-            `oss0` and 
-            `oss1` respectively).
-  1. Create 
-                `ost0`. On 
-                `oss0` node, run:
+3. Create and mount `ost0`.
+  In this example, the OSTs ( `ost0` and `ost1`) are being created on different OSS nodes ( `oss0` and `oss1` respectively).
+  1. Create `ost0`. On `oss0` node, run:
     ```console
     [root@oss0 /]# mkfs.lustre --fsname=temp --mgsnode=10.2.0.1@tcp0 --ost
     --index=0 /dev/sdc
@@ -335,8 +222,7 @@ For this example, complete the steps below:
     dir_index,uninit_groups -F /dev/sdc
     Writing CONFIGS/mountdata
     ```
-  2. Mount ost0 on the OSS on which it was created. On 
-                `oss0` node, run:
+  2. Mount ost0 on the OSS on which it was created. On `oss0` node, run:
     ```console
     root@oss0 /] mount -t lustre /dev/sdc /mnt/ost0
     ```
@@ -352,10 +238,8 @@ For this example, complete the steps below:
     Lustre: temp-OST0000: received MDS connection from 10.2.0.1@tcp0
     Lustre: MDS temp-MDT0000: temp-OST0000_UUID now active, resetting orphans
     ```
-4. Create and mount 
-          `ost1`.
-  1. Create ost1. On 
-                `oss1` node, run:
+4. Create and mount `ost1`.
+  1. Create ost1. On `oss1` node, run:
     ```console
     [root@oss1 /]# mkfs.lustre --fsname=temp --mgsnode=10.2.0.1@tcp0 \
                --ost --index=1 /dev/sdd
@@ -383,8 +267,7 @@ For this example, complete the steps below:
     dir_index,uninit_groups -F /dev/sdc
     Writing CONFIGS/mountdata
     ```
-  2. Mount ost1 on the OSS on which it was created. On 
-                `oss1` node, run:
+  2. Mount ost1 on the OSS on which it was created. On `oss1` node, run:
     ```console
     root@oss1 /] mount -t lustre /dev/sdd /mnt/ost1
     ```
@@ -400,8 +283,7 @@ For this example, complete the steps below:
     Lustre: temp-OST0001: received MDS connection from 10.2.0.1@tcp0
     Lustre: MDS temp-MDT0000: temp-OST0001_UUID now active, resetting orphans
     ```
-5. Mount the Lustre file system on the client. On the client node,
-          run:
+5. Mount the Lustre file system on the client. On the client node, run:
   ```console
   root@client1 /] mount -t lustre 10.2.0.1@tcp0:/temp /lustre
   ```
@@ -409,20 +291,12 @@ For this example, complete the steps below:
   ```console
   Lustre: Client temp-client has started
   ```
-6. Verify that the file system started and is working by running
-          the 
-          `df`, 
-          `dd` and 
-          `ls` commands on the client node.
-  1. Run the 
-                `lfs df -h` command:
+6. Verify that the file system started and is working by running the `df`, `dd` and `ls` commands on the client node.
+  1. Run the `lfs df -h` command:
     ```console
     [root@client1 /] lfs df -h
     ```
-    The 
-                  `lfs df -h` command lists space usage per OST and
-                  the MDT in human-readable format. This command generates output
-                  similar to this:
+    The `lfs df -h` command lists space usage per OST and the MDT in human-readable format. This command generates output similar to this:
     ```console
     UUID               bytes      Used      Available   Use%    Mounted on
     temp-MDT0000_UUID  8.0G      400.0M       7.6G        0%      /lustre[MDT:0]
@@ -430,15 +304,11 @@ For this example, complete the steps below:
     temp-OST0001_UUID  800.0G    400.0M     799.6G        0%      /lustre[OST:1]
     filesystem summary:  1.6T    800.0M       1.6T        0%      /lustre
     ```
-  2. Run the 
-                `lfs df -ih` command.
+  2. Run the `lfs df -ih` command.
     ```console
     [root@client1 /] lfs df -ih
     ```
-    The 
-                  `lfs df -ih` command lists inode usage per OST
-                  and the MDT. This command generates output similar to
-                  this:
+    The `lfs df -ih` command lists inode usage per OST and the MDT. This command generates output similar to this:
     ```console
     UUID              Inodes      IUsed       IFree   IUse%     Mounted on
     temp-MDT0000_UUID   2.5M        32         2.5M      0%       /lustre[MDT:0]
@@ -446,31 +316,22 @@ For this example, complete the steps below:
     temp-OST0001_UUID   5.5M        54         5.5M      0%       /lustre[OST:1]
     filesystem summary: 2.5M        32         2.5M      0%       /lustre
     ```
-  3. Run the 
-                `dd` command:
+  3. Run the `dd` command:
     ```console
     [root@client1 /] cd /lustre
     [root@client1 /lustre] dd if=/dev/zero of=/lustre/zero.dat bs=4M count=2
     ```
-    The 
-                  `dd` command verifies write functionality by
-                  creating a file containing all zeros (
-                  `0`s). In this command, an 8 MB file is created.
-                  This command generates output similar to this:
+    The `dd` command verifies write functionality by creating a file containing all zeros ( `0`s). In this command, an 8 MB file is created. This command generates output similar to this:
     ```console
     2+0 records in
     2+0 records out
     8388608 bytes (8.4 MB) copied, 0.159628 seconds, 52.6 MB/s
     ```
-  4. Run the 
-                `ls` command:
+  4. Run the `ls` command:
     ```console
     [root@client1 /lustre] ls -lsah
     ```
-    The 
-                  `ls -lsah` command lists files and directories in
-                  the current working directory. This command generates output
-                  similar to this:
+    The `ls -lsah` command lists files and directories in the current working directory. This command generates output similar to this:
     ```console
     total 8.0M
     4.0K drwxr-xr-x  2 root root 4.0K Oct 16 15:27 .
@@ -478,75 +339,46 @@ For this example, complete the steps below:
     8.0M -rw-r--r--  1 root root 8.0M Oct 16 15:27 zero.dat
     ```
 
-Once the Lustre file system is configured, it is ready for
-      use.
+Once the Lustre file system is configured, it is ready for use.
 
 ## Additional Configuration Options {#lustre_configure_additional_options}
 
-This section describes how to scale the Lustre file system or make
-    configuration changes using the Lustre configuration utilities.
+This section describes how to scale the Lustre file system or make configuration changes using the Lustre configuration utilities.
 
 ### Scaling the Lustre File System
 
-A Lustre file system can be scaled by adding OSTs or clients. For
-      instructions on creating additional OSTs repeat Step 
-      [create_and_mount_ost](@/02-installation/configuring-lustre.md#create_and_mount_ost)and Step 
-      [mount_ost](@/02-installation/configuring-lustre.md#mount_ost)above. For mounting
-      additional clients, repeat Step 
-      [mount_on_client](@/02-installation/configuring-lustre.md#mount_on_client)for each client.
+A Lustre file system can be scaled by adding OSTs or clients. For instructions on creating additional OSTs repeat Step [create_and_mount_ost](@/02-installation/configuring-lustre.md#create_and_mount_ost)and Step [mount_ost](@/02-installation/configuring-lustre.md#mount_ost)above. For mounting additional clients, repeat Step [mount_on_client](@/02-installation/configuring-lustre.md#mount_on_client)for each client.
 
 ### Changing Striping Defaults
 
-The default settings for the file layout stripe pattern are shown
-      in 
-      [Default stripe pattern](@/02-installation/configuring-lustre.md#configuringlustre-tab-stripe).
+The default settings for the file layout stripe pattern are shown in [Default stripe pattern](@/02-installation/configuring-lustre.md#configuringlustre-tab-stripe).
 
 <a id="configuringlustre-tab-stripe"></a>
+{% table(widths="33,33,33") %}
 |  |  |  |
 | --- | --- | --- |
 | **File Layout Parameter** | **Default** | **Description** |
-| `stripe_size` | 1 MB | Amount of data to write to one OST before moving to the
-                next OST. |
+| `stripe_size` | 1 MB | Amount of data to write to one OST before moving to the next OST. |
 | `stripe_count` | 1 | The number of OSTs to use for a single file. |
-| `start_ost` | -1 | The first OST where objects are created for each file.
-                The default -1 allows the MDS to choose the starting index
-                based on available space and load balancing. 
-                *It's strongly recommended not to change the default for this parameter to a value other than -1.* |
+| `start_ost` | -1 | The first OST where objects are created for each file. The default -1 allows the MDS to choose the starting index based on available space and load balancing. *It's strongly recommended not to change the default for this parameter to a value other than -1.* |
+{% end %}
 *Default stripe pattern*
 
-Use the 
-      `lfs setstripe` command described in 
-      [Managing File Layout (Striping) and Free Space](@/03-administration/managing-striping-free-space.md)to change the file layout
-      configuration.
+Use the `lfs setstripe` command described in [Managing File Layout (Striping) and Free Space](@/03-administration/managing-striping-free-space.md)to change the file layout configuration.
 
 ### Using the Lustre Configuration Utilities
 
-If additional configuration is necessary, several configuration
-      utilities are available:
+If additional configuration is necessary, several configuration utilities are available:
 
-- `mkfs.lustre`- Use to format a disk for a Lustre
-          service.
-- `tunefs.lustre`- Use to modify configuration
-          information on a Lustre target disk.
-- `lctl`- Use to directly control Lustre features via
-          an 
-          `ioctl` interface, allowing various configuration,
-          maintenance and debugging features to be accessed.
-- `mount.lustre`- Use to start a Lustre client or
-          target service.
+- `mkfs.lustre`- Use to format a disk for a Lustre service.
+- `tunefs.lustre`- Use to modify configuration information on a Lustre target disk.
+- `lctl`- Use to directly control Lustre features via an `ioctl` interface, allowing various configuration, maintenance and debugging features to be accessed.
+- `mount.lustre`- Use to start a Lustre client or target service.
 
-For examples using these utilities, see the topic 
-      [System Configuration Utilities](@/06-reference/system-configuration-utilities.md)
+For examples using these utilities, see the topic [System Configuration Utilities](@/06-reference/system-configuration-utilities.md)
 
-The 
-      `lfs` utility is useful for configuring and querying a
-      variety of options related to files. For more information, see 
-      [User Utilities](@/06-reference/user-utilities.md).
+The `lfs` utility is useful for configuring and querying a variety of options related to files. For more information, see [User Utilities](@/06-reference/user-utilities.md).
 
 {% note() %}
-Some sample scripts are included in the directory where the
-        Lustre software is installed. If you have installed the Lustre source
-        code, the scripts are located in the 
-        `lustre/tests` sub-directory. These scripts enable
-        quick setup of some simple standard Lustre configurations.
+Some sample scripts are included in the directory where the Lustre software is installed. If you have installed the Lustre source code, the scripts are located in the `lustre/tests` sub-directory. These scripts enable quick setup of some simple standard Lustre configurations.
 {% end %}

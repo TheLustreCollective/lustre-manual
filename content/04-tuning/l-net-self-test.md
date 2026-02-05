@@ -3,10 +3,7 @@ title = "Testing Lustre Network Performance (LNet Self-Test)"
 weight = 1
 +++
 
-<a id="lnet_selftest_testing"></a>This chapter describes the LNet
-    self-test, which is used by site administrators to confirm that Lustre Networking (LNet) has
-    been properly installed and configured, and that underlying network software and hardware are
-    performing according to expectations. The chapter includes:
+<a id="lnet_selftest_testing"></a>This chapter describes the LNet self-test, which is used by site administrators to confirm that Lustre Networking (LNet) has been properly installed and configured, and that underlying network software and hardware are performing according to expectations. The chapter includes:
 
 - [LNet Self-Test Overview](@/04-tuning/l-net-self-test.md#overview_lnet_selftest)
 - [Using LNet Self-Test](@/04-tuning/l-net-self-test.md#using_lnet_selftest)
@@ -23,19 +20,18 @@ LNet self-test is a kernel module that runs over LNet and the Lustre network dri
 After you have obtained performance results for your Lustre network, refer to [Tuning a Lustre File System](@/04-tuning/lustre-tuning.md) for information about parameters that can be used to tune LNet for optimum performance.
 
 {% note() %}
-Apart from the performance impact, LNet self-test is invisible to the Lustre file
-        system.
+Apart from the performance impact, LNet self-test is invisible to the Lustre file system.
 {% end %}
 
 An LNet self-test cluster includes two types of nodes:
 
-- **Console node**  - A node used to control and monitor an LNet self-test cluster. The console node serves as the user interface of the LNet self-test system and can be any node in the test cluster. All self-test commands are entered from the console node. From the console node, a user can control and monitor the status of the entire LNet self-test cluster (session). The console node is exclusive in that a user cannot control two different sessions from one console node.
-- **Test nodes**  - The nodes on which the tests are run. Test nodes are controlled by the user from the console node; the user does not need to log into them directly.
+- **Console node** - A node used to control and monitor an LNet self-test cluster. The console node serves as the user interface of the LNet self-test system and can be any node in the test cluster. All self-test commands are entered from the console node. From the console node, a user can control and monitor the status of the entire LNet self-test cluster (session). The console node is exclusive in that a user cannot control two different sessions from one console node.
+- **Test nodes** - The nodes on which the tests are run. Test nodes are controlled by the user from the console node; the user does not need to log into them directly.
 
 LNet self-test has two user utilities:
 
-- **`lst`**  - The user interface for the self-test console (run on the *console node*). It provides a list of commands to control the entire test system, including commands to create a session, create test groups, etc.
-- **`lstclient`**  - The userspace LNet self-test program (run on a *test node*). The `lstclient` utility is linked with userspace LNDs and LNet. This utility is not needed if only kernel space LNet and LNDs are used.
+- **`lst`** - The user interface for the self-test console (run on the *console node*). It provides a list of commands to control the entire test system, including commands to create a session, create test groups, etc.
+- **`lstclient`** - The userspace LNet self-test program (run on a *test node*). The `lstclient` utility is linked with userspace LNDs and LNet. This utility is not needed if only kernel space LNet and LNDs are used.
 
 {% note() %}
 *Test nodes* can be in either kernel or userspace. A *console node* can invite a kernel *test node* to join the session by running `lst add_group NID`, but the *console node* cannot actively add a userspace *test node* to the session. A *console node* can passively accept a *test node* to the session while the *test node* is running `lstclient` to connect to the *console node*.
@@ -107,25 +103,18 @@ A *console node* can associate kernel space *test nodes* with the session by run
 
 ### Defining and Running the Tests {#running_lnet_selftest}
 
-A *test* generates a network load between two groups of nodes, a
-        source group identified using the `--from` parameter and a target group
-        identified using the `--to` parameter. When a test is running, each node in
-        the `--from *group*` simulates a client by sending
-        requests to nodes in the `--to *group*`, which are
-        simulating a set of servers, and then receives responses in return. This activity is
-        designed to mimic Lustre file system RPC traffic.
+A *test* generates a network load between two groups of nodes, a source group identified using the `--from` parameter and a target group identified using the `--to` parameter. When a test is running, each node in the `--from *group*` simulates a client by sending requests to nodes in the `--to *group*`, which are simulating a set of servers, and then receives responses in return. This activity is designed to mimic Lustre file system RPC traffic.
 
 A *batch* is a collection of tests that are started and stopped together and run in parallel. A test must always be run as part of a batch, even if it is just a single test. Users can only run or stop a test batch, not individual tests.
 
-Tests in a batch are non-destructive to the file system, and can be run in a normal
-        Lustre file system environment (provided the performance impact is acceptable).
+Tests in a batch are non-destructive to the file system, and can be run in a normal Lustre file system environment (provided the performance impact is acceptable).
 
 A simple batch might contain a single test, for example, to determine whether the network bandwidth presents an I/O bottleneck. In this example, the `--to *group*` could be comprised of Lustre OSSs and `--from *group*` the compute nodes. A second test could be added to perform pings from a login node to the MDS to see how checkpointing affects the `ls -l` process.
 
 Two types of tests are available:
 
-- **`ping` -**  A `ping` generates a short request message, which results in a short response. Pings are useful to determine latency and small message overhead and to simulate Lustre metadata traffic.
-- **`brw` -**  In a `brw` ('bulk read write') test, data is transferred from the target to the source (`brwread`) or data is transferred from the source to the target (`brwwrite`). The size of the bulk transfer is set using the `size` parameter. A brw test is useful to determine network bandwidth and to simulate Lustre I/O traffic.
+- **`ping` -** A `ping` generates a short request message, which results in a short response. Pings are useful to determine latency and small message overhead and to simulate Lustre metadata traffic.
+- **`brw` -** In a `brw` ('bulk read write') test, data is transferred from the target to the source (`brwread`) or data is transferred from the source to the target (`brwwrite`). The size of the bulk transfer is set using the `size` parameter. A brw test is useful to determine network bandwidth and to simulate Lustre I/O traffic.
 
 In the example below, a batch is created called `bulk_rw`. Then two `brw` tests are added. In the first test, 1M of data is sent from the servers to the clients as a simulated read operation with a simple data validation check. In the second test, 4K of data is sent from the clients to the servers as a simulated write operation with a full data validation check.
 
@@ -137,10 +126,7 @@ lst add_test --batch bulk_rw --from writers --to servers \
   brw write check=full size=4K
 ```
 
-The traffic pattern and test intensity is determined by several
-        properties such as test type, distribution of test nodes, concurrency
-        of test, and RDMA operation type. For more details,
-        see [Batch and Test Commands](@/04-tuning/l-net-self-test.md#batch_test_cmd).
+The traffic pattern and test intensity is determined by several properties such as test type, distribution of test nodes, concurrency of test, and RDMA operation type. For more details, see [Batch and Test Commands](@/04-tuning/l-net-self-test.md#batch_test_cmd).
 
 ### Sample Script
 
@@ -182,9 +168,9 @@ This section describes `lst` session commands.
 
 **`LST_FEATURES`**
 
-The `lst` utility uses the `LST_FEATURES` environmental variable to determine what optional features should be enabled.  All features are disabled by default.  The supported values for `LST_FEATURES` are:
+The `lst` utility uses the `LST_FEATURES` environmental variable to determine what optional features should be enabled. All features are disabled by default. The supported values for `LST_FEATURES` are:
 
-- **`1` -**  Enable the Variable Page Size feature for LNet Selftest.
+- **`1` -** Enable the Variable Page Size feature for LNet Selftest.
 
 Example:
 
@@ -206,11 +192,13 @@ export LST_SESSION=$$
 
 Creates a new session session named *SESSNAME*.
 
+{% table(widths="50,50") %}
 | **Parameter** | **Description** |
 | --- | --- |
 | `--timeout *seconds*` | Console timeout value of the session. The session ends automatically if it remains idle (i.e., no commands are issued) for this period. |
 | `--force` | Ends conflicting sessions. This determines who 'wins' when one session conflicts with another. For example, if there is already an active session on this node, then the attempt to create a new session fails unless the `--force` flag is specified. If the `--force` flag is specified, then the active session is ended. Similarly, if a session attempts to add a node that is already 'owned' by another session, the `--force` flag allows this session to 'steal' the node. |
 | `*name*` | A human-readable string to print when listing sessions or reporting session conflicts. |
+{% end %}
 
 **Example:**
 
@@ -242,10 +230,12 @@ This section describes `lst` group commands.
 
 Creates the group and adds a list of test nodes to the group.
 
+{% table(widths="50,50") %}
 | **Parameter** | **Description** |
 | --- | --- |
 | `*name*` | Name of the group. |
 | `*NIDs*` | A string that may be expanded to include one or more LNet NIDs. |
+{% end %}
 
 **Example:**
 
@@ -259,6 +249,7 @@ $ lst add_group clients 192.168.1.[10-100]@tcp 192.168.[2,4].\
 
 Updates the state of nodes in a group or adjusts a group's membership. This command is useful if some nodes have crashed and should be excluded from the group.
 
+{% table(widths="33,33,33") %}
 | **Parameter** | **Description** |  |
 | --- | --- | --- |
 | `--refresh` | Refreshes the state of all inactive nodes in the group. |  |
@@ -269,6 +260,7 @@ Updates the state of nodes in a group or adjusts a group's membership. This comm
 |  | unknown | The node's status has yet to be determined. |
 |  | invalid | Any state but active. |
 | `--remove *NIDs*` | Removes specified nodes from the group. |  |
+{% end %}
 
 **Example:**
 
@@ -284,14 +276,16 @@ $ lst update_group clients --remove \192.168.1.[10-20]@tcp
 
 Prints information about a group or lists all groups in the current session if no group is specified.
 
+{% table(widths="50,50") %}
 | **Parameter** | **Description** |
 | --- | --- |
 | `*name*` | The name of the group. |
 | `--active` | Lists the active nodes. |
 | `--busy` | Lists the busy nodes. |
-| --down | Lists the down nodes. |
-| --unknown | Lists unknown nodes. |
-| --all | Lists all nodes. |
+| `--down` | Lists the down nodes. |
+| `--unknown` | Lists unknown nodes. |
+| `--all` | Lists all nodes. |
+{% end %}
 
 Example:
 
@@ -328,11 +322,13 @@ $ lst del_group clients
 
 Use `lstclient` to run the userland self-test client. The `lstclient` command should be executed after creating a session on the console. There are only two mandatory options for `lstclient`:
 
+{% table(widths="50,50") %}
 | **Parameter** | **Description** |
 | --- | --- |
-| --sesid *NID* | The first console's NID. |
-| --group *name* | The test group to join. |
-| --server_mode | When included, forces LNet to behave as a server, such as starting an acceptor if the underlying NID needs it or using privileged ports. Only root is allowed to use the `--server_mode` option. |
+| `--sesid *NID*` | The first console's NID. |
+| `--group *name*` | The test group to join. |
+| `--server_mode` | When included, forces LNet to behave as a server, such as starting an acceptor if the underlying NID needs it or using privileged ports. Only root is allowed to use the `--server_mode` option. |
+{% end %}
 
 **Example:**
 
@@ -368,25 +364,21 @@ add_test --batch batchname [--loop loop_count] [--concurrency active_count] [--d
 
 Adds a test to a batch. The parameters are described below.
 
+{% table(widths="33,33,33") %}
 | **Parameter** | **Description** |  |
 | --- | --- | --- |
 | `--batch *batchname*` | Names a group of tests for later execution. |  |
-| --loop *loop_count* | Number of times to run the test. |  |
-| --concurrency *active_count* | The number of requests that are active at one time. |  |
-| --distribute *source_count*:*sink_count* | Determines the ratio of client nodes to server nodes for the specified test. This allows you to specify a wide range of topologies, including one-to-one and all-to-all. Distribution divides the source group into subsets, which are paired with equivalent subsets from the target group so only nodes in matching subsets communicate. |  |
-| --from *group* | The source group (test client). |  |
-| --to *group* | The target group (test server). |  |
-| ping | Sends a small request message, resulting in a small
-                  reply message. For more details, see
-                  [Defining and Running the Tests](@/04-tuning/l-net-self-test.md#running_lnet_selftest).
-                  `ping`
-                  does not have any additional options. |  |
-| brw | Sends a small request message followed by a bulk data
-                  transfer, resulting in a small reply message.
-                  [Defining and Running the Tests](@/04-tuning/l-net-self-test.md#running_lnet_selftest). Options are: |  |
-|  | read \| write | Read or write. The default is read. |
-|  | size=*bytes[KM]* | I/O size in bytes, kilobytes, or Megabytes (i.e., `size=1024`, `size=4K`, `size=1M`). The default is 4 kilobytes. |
-|  | check=full\|simple | A data validation check (checksum of data). The default is that no check is done. |
+| `--loop *loop_count*` | Number of times to run the test. |  |
+| `--concurrency *active_count*` | The number of requests that are active at one time. |  |
+| `--distribute *source_count*:*sink_count*` | Determines the ratio of client nodes to server nodes for the specified test. This allows you to specify a wide range of topologies, including one-to-one and all-to-all. Distribution divides the source group into subsets, which are paired with equivalent subsets from the target group so only nodes in matching subsets communicate. |  |
+| ` --from *group*` | The source group (test client). |  |
+| ` --to *group*` | The target group (test server). |  |
+| `ping` | Sends a small request message, resulting in a small reply message. For more details, see [Defining and Running the Tests](@/04-tuning/l-net-self-test.md#running_lnet_selftest). `ping` does not have any additional options. |  |
+| `brw` | Sends a small request message followed by a bulk data transfer, resulting in a small reply message. [Defining and Running the Tests](@/04-tuning/l-net-self-test.md#running_lnet_selftest). Options are: |  |
+|  | `read \\| write` | Read or write. The default is read. |
+|  | `size=*bytes[KM]*` | I/O size in bytes, kilobytes, or Megabytes (i.e., `size=1024`, `size=4K`, `size=1M`). The default is 4 kilobytes. |
+|  | `check=full\\|simple ` | A data validation check (checksum of data). The default is that no check is done. |
+{% end %}
 
 **Examples showing use of the distribute parameter:**
 
@@ -427,12 +419,14 @@ In the example above, a batch test called bulkperf that will do a 16 kbyte bulk 
 
 Lists batches in the current session or lists client and server nodes in a batch or a test.
 
+{% table(widths="33,33,33") %}
 | **Parameter** | **Description** |  |
 | --- | --- | --- |
-| --test *index* | Lists tests in a batch. If no option is used, all tests in the batch are listed. If one of these options are used, only specified tests in the batch are listed: |  |
+| ` --test *index*` | Lists tests in a batch. If no option is used, all tests in the batch are listed. If one of these options are used, only specified tests in the batch are listed: |  |
 |  | `active` | Lists only active batch tests. |
 |  | `invalid` | Lists only invalid batch tests. |
-|  | server \| client | Lists client and server nodes in a batch test. |
+|  | `server \\| client` | Lists client and server nodes in a batch test. |
+{% end %}
 
 **Example:**
 
@@ -454,10 +448,7 @@ $ lst list_batch bulkperf --server --active
 192.168.10.103@tcp Active
 ```
 
-`
-          run
-          *name*
-        `
+` run *name* `
 
 Runs the batch.
 
@@ -465,10 +456,7 @@ Runs the batch.
 $ lst run bulkperf
 ```
 
-`
-            stop
-            *name*
-        `
+` stop *name* `
 
 Stops the batch.
 
@@ -480,13 +468,15 @@ $ lst stop bulkperf
 
 Queries the batch status.
 
+{% table(widths="50,50") %}
 | **Parameter** | **Description** |
 | --- | --- |
-| --test *index* | Only queries the specified test. The test index starts from 1. |
-| --timeout *seconds* | The timeout value to wait for RPC. The default is 5 seconds. |
-| --loop *#* | The loop count of the query. |
-| --delay *seconds* | The interval of each query. The default is 5 seconds. |
-| --all | The list status of all nodes in a batch or a test. |
+| `--test *index*` | Only queries the specified test. The test index starts from 1. |
+| `--timeout *seconds*` | The timeout value to wait for RPC. The default is 5 seconds. |
+| `--loop *#*` | The loop count of the query. |
+| `--delay *seconds*` | The interval of each query. The default is 5 seconds. |
+| `--all` | The list status of all nodes in a batch or a test. |
+{% end %}
 
 **Example:**
 
@@ -516,24 +506,20 @@ Batch is idle
 
 This section describes other `lst` commands.
 
-`
-            ping [-session] [--group *name*] 
-            [--nodes *NIDs*] 
-            [--batch *name*] 
-            [--server] 
-            [--timeout *seconds*]
-        `
+` ping [-session] [--group *name*] [--nodes *NIDs*] [--batch *name*] [--server] [--timeout *seconds*] `
 
 Sends a 'hello' query to the nodes.
 
+{% table(widths="50,50") %}
 | **Parameter** | **Description** |
 | --- | --- |
-| --session | Pings all nodes in the current session. |
-| --group *name* | Pings all nodes in a specified group. |
-| --nodes *NIDs* | Pings all specified nodes. |
-| --batch *name* | Pings all client nodes in a batch. |
-| --server | Sends RPC to all server nodes instead of client nodes. This option is only used with `--batch *name*`. |
-| --timeout *seconds* | The RPC timeout value. |
+| `--session` | Pings all nodes in the current session. |
+| `--group *name*` | Pings all nodes in a specified group. |
+| `--nodes *NIDs*` | Pings all specified nodes. |
+| `--batch *name*` | Pings all client nodes in a batch. |
+| `--server` | Sends RPC to all server nodes instead of client nodes. This option is only used with `--batch *name*`. |
+| ` --timeout *seconds*` | The RPC timeout value. |
+{% end %}
 
 **Example:**
 
@@ -547,27 +533,23 @@ Sends a 'hello' query to the nodes.
 192.168.1.20@tcp Down [session: <NULL> id: LNET_NID_ANY]
 ```
 
-`
-            stat [--bw] [--rate] [--read] [--write] [--max] [--min] [--avg] " " 
-            [--timeout *seconds*] 
-            [--delay *seconds*] 
-            *group|NIDs*
-            [*group|NIDs*]
-        `
+` stat [--bw] [--rate] [--read] [--write] [--max] [--min] [--avg] " " [--timeout *seconds*] [--delay *seconds*] *group|NIDs* [*group|NIDs*] `
 
 The collection performance and RPC statistics of one or more nodes.
 
+{% table(widths="50,50") %}
 | **Parameter** | **Description** |
 | --- | --- |
-| --bw | Displays the bandwidth of the specified group/nodes. |
-| --rate | Displays the rate of RPCs of the specified group/nodes. |
-| --read | Displays the read statistics of the specified group/nodes. |
-| --write | Displays the write statistics of the specified group/nodes. |
-| --max | Displays the maximum value of the statistics. |
-| --min | Displays the minimum value of the statistics. |
-| --avg | Displays the average of the statistics. |
-| --timeout *seconds* | The timeout of the statistics RPC. The default is 5 seconds. |
-| --delay *seconds* | The interval of the statistics (in seconds). |
+| `--bw` | Displays the bandwidth of the specified group/nodes. |
+| `--rate` | Displays the rate of RPCs of the specified group/nodes. |
+| `--read` | Displays the read statistics of the specified group/nodes. |
+| `--write` | Displays the write statistics of the specified group/nodes. |
+| `--max` | Displays the maximum value of the statistics. |
+| `--min` | Displays the minimum value of the statistics. |
+| `--avg` | Displays the average of the statistics. |
+| `--timeout *seconds*` | The timeout of the statistics RPC. The default is 5 seconds. |
+| `--delay *seconds*` | The interval of the statistics (in seconds). |
+{% end %}
 
 **Example:**
 
@@ -596,16 +578,17 @@ Specifying a `*NID*` range (`*NIDs*`) causes statistics to be gathered for selec
 $ lst stat 192.168.0.[1-100/2]@tcp
 ```
 
-Only LNet performance statistics are available. By default, all statistics
-information is displayed. Users can specify additional information with these options.
+Only LNet performance statistics are available. By default, all statistics information is displayed. Users can specify additional information with these options.
 
 `show_error [--session] [*group*|*NIDs*]... `
 
 Lists the number of failed RPCs on test nodes.
 
+{% table(widths="50,50") %}
 | **Parameter** | **Description** |
 | --- | --- |
-| --session | Lists errors in the current test session. With this option, historical RPC errors are not listed. |
+| `--session` | Lists errors in the current test session. With this option, historical RPC errors are not listed. |
+{% end %}
 
 **Example:**
 

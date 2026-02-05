@@ -3,18 +3,9 @@ title = "LNet Configuration C-API"
 weight = 8
 +++
 
-This section describes the LNet Configuration C-API library. This
-  API allows the developer to programatically configure LNet. It provides
-  APIs to add, delete and show LNet configuration items listed below.  The
-  API utilizes IOCTL to communicate with the kernel.  Changes take effect
-  immediately and do not require restarting LNet. API calls are
-  synchronous
+This section describes the LNet Configuration C-API library. This API allows the developer to programatically configure LNet. It provides APIs to add, delete and show LNet configuration items listed below. The API utilizes IOCTL to communicate with the kernel. Changes take effect immediately and do not require restarting LNet. API calls are synchronous
 
-- Configuring LNet
-- Enabling/Disabling routing
-- Adding/removing/showing Routes
-- Adding/removing/showing Networks
-- Configuring Router Buffer Pools
+- Configuring LNet - Enabling/Disabling routing - Adding/removing/showing Routes - Adding/removing/showing Networks - Configuring Router Buffer Pools
 
 ## General API Information
 
@@ -31,29 +22,13 @@ LUSTRE_CFG_RC_GENERIC_ERR           -5
 
 ### API Common Input Parameters
 
-All APIs take as input a sequence number. This is a number
-	that's assigned by the caller of the API, and is returned in the
-	YAML error return block. It is used to associate the request with
-	the response. It is especially useful when configuring via the
-	YAML interface, since typically the YAML interface is used to
-	configure multiple items. In the
-	return Error block, it is desired to know which items were
-	configured properly and which were not configured properly. The
-	sequence number achieves this purpose.
+All APIs take as input a sequence number. This is a number that's assigned by the caller of the API, and is returned in the YAML error return block. It is used to associate the request with the response. It is especially useful when configuring via the YAML interface, since typically the YAML interface is used to configure multiple items. In the return Error block, it is desired to know which items were configured properly and which were not configured properly. The sequence number achieves this purpose.
 
 ### API Common Output Parameters
 
 #### Internal YAML Representation (cYAML)
 
-Once a YAML block is parsed it needs to be stored
-	  structurally in order to facilitate passing it to different
-	  functions, querying it and printing it. Also it is required to
-	  be able to build this internal representation from data returned
-	  from the kernel and return it to the caller, which can query and
-	  print it. This structure
-	    representation is used for the Error and Show API Out
-	    parameters. For this YAML is internally represented via this
-	    structure:
+Once a YAML block is parsed it needs to be stored structurally in order to facilitate passing it to different functions, querying it and printing it. Also it is required to be able to build this internal representation from data returned from the kernel and return it to the caller, which can query and print it. This structure representation is used for the Error and Show API Out parameters. For this YAML is internally represented via this structure:
 
 ```console
 typedef enum {
@@ -90,9 +65,7 @@ typedef struct cYAML {
 
 #### Error Block
 
-All APIs return a cYAML error block. This error block has
-	  the following format, when it's printed out. All configuration
-	  errors shall be represented in a YAML sequence
+All APIs return a cYAML error block. This error block has the following format, when it's printed out. All configuration errors shall be represented in a YAML sequence
 
 ```console
 <cmd>:
@@ -111,11 +84,7 @@ add:
 
 #### Show Block
 
-All Show APIs return a cYAML show block. This show block
-	  represents the information requested in YAML format. Each
-	  configuration item has its own YAML syntax. The YAML syntax of
-	  all supported configuration items is described later in this
-	  document. Below is an example of a show block:
+All Show APIs return a cYAML show block. This show block represents the information requested in YAML format. Each configuration item has its own YAML syntax. The YAML syntax of all supported configuration items is described later in this document. Below is an example of a show block:
 
 ```console
 net:
@@ -157,14 +126,11 @@ IOC_LIBCFS_CONFIGURE or IOC_LIBCFS_UNCONFIGURE
 
 **Configuring LNet**
 
-Initialize LNet internals and load any networks specified in the module
-        parameter if `load_ni_from_mod` is set.  Otherwise do not
-        load any network interfaces.
+Initialize LNet internals and load any networks specified in the module parameter if `load_ni_from_mod` is set. Otherwise do not load any network interfaces.
 
 **Unconfiguring LNet**
 
-Bring down LNet and clean up network itnerfaces, routes and all LNet
-        internals.
+Bring down LNet and clean up network itnerfaces, routes and all LNet internals.
 
 **Return Value**
 
@@ -196,16 +162,11 @@ IOC_LIBCFS_ENABLE_RTR
 
 **Enabling Routing**
 
-The router buffer pools are allocated using the default values. Internally the node
-          is then flagged as a Router node. The node can be used as a router from this
-          point on.
+The router buffer pools are allocated using the default values. Internally the node is then flagged as a Router node. The node can be used as a router from this point on.
 
 **Disabling Routing**
 
-The unused router buffer pools are freed. Buffers currently
-	in use are not freed until they are returned to the unused list.
-	Internally the node routing flag is turned off. Any subsequent
-	messages not destined to this node are dropped.
+The unused router buffer pools are freed. Buffers currently in use are not freed until they are returned to the unused list. Internally the node routing flag is turned off. Any subsequent messages not destined to this node are dropped.
 
 **Enabling Routing on an already enabled node, or vice versa**
 
@@ -242,14 +203,7 @@ IOC_LIBCFS_ADD_ROUTE
 
 **Description:**
 
-The LNet Kernel module adds this route to the list of
-	    existing routes, if one doesn't already exist. If the
-        hops parameter is not specified then the hop count is
-        set to "undefined"(-1). If the priority parameter is not specified then
-        the priority is set to 0. All routes with the same hop and priority are
-        used in round robin. Routes with lower number of hops and/or higher
-	    priority are preferred. 0 is the highest priority. "Undefined"
-	    hops (-1) is treated as 1 during route selection.
+The LNet Kernel module adds this route to the list of existing routes, if one doesn't already exist. If the hops parameter is not specified then the hop count is set to "undefined"(-1). If the priority parameter is not specified then the priority is set to 0. All routes with the same hop and priority are used in round robin. Routes with lower number of hops and/or higher priority are preferred. 0 is the highest priority. "Undefined" hops (-1) is treated as 1 during route selection.
 
 If a route already exists the request to add the same route is ignored.
 
@@ -284,8 +238,7 @@ IOC_LIBCFS_DEL_ROUTE
 
 **Description:**
 
-LNet will remove the route which matches the network and gateway passed in. If
-          no route matches, then the operation fails with an appropriate error number.
+LNet will remove the route which matches the network and gateway passed in. If no route matches, then the operation fails with an appropriate error number.
 
 **Return Value**
 
@@ -325,10 +278,7 @@ IOC_LIBCFS_GET_ROUTE
 
 **Description:**
 
-The routes are fetched from the kernel one by one and packed
-	in a cYAML block, after filtering according to the parameters
-	passed in. The cYAML block is then returned to the caller of the
-	API.
+The routes are fetched from the kernel one by one and packed in a cYAML block, after filtering according to the parameters passed in. The cYAML block is then returned to the caller of the API.
 
 An example with the detail parameter set to 1
 
@@ -389,14 +339,7 @@ IOC_LIBCFS_ADD_NET
 
 **Description:**
 
-A new network is added and initialized. This has the same
-	effect as configuring a network from the module parameters. The
-	API allows the specification of network parameters such as the
-	peer timeout, peer credits, peer buffer credits and credits. The
-	CPU affinity of the network interface being added can also be
-	specified. These parameters become
-	network specific under Dynamic LNet Configuration (DLC), as
-	opposed to being per LND as it was previously.
+A new network is added and initialized. This has the same effect as configuring a network from the module parameters. The API allows the specification of network parameters such as the peer timeout, peer credits, peer buffer credits and credits. The CPU affinity of the network interface being added can also be specified. These parameters become network specific under Dynamic LNet Configuration (DLC), as opposed to being per LND as it was previously.
 
 If an already existing network is added the request is ignored.
 
@@ -429,9 +372,7 @@ IOC_LIBCFS_DEL_NET
 
 **Description:**
 
-The network interface specified is deleted. All resources
-	associated with this network interface are freed. All routes going
-	over that Network Interface are cleaned up.
+The network interface specified is deleted. All resources associated with this network interface are freed. All routes going over that Network Interface are cleaned up.
 
 If a non existent network is deleted then the call return -EINVAL.
 
@@ -467,10 +408,7 @@ IOC_LIBCFS_GET_NET
 
 **Description:**
 
-The network interfaces are queried one at a time from the
-	kernel and packed in a cYAML block, after filtering on the network
-	(EX: tcp). If the detail field is set to 1, then the tunable
-	section of the show block is included in the return.
+The network interfaces are queried one at a time from the kernel and packed in a cYAML block, after filtering on the network (EX: tcp). If the detail field is set to 1, then the tunable section of the show block is included in the return.
 
 An example of the detailed output
 
@@ -530,10 +468,7 @@ IOC_LIBCFS_ADD_BUF
 
 **Description:**
 
-This API is used to configure the tiny, small and large
-	router buffers dynamically.  These buffers are used to buffer
-	messages which are being routed to other nodes. The minimum value
-	of these buffers per CPT are:
+This API is used to configure the tiny, small and large router buffers dynamically. These buffers are used to buffer messages which are being routed to other nodes. The minimum value of these buffers per CPT are:
 
 ```console
 #define LNET_NRB_TINY_MIN     512
@@ -549,8 +484,7 @@ The default values of these buffers are:
 #define LNET_NRB_LARGE        (LNET_NRB_LARGE_MIN * 4)
 ```
 
-These default value is divided evenly across all CPTs. However, each CPT can only go
-          as low as the minimum.
+These default value is divided evenly across all CPTs. However, each CPT can only go as low as the minimum.
 
 Multiple calls to this API with the same values has no effect
 
@@ -581,19 +515,11 @@ IOC_LIBCFS_GET_BUF
 
 **Description:**
 
-This API returns a cYAML block describing the values of each of the following per
-          CPT:
+This API returns a cYAML block describing the values of each of the following per CPT:
 
-1. The number of pages per buffer. This is a constant.
-2. The number of allocated buffers. This is a constant.
-3. The number of buffer credits . This is a real-time value of the number of buffer
-                credits currently available. If this value is negative, that indicates the number of
-                queued messages.
-4. The lowest number of credits ever reached in the system. This is historical
-                data.
+1. The number of pages per buffer. This is a constant. 2. The number of allocated buffers. This is a constant. 3. The number of buffer credits . This is a real-time value of the number of buffer credits currently available. If this value is negative, that indicates the number of queued messages. 4. The lowest number of credits ever reached in the system. This is historical data.
 
-The show block also returns the status of routing, whether enabled, or
-        disabled.
+The show block also returns the status of routing, whether enabled, or disabled.
 
 An exmaple YAML block
 
@@ -646,22 +572,9 @@ IOC_LIBCFS_GET_LNET_STATS
 
 **Description:**
 
-This API returns a cYAML block describing the LNet traffic
-	statistics. Statistics are continuously incremented by LNet while
-	it's alive.  This API retuns the statistics at the time of the API
-	call. The statistics include the following
+This API returns a cYAML block describing the LNet traffic statistics. Statistics are continuously incremented by LNet while it's alive. This API retuns the statistics at the time of the API call. The statistics include the following
 
-1. Number of messages allocated
-2. Maximum number of messages in the system
-3. Errors allocating or sending messages
-4. Cumulative number of messages sent
-5. Cumulative number of messages received
-6. Cumulative number of messages routed
-7. Cumulative number of messages dropped
-8. Cumulative number of bytes sent
-9. Cumulative number of bytes received
-10. Cumulative number of bytes routed
-11. Cumulative number of bytes dropped
+1. Number of messages allocated 2. Maximum number of messages in the system 3. Errors allocating or sending messages 4. Cumulative number of messages sent 5. Cumulative number of messages received 6. Cumulative number of messages routed 7. Cumulative number of messages dropped 8. Cumulative number of bytes sent 9. Cumulative number of bytes received 10. Cumulative number of bytes routed 11. Cumulative number of bytes dropped
 
 An exmaple YAML block
 
@@ -729,10 +642,7 @@ Depends on the entity being configured
 
 **Description:**
 
-These APIs add/remove/show the parameters specified in the
-	YAML file respectively. The entities don't have to be uniform.
-	Multiple different entities can be added/removed/showed in one
-	YAML block.
+These APIs add/remove/show the parameters specified in the YAML file respectively. The entities don't have to be uniform. Multiple different entities can be added/removed/showed in one YAML block.
 
 An example YAML block
 
@@ -769,9 +679,7 @@ buffer:
 
 **Return Value**
 
-Return value will correspond to the return value of the API
-	that will be called to operate on the configuration item, as
-	described in previous sections
+Return value will correspond to the return value of the API that will be called to operate on the configuration item, as described in previous sections
 
 ### Adding a route code example
 
@@ -838,8 +746,4 @@ int main(int argc, char **argv)
 }
 ```
 
-For other code examples refer to
-	
-```console
-lnet/utils/lnetctl.c
-```
+For other code examples refer to ```console lnet/utils/lnetctl.c ```

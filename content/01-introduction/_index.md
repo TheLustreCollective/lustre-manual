@@ -5,9 +5,7 @@ sort_by = "weight"
 template = "section.html"
 +++
 
-Part I provides background information to help you understand the Lustre file system
-            architecture and how the major components fit together. You will find information in
-            this section about:
+Part I provides background information to help you understand the Lustre file system architecture and how the major components fit together. You will find information in this section about:
 
 - [Understanding Lustre Architecture](@/01-introduction/understanding-lustre.md)
 - [Understanding Lustre Networking (LNet)](@/01-introduction/understanding-lustre-networking.md)

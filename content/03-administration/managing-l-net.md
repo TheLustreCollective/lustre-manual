@@ -3,8 +3,7 @@ title = "Managing Lustre Networking (LNet)"
 weight = 4
 +++
 
-This chapter describes some tools for managing Lustre networking (LNet) and includes the
-    following sections:
+This chapter describes some tools for managing Lustre networking (LNet) and includes the following sections:
 
 - [Updating the Health Status of a Peer or Router](@/03-administration/managing-l-net.md#updating_health_status_of_router)
 - [Starting and Stopping LNet](@/03-administration/managing-l-net.md#starting_stoping_lnet)
@@ -27,9 +26,7 @@ Several key differences in both mechanisms:
 
 ## Starting and Stopping LNet {#starting_stoping_lnet}
 
-The Lustre software automatically starts and stops LNet, but it can also be manually
-      started in a standalone manner. This is particularly useful to verify that your networking
-      setup is working correctly before you attempt to start the Lustre file system.
+The Lustre software automatically starts and stops LNet, but it can also be manually started in a standalone manner. This is particularly useful to verify that your networking setup is working correctly before you attempt to start the Lustre file system.
 
 ### Starting LNet
 
@@ -46,8 +43,7 @@ To see the list of local NIDs, run:
 $ lctl list_nids
 ```
 
-This command tells you the network(s) configured to work with the Lustre file
-        system.
+This command tells you the network(s) configured to work with the Lustre file system.
 
 If the networks are not correctly setup, see the `modules.conf` "`networks=`" line and make sure the network layer modules are correctly installed and configured.
 
@@ -77,19 +73,14 @@ mount -t lustre 2@elan0:/mdsA/client /mnt/lustre
 
 ### Stopping LNet
 
-Before the LNet modules can be removed, LNet references must be removed. In general,
-        these references are removed automatically when the Lustre file system is shut down, but for
-        standalone routers, an explicit step is needed to stop LNet. Run:
+Before the LNet modules can be removed, LNet references must be removed. In general, these references are removed automatically when the Lustre file system is shut down, but for standalone routers, an explicit step is needed to stop LNet. Run:
 
 ```console
 lctl network unconfigure
 ```
 
 {% note() %}
-Attempting to remove Lustre modules prior to stopping the network may result in a
-          crash or an LNet hang. If this occurs, the node must be rebooted (in most cases). Make
-          sure that the Lustre network and Lustre file system are stopped prior to unloading the
-          modules. Be extremely careful using `rmmod -f`.
+Attempting to remove Lustre modules prior to stopping the network may result in a crash or an LNet hang. If this occurs, the node must be rebooted (in most cases). Make sure that the Lustre network and Lustre file system are stopped prior to unloading the modules. Be extremely careful using `rmmod -f`.
 {% end %}
 
 To unconfigure the LNet network, run:
@@ -107,29 +98,18 @@ To remove all Lustre modules, run:
 ## Hardware Based Multi-Rail
     Configurations with LNet {#multi_rail_configuration_lnet}
 
-To aggregate bandwidth across both rails of a dual-rail IB cluster
-        (o2iblnd)  (Hardware multi-rail configurations are only supported by o2iblnd;
-        other IB LNDs do not support multiple interfaces.) using LNet, consider these points:
+To aggregate bandwidth across both rails of a dual-rail IB cluster (o2iblnd) (Hardware multi-rail configurations are only supported by o2iblnd; other IB LNDs do not support multiple interfaces.) using LNet, consider these points:
 
-- LNet can work with multiple rails, however, it does not load
-        balance across them. The actual rail used for any communication is
-        determined by the peer NID.
-- Hardware multi-rail LNet configurations do not provide an
-        additional level of network fault tolerance. The configurations
-        described below are for bandwidth aggregation only.
-- A Lustre node always uses the same local NID to communicate with a
-        given peer NID. The criteria used to determine the local NID are:
-  - Lowest route priority number (lower number,
-              higher priority).
+- LNet can work with multiple rails, however, it does not load balance across them. The actual rail used for any communication is determined by the peer NID.
+- Hardware multi-rail LNet configurations do not provide an additional level of network fault tolerance. The configurations described below are for bandwidth aggregation only.
+- A Lustre node always uses the same local NID to communicate with a given peer NID. The criteria used to determine the local NID are:
+  - Lowest route priority number (lower number, higher priority).
   - Fewest hops (to minimize routing), and
-  - Appears first in the "`networks`"
-              or "`ip2nets`" LNet configuration strings
+  - Appears first in the "`networks`" or "`ip2nets`" LNet configuration strings
 
 ## Load Balancing with an InfiniBand<sup>*</sup> Network {#load_balancing_ib_network}
 
-A Lustre file system contains OSSs with two InfiniBand HCAs. Lustre clients have only one
-      InfiniBand HCA using OFED-based Infiniband ''o2ib'' drivers. Load
-      balancing between the HCAs on the OSS is accomplished through LNet.
+A Lustre file system contains OSSs with two InfiniBand HCAs. Lustre clients have only one InfiniBand HCA using OFED-based Infiniband ''o2ib'' drivers. Load balancing between the HCAs on the OSS is accomplished through LNet.
 
 ### Setting Up `lustre.conf` for Load Balancing
 
@@ -179,8 +159,7 @@ To configure LNet for load balancing on clients and servers:
   192.168.10.101@o2ib0,192.168.10.102@o2ib1:/mds/client /mnt/lustre
   ```
 
-As an example, consider a two-rail IB cluster running the OFED stack with these IPoIB
-        address assignments.
+As an example, consider a two-rail IB cluster running the OFED stack with these IPoIB address assignments.
 
 ```console
              ib0                             ib1
@@ -229,29 +208,16 @@ ip2nets="o2ib0(ib0),o2ib2(ib1)           192.168.[0-1].[0-252/2]       \
 #odd clients"
 ```
 
-This configuration includes two additional proxy o2ib networks to work around the
-        simplistic NID selection algorithm in the Lustre software. It connects "even"
-        clients to "even" servers with `o2ib0` on
-          `rail0`, and "odd" servers with `o2ib3` on
-          `rail1`. Similarly, it connects "odd" clients to
-        "odd" servers with `o2ib1` on `rail0`, and
-        "even" servers with `o2ib2` on `rail1`.
+This configuration includes two additional proxy o2ib networks to work around the simplistic NID selection algorithm in the Lustre software. It connects "even" clients to "even" servers with `o2ib0` on `rail0`, and "odd" servers with `o2ib3` on `rail1`. Similarly, it connects "odd" clients to "odd" servers with `o2ib1` on `rail0`, and "even" servers with `o2ib2` on `rail1`.
 
 ## Dynamically Configuring
     LNet Routes {#managinglnet-configuringroutes}
 
-Two scripts are provided:
-    `lustre/scripts/lustre_routes_config` and
-    `lustre/scripts/lustre_routes_conversion`.
+Two scripts are provided: `lustre/scripts/lustre_routes_config` and `lustre/scripts/lustre_routes_conversion`.
 
-`lustre_routes_config` sets or cleans up LNet routes
-    from the specified config file.  The
-    `/etc/sysconfig/lnet_routes.conf` file can be used to
-    automatically configure routes on LNet startup.
+`lustre_routes_config` sets or cleans up LNet routes from the specified config file. The `/etc/sysconfig/lnet_routes.conf` file can be used to automatically configure routes on LNet startup.
 
-`lustre_routes_conversion` converts a legacy routes
-    configuration file to the new syntax, which is parsed by
-    `lustre_routes_config`.
+`lustre_routes_conversion` converts a legacy routes configuration file to the new syntax, which is parsed by `lustre_routes_config`.
 
 ### `lustre_routes_config`
 
@@ -265,18 +231,11 @@ lustre_routes_config [--setup|--cleanup|--dry-run|--verbose]
          --verbose: echo commands before they are executed
 ```
 
-The format of the file which is passed into the script is as
-      follows:
+The format of the file which is passed into the script is as follows:
 
 `*network*: { gateway: *gateway*@*exit_network* [hop: *hop*] [priority: *priority*] }`
 
-An LNet router is identified when its local NID appears within the
-      list of routes.  However, this can not be achieved by the use of this
-      script, since the script only adds extra routes after the router is
-      identified.  To ensure that a router is identified correctly, make sure to
-      add its local NID in the routes parameter in the modprobe lustre
-      configuration file.
-      See [Introduction](@/06-reference/configuration-files-module-parameters.md#tuning_lnet_mod_params).
+An LNet router is identified when its local NID appears within the list of routes. However, this can not be achieved by the use of this script, since the script only adds extra routes after the router is identified. To ensure that a router is identified correctly, make sure to add its local NID in the routes parameter in the modprobe lustre configuration file. See [Introduction](@/06-reference/configuration-files-module-parameters.md#tuning_lnet_mod_params).
 
 ### `lustre_routes_conversion`
 
@@ -298,7 +257,7 @@ and appends each converted entry to the output file passed in as the second para
 
 ### `Route Configuration Examples`
 
-Below is an example of a legacy LNet route configuration.  A legacy configuration file can have multiple entries.
+Below is an example of a legacy LNet route configuration. A legacy configuration file can have multiple entries.
 
 ```console
 tcp1 10.1.1.2@tcp0:1;
@@ -306,7 +265,7 @@ tcp2 10.1.1.3@tcp0:2;
 tcp3 10.1.1.4@tcp0;
 ```
 
-Below is an example of the converted LNet route configuration.  The following would be the result of the `lustre_routes_conversion` script, when run on the above legacy entries.
+Below is an example of the converted LNet route configuration. The following would be the result of the `lustre_routes_conversion` script, when run on the above legacy entries.
 
 ```console
 tcp1: { gateway: 10.1.1.2@tcp0 priority: 1 }

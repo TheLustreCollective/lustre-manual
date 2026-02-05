@@ -3,8 +3,7 @@ title = "Managing File Layout (Striping) and Free Space"
 weight = 8
 +++
 
-This chapter describes file layout (striping) and I/O options, and includes the following
-    sections:
+This chapter describes file layout (striping) and I/O options, and includes the following sections:
 
 - [How Lustre File System Striping Works](@/03-administration/managing-striping-free-space.md#file_striping-how_it_works)
 - [Lustre File Layout (Striping) Considerations](@/03-administration/managing-striping-free-space.md#file_striping-considerations)
@@ -15,117 +14,44 @@ This chapter describes file layout (striping) and I/O options, and includes the 
 
 ## How Lustre File System Striping Works {#file_striping-how_it_works}
 
-In a Lustre file system, the MDS allocates objects to OSTs using either a round-robin
-      algorithm or a weighted algorithm. When the amount of free space is well balanced (i.e., by
-      default, when the free space across OSTs differs by less than 17%), the round-robin algorithm
-      is used to select the next OST to which a stripe is to be written. Periodically, the MDS
-      adjusts the striping layout to eliminate some degenerated cases in which applications that
-      create very regular file layouts (striping patterns) preferentially use a particular OST in
-      the sequence.
+In a Lustre file system, the MDS allocates objects to OSTs using either a round-robin algorithm or a weighted algorithm. When the amount of free space is well balanced (i.e., by default, when the free space across OSTs differs by less than 17%), the round-robin algorithm is used to select the next OST to which a stripe is to be written. Periodically, the MDS adjusts the striping layout to eliminate some degenerated cases in which applications that create very regular file layouts (striping patterns) preferentially use a particular OST in the sequence.
 
-Normally the usage of OSTs is well balanced. However, if users create a small number of
-      exceptionally large files or incorrectly specify striping parameters, imbalanced OST usage may
-      result. When the free space across OSTs differs by more than a specific amount (17% by
-      default), the MDS then uses weighted random allocations with a preference for allocating
-      objects on OSTs with more free space. (This can reduce I/O performance until space usage is
-      rebalanced again.) For a more detailed description of how striping is allocated, see [Managing Free Space](@/03-administration/managing-striping-free-space.md#file_striping-managing_free_space).
+Normally the usage of OSTs is well balanced. However, if users create a small number of exceptionally large files or incorrectly specify striping parameters, imbalanced OST usage may result. When the free space across OSTs differs by more than a specific amount (17% by default), the MDS then uses weighted random allocations with a preference for allocating objects on OSTs with more free space. (This can reduce I/O performance until space usage is rebalanced again.) For a more detailed description of how striping is allocated, see [Managing Free Space](@/03-administration/managing-striping-free-space.md#file_striping-managing_free_space).
 
-Files can only be striped over a finite number of OSTs, based on the
-    maximum size of the attributes that can be stored on the MDT. If the MDT
-    is ldiskfs-based without the `ea_inode` feature, a file
-    can be striped across at most 160 OSTs.  With a ZFS-based MDT, or if the
-    `ea_inode` feature is enabled for an ldiskfs-based MDT
-    (the default since Lustre 2.13.0),
-    a file can be striped across up to 2000 OSTs. For more information, see
-    [Lustre Striping Internals](@/03-administration/managing-striping-free-space.md#wide_striping).
+Files can only be striped over a finite number of OSTs, based on the maximum size of the attributes that can be stored on the MDT. If the MDT is ldiskfs-based without the `ea_inode` feature, a file can be striped across at most 160 OSTs. With a ZFS-based MDT, or if the `ea_inode` feature is enabled for an ldiskfs-based MDT (the default since Lustre 2.13.0), a file can be striped across up to 2000 OSTs. For more information, see [Lustre Striping Internals](@/03-administration/managing-striping-free-space.md#wide_striping).
 
 ## Lustre File Layout (Striping) Considerations {#file_striping-considerations}
 
-Whether you should set up file striping and what parameter values you select depends on
-      your needs. A good rule of thumb is to stripe over as few objects as will meet those needs and
-      no more.
+Whether you should set up file striping and what parameter values you select depends on your needs. A good rule of thumb is to stripe over as few objects as will meet those needs and no more.
 
 Some reasons for using striping include:
 
-- **Providing high-bandwidth access.** Many applications
-          require high-bandwidth access to a single file, which may be more bandwidth than can be
-          provided by a single OSS. Examples are a scientific application that writes to a single
-          file from hundreds of nodes, or a binary executable that is loaded by many nodes when an
-          application starts.
-  In cases like these, a file can be striped over as many OSSs as it takes to achieve
-            the required peak aggregate bandwidth for that file. Striping across a larger number of
-            OSSs should only be used when the file size is very large and/or is accessed by many nodes
-            at a time. Currently, Lustre files can be striped across up to 2000 OSTs
-- **Improving performance when OSS bandwidth is exceeded.**
-          Striping across many OSSs can improve performance if the aggregate client bandwidth
-          exceeds the server bandwidth and the application reads and writes data fast enough to take
-          advantage of the additional OSS bandwidth. The largest useful stripe count is bounded by
-          the I/O rate of the clients/jobs divided by the performance per OSS.
-- **Matching stripes to I/O pattern.** When writing to a single file from multiple nodes,
-        having more than one client writing to a stripe can lead to issues
-        with lock exchange, where clients contend over writing to that stripe,
-        even if their I/Os do not overlap.  This can be avoided if I/O can be
-        stripe aligned so that each stripe is accessed by only one client.
-        Since Lustre 2.13, the 'overstriping' feature is available, allowing more
-        than one stripe per OST.  This is particularly helpful for the case where
-        thread count exceeds OST count, making it possible to match stripe count
-        to thread count even in this case.
-- **Providing space for very large files.** Striping is
-          useful when a single OST does not have enough free space to hold the entire file.
+- **Providing high-bandwidth access.** Many applications require high-bandwidth access to a single file, which may be more bandwidth than can be provided by a single OSS. Examples are a scientific application that writes to a single file from hundreds of nodes, or a binary executable that is loaded by many nodes when an application starts.
+  In cases like these, a file can be striped over as many OSSs as it takes to achieve the required peak aggregate bandwidth for that file. Striping across a larger number of OSSs should only be used when the file size is very large and/or is accessed by many nodes at a time. Currently, Lustre files can be striped across up to 2000 OSTs
+- **Improving performance when OSS bandwidth is exceeded.** Striping across many OSSs can improve performance if the aggregate client bandwidth exceeds the server bandwidth and the application reads and writes data fast enough to take advantage of the additional OSS bandwidth. The largest useful stripe count is bounded by the I/O rate of the clients/jobs divided by the performance per OSS.
+- **Matching stripes to I/O pattern.** When writing to a single file from multiple nodes, having more than one client writing to a stripe can lead to issues with lock exchange, where clients contend over writing to that stripe, even if their I/Os do not overlap. This can be avoided if I/O can be stripe aligned so that each stripe is accessed by only one client. Since Lustre 2.13, the 'overstriping' feature is available, allowing more than one stripe per OST. This is particularly helpful for the case where thread count exceeds OST count, making it possible to match stripe count to thread count even in this case.
+- **Providing space for very large files.** Striping is useful when a single OST does not have enough free space to hold the entire file.
 
 Some reasons to minimize or avoid striping:
 
-- **Increased overhead.** Striping results in more locks
-          and extra network operations during common operations such as `stat` and
-            `unlink`. Even when these operations are performed in parallel, one
-          network operation takes less time than 100 operations.
-  Increased overhead also results from server contention. Consider a cluster with 100
-            clients and 100 OSSs, each with one OST. If each file has exactly one object and the load
-            is distributed evenly, there is no contention and the disks on each server can manage
-            sequential I/O. If each file has 100 objects, then the clients all compete with one
-            another for the attention of the servers, and the disks on each node seek in 100 different
-            directions resulting in needless contention.
-- **Increased risk.** When files are striped across all
-          servers and one of the servers breaks down, a small part of each striped file is lost. By
-          comparison, if each file has exactly one stripe, fewer files are lost, but they are lost
-          in their entirety. Many users would prefer to lose some of their files entirely than all
-          of their files partially.
-- **Small files.** Small files do not benefit from striping
-          because they can be efficiently stored and accessed as a single OST object or even with
-          Data on MDT.
-- **O_APPEND mode.** When files are opened for append, they
-          instantiate all uninitialized components expressed in the layout.  Typically, log files are
-          opened for append, and complex layouts can be inefficient.
+- **Increased overhead.** Striping results in more locks and extra network operations during common operations such as `stat` and `unlink`. Even when these operations are performed in parallel, one network operation takes less time than 100 operations.
+  Increased overhead also results from server contention. Consider a cluster with 100 clients and 100 OSSs, each with one OST. If each file has exactly one object and the load is distributed evenly, there is no contention and the disks on each server can manage sequential I/O. If each file has 100 objects, then the clients all compete with one another for the attention of the servers, and the disks on each node seek in 100 different directions resulting in needless contention.
+- **Increased risk.** When files are striped across all servers and one of the servers breaks down, a small part of each striped file is lost. By comparison, if each file has exactly one stripe, fewer files are lost, but they are lost in their entirety. Many users would prefer to lose some of their files entirely than all of their files partially.
+- **Small files.** Small files do not benefit from striping because they can be efficiently stored and accessed as a single OST object or even with Data on MDT.
+- **O_APPEND mode.** When files are opened for append, they instantiate all uninitialized components expressed in the layout. Typically, log files are opened for append, and complex layouts can be inefficient.
   {% note() %}
-  The `mdd.*.append_stripe_count` and `mdd.*.append_pool
-              ` options can be used to specify special default striping for files created
-              with ` O_APPEND`.
+  The `mdd.*.append_stripe_count` and `mdd.*.append_pool ` options can be used to specify special default striping for files created with ` O_APPEND`.
   {% end %}
 
 ### Choosing a Stripe Size
 
-Choosing a stripe size is a balancing act, but reasonable defaults are described below.
-        The stripe size has no effect on a single-stripe file.
+Choosing a stripe size is a balancing act, but reasonable defaults are described below. The stripe size has no effect on a single-stripe file.
 
-- **The stripe size must be a multiple of the page size.** Lustre software tools enforce a multiple of 64 KB (the maximum page
-            size on ia64 and PPC64 nodes) so that users on platforms with smaller pages do not
-            accidentally create files that might cause problems for ia64 clients.
-- **The smallest recommended stripe size is 512 KB.**
-            Although you can create files with a stripe size of 64 KB, the smallest practical stripe
-            size is 512 KB because the Lustre file system sends 1MB chunks over the network.
-            Choosing a smaller stripe size may result in inefficient I/O to the disks and reduced
-            performance.
-- **A good stripe size for sequential I/O using high-speed networks is between 1 MB and 4 MB.** In most situations, stripe sizes larger
-            than 4 MB may result in longer lock hold times and contention during shared file
-            access.
-- **The maximum stripe size is 4 GB.** Using a large
-            stripe size can improve performance when accessing very large files. It allows each
-            client to have exclusive access to its own part of a file. However, a large stripe size
-            can be counterproductive in cases where it does not match your I/O pattern.
-- **Choose a stripe pattern that takes into account the write patterns of your application.** Writes that cross an object boundary are
-            slightly less efficient than writes that go entirely to one server. If the file is
-            written in a consistent and aligned way, make the stripe size a multiple of the
-              `write()` size.
+- **The stripe size must be a multiple of the page size.** Lustre software tools enforce a multiple of 64 KB (the maximum page size on ia64 and PPC64 nodes) so that users on platforms with smaller pages do not accidentally create files that might cause problems for ia64 clients.
+- **The smallest recommended stripe size is 512 KB.** Although you can create files with a stripe size of 64 KB, the smallest practical stripe size is 512 KB because the Lustre file system sends 1MB chunks over the network. Choosing a smaller stripe size may result in inefficient I/O to the disks and reduced performance.
+- **A good stripe size for sequential I/O using high-speed networks is between 1 MB and 4 MB.** In most situations, stripe sizes larger than 4 MB may result in longer lock hold times and contention during shared file access.
+- **The maximum stripe size is 4 GB.** Using a large stripe size can improve performance when accessing very large files. It allows each client to have exclusive access to its own part of a file. However, a large stripe size can be counterproductive in cases where it does not match your I/O pattern.
+- **Choose a stripe pattern that takes into account the write patterns of your application.** Writes that cross an object boundary are slightly less efficient than writes that go entirely to one server. If the file is written in a consistent and aligned way, make the stripe size a multiple of the `write()` size.
 
 ## Setting the File Layout/Striping Configuration (`lfs
       setstripe`) {#file_striping-lfs_setstripe}
@@ -139,50 +65,29 @@ lfs setstripe [--size|-s stripe_size] [--stripe-count|-c stripe_count] [--overst
 
 **`stripe_size`**
 
-The `stripe_size` indicates how much data to write to one OST before
-      moving to the next OST. The default `stripe_size` is 1 MB. Passing a
-        `stripe_size` of 0 causes the default stripe size to be used. Otherwise,
-      the `stripe_size` value must be a multiple of 64 KB.
+The `stripe_size` indicates how much data to write to one OST before moving to the next OST. The default `stripe_size` is 1 MB. Passing a `stripe_size` of 0 causes the default stripe size to be used. Otherwise, the `stripe_size` value must be a multiple of 64 KB.
 
 **`stripe_count (--stripe-count, --overstripe-count)`**
 
-The `stripe_count` indicates how many stripes to use.
-    The default `stripe_count` value is 1. Setting
-    `stripe_count` to 0 causes the default stripe count to be
-    used. Setting `stripe_count` to -1 means stripe over all
-    available OSTs (full OSTs are skipped).  When --overstripe-count is used,
-    per OST if necessary.
+The `stripe_count` indicates how many stripes to use. The default `stripe_count` value is 1. Setting `stripe_count` to 0 causes the default stripe count to be used. Setting `stripe_count` to -1 means stripe over all available OSTs (full OSTs are skipped). When --overstripe-count is used, per OST if necessary.
 
 **`start_ost`**
 
-The start OST is the first OST to which files are written. The default value for
-        `start_ost` is -1, which allows the MDS to choose the starting index. This
-      setting is strongly recommended, as it allows space and load balancing to be done by the MDS
-      as needed. If the value of `start_ost` is set to a value other than -1, the
-      file starts on the specified OST index. OST index numbering starts at 0.
+The start OST is the first OST to which files are written. The default value for `start_ost` is -1, which allows the MDS to choose the starting index. This setting is strongly recommended, as it allows space and load balancing to be done by the MDS as needed. If the value of `start_ost` is set to a value other than -1, the file starts on the specified OST index. OST index numbering starts at 0.
 
 {% note() %}
-If the specified OST is inactive or in a degraded mode, the MDS will silently choose
-        another target.
+If the specified OST is inactive or in a degraded mode, the MDS will silently choose another target.
 {% end %}
 
 {% note() %}
-If you pass a `start_ost` value of 0 and a
-          `stripe_count` value of *1*, all files are written to
-        OST 0, until space is exhausted. *This is probably not what you meant to do.* If you only want to adjust the stripe count and keep the other
-        parameters at their default settings, do not specify any of the other parameters:
+If you pass a `start_ost` value of 0 and a `stripe_count` value of *1*, all files are written to OST 0, until space is exhausted. *This is probably not what you meant to do.* If you only want to adjust the stripe count and keep the other parameters at their default settings, do not specify any of the other parameters:
 
-```console
-client# lfs setstripe -c stripe_count filename
-```
+```console client# lfs setstripe -c stripe_count filename ```
 {% end %}
 
 **`pool_name`**
 
-The `pool_name` specifies the OST pool to which the
-      file will be written.  This allows limiting the OSTs used to a subset of
-      all OSTs in the file system. For more details about using OST pools, see
-      [Creating and Managing OST Pools](@/03-administration/managing-file-system-io.md#managingfilesystemio-managing_ost_pools).
+The `pool_name` specifies the OST pool to which the file will be written. This allows limiting the OSTs used to a subset of all OSTs in the file system. For more details about using OST pools, see [Creating and Managing OST Pools](@/03-administration/managing-file-system-io.md#managingfilesystemio-managing_ost_pools).
 
 ### Specifying a File Layout (Striping Pattern) for a Single File
 
@@ -216,16 +121,13 @@ In this example, the stripe size is 4 MB.
 
 #### Setting the Stripe Count
 
-The command below creates a new file with a stripe count of `-1` to
-          specify striping over all available OSTs:
+The command below creates a new file with a stripe count of `-1` to specify striping over all available OSTs:
 
 ```console
 [client]# lfs setstripe -c -1 /mnt/lustre/full_stripe
 ```
 
-The example below indicates that the file
-          `full_stripe` is striped
-          over all six active OSTs in the configuration:
+The example below indicates that the file `full_stripe` is striped over all six active OSTs in the configuration:
 
 ```console
 [client]# lfs getstripe /mnt/lustre/full_stripe
@@ -239,90 +141,43 @@ The example below indicates that the file
   5        2       0x2     0
 ```
 
-This is in contrast to the output in
-          [Setting the Stripe Size](@/03-administration/managing-striping-free-space.md#file_striping-stripe_size),
-          which shows only a single object for the file.
+This is in contrast to the output in [Setting the Stripe Size](@/03-administration/managing-striping-free-space.md#file_striping-stripe_size), which shows only a single object for the file.
 
 ### Setting the Striping Layout for a Directory
 
-In a directory, the `lfs setstripe` command sets a default striping
-        configuration for files created in the directory. The usage is the same as `lfs
-          setstripe` for a regular file, except that the directory must exist prior to
-        setting the default striping configuration. If a file is created in a directory with a
-        default stripe configuration (without otherwise specifying striping), the Lustre file system
-        uses those striping parameters instead of the file system default for the new file.
+In a directory, the `lfs setstripe` command sets a default striping configuration for files created in the directory. The usage is the same as `lfs setstripe` for a regular file, except that the directory must exist prior to setting the default striping configuration. If a file is created in a directory with a default stripe configuration (without otherwise specifying striping), the Lustre file system uses those striping parameters instead of the file system default for the new file.
 
-To change the striping pattern for a sub-directory, create a directory with desired file
-        layout as described above. Sub-directories inherit the file layout of the root/parent
-        directory.
+To change the striping pattern for a sub-directory, create a directory with desired file layout as described above. Sub-directories inherit the file layout of the root/parent directory.
 
 {% note() %}
-Special default striping can be used for files created with `O_APPEND`.
-          Files with uninitialized layouts opened with `O_APPEND` will
-          override a directory's default striping configuration and abide by the `
-          mdd.*.append_pool` and `mdd.*.append_stripe_count` options (if
-          they are specified).
+Special default striping can be used for files created with `O_APPEND`. Files with uninitialized layouts opened with `O_APPEND` will override a directory's default striping configuration and abide by the ` mdd.*.append_pool` and `mdd.*.append_stripe_count` options (if they are specified).
 {% end %}
 
 ### Setting the Striping Layout for a File System
 
-Setting the striping specification on the `root` directory determines
-        the striping for all new files created in the file system unless an overriding striping
-        specification takes precedence (such as a striping layout specified by the application, or
-        set using `lfs setstripe`, or specified for the parent directory).
+Setting the striping specification on the `root` directory determines the striping for all new files created in the file system unless an overriding striping specification takes precedence (such as a striping layout specified by the application, or set using `lfs setstripe`, or specified for the parent directory).
 
 {% note() %}
-The striping settings for a `root` directory are, by default, applied
-          to any new child directories created in the root directory, unless striping settings have
-          been specified for the child directory.
+The striping settings for a `root` directory are, by default, applied to any new child directories created in the root directory, unless striping settings have been specified for the child directory.
 {% end %}
 
 {% note() %}
-Special default striping can be used for files created with `O_APPEND`.
-          Files with uninitialized layouts opened with `O_APPEND` will
-          override a file system's default striping configuration and abide by the `
-          mdd.*.append_pool` and `mdd.*.append_stripe_count` options (if
-          they are specified).
+Special default striping can be used for files created with `O_APPEND`. Files with uninitialized layouts opened with `O_APPEND` will override a file system's default striping configuration and abide by the ` mdd.*.append_pool` and `mdd.*.append_stripe_count` options (if they are specified).
 {% end %}
 
 ### Per File System Stripe Count Limit
 
-Sometime there are many OSTs in a filesystem, but it is not always
-        desirable to stripe file to across all OSTs, even if the given
-        `stripe_count=-1` (unlimited).
-        In this case, the per-filesystem tunable parameter
-        `lod.*.max_stripecount` can be used to limit the real
-        stripe count of file to a lower number than the OST count.
-        If `lod.*.max_stripecount` is not 0, and the file
-        `stripe_count=-1`, the real stripe count will be
-        the minimum of the OST count and `max_stripecount`. If
-        `lod.*.max_stripecount=0`, or an explicit stripe count
-        is given for the file, it is ignored.
+Sometime there are many OSTs in a filesystem, but it is not always desirable to stripe file to across all OSTs, even if the given `stripe_count=-1` (unlimited). In this case, the per-filesystem tunable parameter `lod.*.max_stripecount` can be used to limit the real stripe count of file to a lower number than the OST count. If `lod.*.max_stripecount` is not 0, and the file `stripe_count=-1`, the real stripe count will be the minimum of the OST count and `max_stripecount`. If `lod.*.max_stripecount=0`, or an explicit stripe count is given for the file, it is ignored.
 
-To set `max_stripecount`, on all MDSes of
-        file system, run:
-        
-```console
-mgs# lctl set_param -P lod.$fsname-MDTxxxx-mdtlov.max_stripecount=<N>
-```
+To set `max_stripecount`, on all MDSes of file system, run: ```console mgs# lctl set_param -P lod.$fsname-MDTxxxx-mdtlov.max_stripecount=<N> ```
 
-To check `max_stripecount`, run:
-        
-```console
-mds# lctl get_param lod.$fsname-MDTxxxx-mdtlov.max_stripecount
-```
+To check `max_stripecount`, run: ```console mds# lctl get_param lod.$fsname-MDTxxxx-mdtlov.max_stripecount ```
 
-To reset `max_stripecount`, run:
-        
-```console
-mgs# lctl set_param -P -d lod.$fsname-MDTxxxx-mdtlov.max_stripecount
-```
+To reset `max_stripecount`, run: ```console mgs# lctl set_param -P -d lod.$fsname-MDTxxxx-mdtlov.max_stripecount ```
 
 ### Creating a File on a Specific OST
 
-You can use `lfs setstripe` to create a file on a specific OST. In the
-        following example, the file `file1` is created on the first OST (OST index
-        is 0).
+You can use `lfs setstripe` to create a file on a specific OST. In the following example, the file `file1` is created on the first OST (OST index is 0).
 
 ```console
 $ lfs setstripe --stripe-count 1 --index 0 file1
@@ -343,16 +198,11 @@ lmm_stripe_offset:  0
 
 ## Retrieving File Layout/Striping Information (`getstripe`) {#file_striping-lfs_getstripe}
 
-The `lfs getstripe` command is used to display information that shows
-      over which OSTs a file is distributed. For each OST, the index and UUID is displayed, along
-      with the OST index and object ID for each stripe in the file. For directories, the default
-      settings for files created in that directory are displayed.
+The `lfs getstripe` command is used to display information that shows over which OSTs a file is distributed. For each OST, the index and UUID is displayed, along with the OST index and object ID for each stripe in the file. For directories, the default settings for files created in that directory are displayed.
 
 ### Displaying the Current Stripe Size
 
-To see the current stripe size for a Lustre file or directory, use the `lfs
-          getstripe` command. For example, to view information for a directory, enter a
-        command similar to:
+To see the current stripe size for a Lustre file or directory, use the `lfs getstripe` command. For example, to view information for a directory, enter a command similar to:
 
 ```console
 [client]# lfs getstripe /mnt/lustre
@@ -365,9 +215,7 @@ This command produces output similar to:
 (Default) stripe_count: 1 stripe_size: 1M stripe_offset: -1
 ```
 
-In this example, the default stripe count is `1` (data blocks are
-        striped over a single OST), the default stripe size is 1 MB, and the objects are created
-        over all available OSTs.
+In this example, the default stripe count is `1` (data blocks are striped over a single OST), the default stripe size is 1 MB, and the objects are created over all available OSTs.
 
 To view information for a file, enter a command similar to:
 
@@ -383,17 +231,11 @@ lmm_stripe_offset:  0
   2        835487   m0xcbf9f   0
 ```
 
-In this example, the file is located on `obdidx 2`, which corresponds
-        to the OST `lustre-OST0002`. To see which node is serving that OST, run:
-        
-```console
-$ lctl get_param osc.lustre-OST0002-osc.ost_conn_uuid
-osc.lustre-OST0002-osc.ost_conn_uuid=192.168.20.1@tcp
-```
+In this example, the file is located on `obdidx 2`, which corresponds to the OST `lustre-OST0002`. To see which node is serving that OST, run: ```console $ lctl get_param osc.lustre-OST0002-osc.ost_conn_uuid osc.lustre-OST0002-osc.ost_conn_uuid=192.168.20.1@tcp ```
 
 ### Inspecting the File Tree
 
-To inspect an entire tree of files, use the `lfs find`  command:
+To inspect an entire tree of files, use the `lfs find` command:
 
 ```console
 lfs find [--recursive | -r] file|directory ...
@@ -401,90 +243,32 @@ lfs find [--recursive | -r] file|directory ...
 
 ### Locating the MDT for a remote directory
 
-Lustre can be configured with multiple MDTs in the same file
-        system. Each directory and file could be located on a different MDT.
-        To identify which MDT a given subdirectory is located, pass the
-        `getstripe [--mdt-index|-M]` parameter to
-        `lfs`. An example of this command is provided in
-	the section [Removing an MDT from the File System](@/03-administration/lustre-maintenance.md#lustremaint-rmremotedir).
+Lustre can be configured with multiple MDTs in the same file system. Each directory and file could be located on a different MDT. To identify which MDT a given subdirectory is located, pass the `getstripe [--mdt-index|-M]` parameter to `lfs`. An example of this command is provided in the section [Removing an MDT from the File System](@/03-administration/lustre-maintenance.md#lustremaint-rmremotedir).
 
 ## Progressive File Layout(PFL) {#pfl}
 
-The Lustre Progressive File Layout (PFL) feature simplifies the use
-      of Lustre so that users can expect reasonable performance for a variety of
-      normal file IO patterns without the need to explicitly understand their IO
-      model or Lustre usage details in advance. In particular, users do not
-      necessarily need to know the size or concurrency of output files in
-      advance of their creation and explicitly specify an optimal layout for
-      each file in order to achieve good performance for both highly concurrent
-      shared-single-large-file IO or parallel IO to many smaller per-process
-      files.
+The Lustre Progressive File Layout (PFL) feature simplifies the use of Lustre so that users can expect reasonable performance for a variety of normal file IO patterns without the need to explicitly understand their IO model or Lustre usage details in advance. In particular, users do not necessarily need to know the size or concurrency of output files in advance of their creation and explicitly specify an optimal layout for each file in order to achieve good performance for both highly concurrent shared-single-large-file IO or parallel IO to many smaller per-process files.
 
-The layout of a PFL file is stored on disk as `composite
-      layout`. A PFL file is essentially an array of
-      `sub-layout components`, with each sub-layout component
-      being a plain layout covering different and non-overlapped extents of
-      the file. For PFL files, the file layout is composed of a series of
-      components, therefore it's possible that there are some file extents are
-      not described by any components.
+The layout of a PFL file is stored on disk as `composite layout`. A PFL file is essentially an array of `sub-layout components`, with each sub-layout component being a plain layout covering different and non-overlapped extents of the file. For PFL files, the file layout is composed of a series of components, therefore it's possible that there are some file extents are not described by any components.
 
-An example of how data blocks of PFL files are mapped to OST objects
-      of components is shown in the following PFL object mapping diagram:
+An example of how data blocks of PFL files are mapped to OST objects of components is shown in the following PFL object mapping diagram:
 
 <a id="managinglayout-fig-pfl"></a>
 {{ figure(src="/figures/PFL_object_mapping_diagram.png", caption="PFL object mapping diagram", alt="PFL object mapping diagram") }}
 
-The PFL file in [PFL object mapping diagram](@/03-administration/managing-striping-free-space.md#managinglayout-fig-pfl) has 3
-      components and shows the mapping for the blocks of a 2055MB file.
-      The stripe size for the first two components is 1MB, while the stripe size
-      for the third component is 4MB. The stripe count is increasing for each
-      successive component. The first component only has two 1MB blocks and the
-      single object has a size of 2MB. The second component holds the next 254MB
-      of the file spread over 4 separate OST objects in RAID-0, each one will
-      have a size of 256MB / 4 objects = 64MB per object. Note the first two
-      objects `obj 2,0` and `obj 2,1`
-      have a 1MB hole at the start where the data is stored in the first
-      component. The final component holds the next 1800MB spread over 32 OST
-      objects. There is a 256MB / 32 = 8MB hole at the start each one for the
-      data stored in the first two components. Each object will be
-      2048MB / 32 objects = 64MB per object, except the
-      `obj 3,0` that holds an extra 4MB chunk and
-      `obj 3,1` that holds an extra 3MB chunk. If more data
-      was written to the file, only the objects in component 3 would increase
-      in size.
+The PFL file in [PFL object mapping diagram](@/03-administration/managing-striping-free-space.md#managinglayout-fig-pfl) has 3 components and shows the mapping for the blocks of a 2055MB file. The stripe size for the first two components is 1MB, while the stripe size for the third component is 4MB. The stripe count is increasing for each successive component. The first component only has two 1MB blocks and the single object has a size of 2MB. The second component holds the next 254MB of the file spread over 4 separate OST objects in RAID-0, each one will have a size of 256MB / 4 objects = 64MB per object. Note the first two objects `obj 2,0` and `obj 2,1` have a 1MB hole at the start where the data is stored in the first component. The final component holds the next 1800MB spread over 32 OST objects. There is a 256MB / 32 = 8MB hole at the start each one for the data stored in the first two components. Each object will be 2048MB / 32 objects = 64MB per object, except the `obj 3,0` that holds an extra 4MB chunk and `obj 3,1` that holds an extra 3MB chunk. If more data was written to the file, only the objects in component 3 would increase in size.
 
-When a file range with defined but not instantiated component is
-      accessed, clients will send a Layout Intent RPC to the MDT, and the MDT
-      would instantiate the objects of the components covering that range.
+When a file range with defined but not instantiated component is accessed, clients will send a Layout Intent RPC to the MDT, and the MDT would instantiate the objects of the components covering that range.
 
-Next, some commands for user to operate PFL files are introduced and
-      some examples of possible composite layout are illustrated as well.
-      Lustre provides commands
-      `lfs setstripe` and `lfs migrate` for
-      users to operate PFL files. `lfs setstripe` commands
-      are used to create PFL files, add or delete components to or from an
-      existing composite file; `lfs migrate` commands are used
-      to re-layout the data in existing files using the new layout parameter by
-      copying the data from the existing OST(s) to the new OST(s). Also,
-      as introduced in the previous sections, `lfs getstripe`
-      commands can be used to list the striping/component information for a
-      given PFL file, and `lfs find` commands can be used to
-      search the directory tree rooted at the given directory or file name for
-      the files that match the given PFL component parameters.
+Next, some commands for user to operate PFL files are introduced and some examples of possible composite layout are illustrated as well. Lustre provides commands `lfs setstripe` and `lfs migrate` for users to operate PFL files. `lfs setstripe` commands are used to create PFL files, add or delete components to or from an existing composite file; `lfs migrate` commands are used to re-layout the data in existing files using the new layout parameter by copying the data from the existing OST(s) to the new OST(s). Also, as introduced in the previous sections, `lfs getstripe` commands can be used to list the striping/component information for a given PFL file, and `lfs find` commands can be used to search the directory tree rooted at the given directory or file name for the files that match the given PFL component parameters.
 
 {% note() %}
-Using PFL files requires both the client and server to
-      understand the PFL file layout, which isn't available for Lustre 2.9 and
-      earlier. And it will not prevent older clients from accessing non-PFL
-      files in the filesystem.
+Using PFL files requires both the client and server to understand the PFL file layout, which isn't available for Lustre 2.9 and earlier. And it will not prevent older clients from accessing non-PFL files in the filesystem.
 {% end %}
 
 ### `lfs setstripe`
 
-`lfs setstripe` commands are used to create PFL
-        files, add or delete components to or from an existing composite file.
-        (Suppose we have 8 OSTs in the following examples and stripe size is 1MB
-        by default.)
+`lfs setstripe` commands are used to create PFL files, add or delete components to or from an existing composite file. (Suppose we have 8 OSTs in the following examples and stripe size is 1MB by default.)
 
 #### Create a PFL file
 
@@ -496,18 +280,7 @@ lfs setstripe
 [--component-end|-E end2] [STRIPE_OPTIONS] ... filename
 ```
 
-The `-E` option is used to specify the end offset
-          (in bytes or using a suffix `kMGTP` e.g. 256M)
-          of each component,
-          and it also indicates the following `STRIPE_OPTIONS`
-          are for this component.
-          Each component defines the stripe pattern of the
-          file in the range of [start, end). The first component must start from
-          offset 0 and all components must be adjacent with each other, no holes
-          are allowed, so each extent will start at the end of previous extent.
-          A `-1` end offset or `eof` indicates
-          this is the last component extending to the end of file.
-          If no `EOF`
+The `-E` option is used to specify the end offset (in bytes or using a suffix `kMGTP` e.g. 256M) of each component, and it also indicates the following `STRIPE_OPTIONS` are for this component. Each component defines the stripe pattern of the file in the range of [start, end). The first component must start from offset 0 and all components must be adjacent with each other, no holes are allowed, so each extent will start at the end of previous extent. A `-1` end offset or `eof` indicates this is the last component extending to the end of file. If no `EOF`
 
 **Example**
 
@@ -516,11 +289,7 @@ $ lfs setstripe -E 4M -c 1 -E 64M -c 4 -E -1 -c -1 -i 4 \
 /mnt/testfs/create_comp
 ```
 
-This command creates a file with composite layout illustrated in
-          the following figure. The first component has 1 stripe and covers
-          [0, 4M), the second component has 4 stripes and covers [4M, 64M), and
-          the last component stripes start at OST4, cross over all available
-          OSTs and covers [64M, EOF).
+This command creates a file with composite layout illustrated in the following figure. The first component has 1 stripe and covers [0, 4M), the second component has 4 stripes and covers [4M, 64M), and the last component stripes start at OST4, cross over all available OSTs and covers [64M, EOF).
 
 <a id="managinglayout-fig-pfl_create"></a>
 {{ figure(src="/figures/PFL_createfile.png", caption="Example: create a composite file", alt="Example: create a composite file") }}
@@ -565,13 +334,10 @@ $ lfs getstripe /mnt/testfs/create_comp
 ```
 
 {% note() %}
-Only the first component's OST objects of the PFL file are
-          instantiated when the layout is being set. Other instantiation is
-          delayed to later write/truncate operations.
+Only the first component's OST objects of the PFL file are instantiated when the layout is being set. Other instantiation is delayed to later write/truncate operations.
 {% end %}
 
-If we write 128M data to this PFL file, the second and third
-          components will be instantiated:
+If we write 128M data to this PFL file, the second and third components will be instantiated:
 
 ```console
 $ dd if=/dev/zero of=/mnt/testfs/create_comp bs=1M count=128
@@ -636,16 +402,10 @@ lfs setstripe --component-add
 [--component-end|-E end2] [STRIPE_OPTIONS] ... filename
 ```
 
-The option `--component-add` is used to add
-          components to an existing composite file. The extent start of
-          the first component to be added is equal to the extent end of last
-          component in the existing file, and all components to be added must
-          be adjacent with each other.
+The option `--component-add` is used to add components to an existing composite file. The extent start of the first component to be added is equal to the extent end of last component in the existing file, and all components to be added must be adjacent with each other.
 
 {% note() %}
-If the last existing component is specified by
-          `-E -1` or `-E eof`, which covers
-          to the end of the file, it must be deleted before a new one is added.
+If the last existing component is specified by `-E -1` or `-E eof`, which covers to the end of the file, it must be deleted before a new one is added.
 {% end %}
 
 **Example**
@@ -656,12 +416,7 @@ $ lfs setstripe --component-add -E -1 -c 4 -o 6-7,0,5 \
 /mnt/testfs/add_comp
 ```
 
-This command adds a new component which starts from the end of
-          the last existing component to the end of file. The layout of this
-          example is illustrated in
-	  [Example: add a component to an existing composite file](@/03-administration/managing-striping-free-space.md#managinglayout-fig-pfl_addcomp). The last component
-          stripes across 4 OSTs in sequence OST6, OST7, OST0 and OST5, covers
-          [64M, EOF).
+This command adds a new component which starts from the end of the last existing component to the end of file. The layout of this example is illustrated in [Example: add a component to an existing composite file](@/03-administration/managing-striping-free-space.md#managinglayout-fig-pfl_addcomp). The last component stripes across 4 OSTs in sequence OST6, OST7, OST0 and OST5, covers [64M, EOF).
 
 <a id="managinglayout-fig-pfl_addcomp"></a>
 {{ figure(src="/figures/PFL_addcomp.png", caption="Example: add a component to an existing composite file", alt="Example: add a component to an existing composite file") }}
@@ -711,16 +466,10 @@ $ lfs getstripe /mnt/testfs/add_comp
       lmm_stripe_offset: -1
 ```
 
-The component ID "lcme_id" changes as layout generation
-          changes. It is not necessarily sequential and does not imply ordering
-          of individual components.
+The component ID "lcme_id" changes as layout generation changes. It is not necessarily sequential and does not imply ordering of individual components.
 
 {% note() %}
-Similar to specifying a full-file composite layout at file
-          creation time, `--component-add` won't instantiate
-          OST objects, the instantiation is delayed to later write/truncate
-          operations. For example, after writing beyond the 64MB start of the
-          file's last component, the new component has had objects allocated:
+Similar to specifying a full-file composite layout at file creation time, `--component-add` won't instantiate OST objects, the instantiation is delayed to later write/truncate operations. For example, after writing beyond the 64MB start of the file's last component, the new component has had objects allocated:
 {% end %}
 
 ```console
@@ -754,23 +503,12 @@ lfs setstripe --component-del
 filename
 ```
 
-The option `--component-del` is used to remove
-          the component(s) specified by component ID or flags from an existing
-        file. Any data stored in the deleted component will be lost after
-        this operation.
+The option `--component-del` is used to remove the component(s) specified by component ID or flags from an existing file. Any data stored in the deleted component will be lost after this operation.
 
-The ID specified by `-I` option is the numerical
-          unique ID of the component, which can be obtained by command
-          `lfs getstripe -I` command, and the flag specified by
-	  `--component-flags` option is a certain type of
-          components, which can be obtained by command
-          `lfs getstripe --component-flags`. For now, we only
-          have two flags `init` and `^init`
-          for instantiated and un-instantiated components respectively.
+The ID specified by `-I` option is the numerical unique ID of the component, which can be obtained by command `lfs getstripe -I` command, and the flag specified by `--component-flags` option is a certain type of components, which can be obtained by command `lfs getstripe --component-flags`. For now, we only have two flags `init` and `^init` for instantiated and un-instantiated components respectively.
 
 {% note() %}
-Deletion must start with the last component because creation
-        of a hole in the middle of a file layout is not allowed.
+Deletion must start with the last component because creation of a hole in the middle of a file layout is not allowed.
 {% end %}
 
 **Example**
@@ -783,16 +521,12 @@ $ lfs getstripe -I /mnt/testfs/del_comp
 $ lfs setstripe --component-del -I 5 /mnt/testfs/del_comp
 ```
 
-This example deletes the component with ID 5 from file
-          `/mnt/testfs/del_comp`. If we still use the last
-          example, the final result is illustrated in
-          [Example: delete a component from an existing file](@/03-administration/managing-striping-free-space.md#managinglayout-fig-pfl_delcomp).
+This example deletes the component with ID 5 from file `/mnt/testfs/del_comp`. If we still use the last example, the final result is illustrated in [Example: delete a component from an existing file](@/03-administration/managing-striping-free-space.md#managinglayout-fig-pfl_delcomp).
 
 <a id="managinglayout-fig-pfl_delcomp"></a>
 {{ figure(src="/figures/PFL_delcomp.png", caption="Example: delete a component from an existing file", alt="Example: delete a component from an existing file") }}
 
-If you try to delete a non-last component, you will see the
-          following error:
+If you try to delete a non-last component, you will see the following error:
 
 ```console
 $ lfs setstripe -component-del -I 2 /mnt/testfs/del_comp
@@ -802,9 +536,7 @@ error: setstripe: delete component of file '/mnt/testfs/del_comp' failed: Invali
 
 #### Set default PFL layout to an existing directory
 
-Similar to create a PFL file, you can set default PFL layout to
-          an existing directory. After that, all the files created will inherit
-          this layout by default.
+Similar to create a PFL file, you can set default PFL layout to an existing directory. After that, all the files created will inherit this layout by default.
 
 **Command**
 
@@ -845,9 +577,7 @@ $ lfs getstripe /mnt/testfs/pfldir
       stripe_count:  -1       stripe_size:   4194304       stripe_offset: -1
 ```
 
-If you create a file under `/mnt/testfs/pfldir`,
-          the layout of that file will inherit the layout from its parent
-          directory:
+If you create a file under `/mnt/testfs/pfldir`, the layout of that file will inherit the layout from its parent directory:
 
 ```console
 $ touch /mnt/testfs/pfldir/pflfile
@@ -889,35 +619,12 @@ $ lfs getstripe /mnt/testfs/pfldir/pflfile
 ```
 
 {% note() %}
-`lfs setstripe --component-add/del` can't be run
-          on a directory, because the default layout in directory is like a config,
-          which can be arbitrarily changed by `lfs setstripe`,
-          while the layout of a file may have data (OST objects) attached.
-          If you want to delete the default layout in a directory, run
-	  `lfs setstripe -d *dirname*`
-	  to return the directory to the filesystem-wide defaults, like:
-	
-```console
-$ lfs setstripe -d /mnt/testfs/pfldir
-$ lfs getstripe -d /mnt/testfs/pfldir
-/mnt/testfs/pfldir
-stripe_count:  1 stripe_size:   1048576 stripe_offset: -1
-/mnt/testfs/pfldir/commonfile
-lmm_stripe_count:  1
-lmm_stripe_size:   1048576
-lmm_pattern:       1
-lmm_layout_gen:    0
-lmm_stripe_offset: 0
-	obdidx		 objid		 objid		 group
-	     2	             9	          0x9	             0
-```
+`lfs setstripe --component-add/del` can't be run on a directory, because the default layout in directory is like a config, which can be arbitrarily changed by `lfs setstripe`, while the layout of a file may have data (OST objects) attached. If you want to delete the default layout in a directory, run `lfs setstripe -d *dirname*` to return the directory to the filesystem-wide defaults, like: ```console $ lfs setstripe -d /mnt/testfs/pfldir $ lfs getstripe -d /mnt/testfs/pfldir /mnt/testfs/pfldir stripe_count: 1 stripe_size: 1048576 stripe_offset: -1 /mnt/testfs/pfldir/commonfile lmm_stripe_count: 1 lmm_stripe_size: 1048576 lmm_pattern: 1 lmm_layout_gen: 0 lmm_stripe_offset: 0 obdidx objid objid group 2 9 0x9 0 ```
 {% end %}
 
 ### `lfs migrate`
 
-`lfs migrate` commands are used to re-layout the
-        data in the existing files with the new layout parameter by copying the
-        data from the existing OST(s) to the new OST(s).
+`lfs migrate` commands are used to re-layout the data in the existing files with the new layout parameter by copying the data from the existing OST(s) to the new OST(s).
 
 **Command**
 
@@ -926,11 +633,7 @@ lfs migrate [--component-end|-E comp_end] [STRIPE_OPTIONS] ...
 filename
 ```
 
-The difference between `migrate` and
-        `setstripe` is that `migrate` is to
-        re-layout the data in the existing files, while
-        `setstripe` is to create new files with the specified
-        layout.
+The difference between `migrate` and `setstripe` is that `migrate` is to re-layout the data in the existing files, while `setstripe` is to create new files with the specified layout.
 
 **Example**
 
@@ -953,9 +656,7 @@ $ lfs migrate -E 1M -S 512K -c 1 -E -1 -S 1M -c 2 \
 /mnt/testfs/norm_to_2comp
 ```
 
-In this example, a 5MB size file with 1 stripe and 128K stripe size
-        is migrated to a composite layout file with 2 components, illustrated in
-	[Example: migrate normal to composite](@/03-administration/managing-striping-free-space.md#managinglayout-fig-pfl_norm_to_comp).
+In this example, a 5MB size file with 1 stripe and 128K stripe size is migrated to a composite layout file with 2 components, illustrated in [Example: migrate normal to composite](@/03-administration/managing-striping-free-space.md#managinglayout-fig-pfl_norm_to_comp).
 
 <a id="managinglayout-fig-pfl_norm_to_comp"></a>
 {{ figure(src="/figures/PFL_norm_to_comp.png", caption="Example: migrate normal to composite", alt="Example: migrate normal to composite") }}
@@ -1003,10 +704,7 @@ $ lfs migrate -E 1M -S 1M -c 2 -E 4M -S 1M -c 2 -E -1 -S 3M -c 3 \
 /mnt/testfs/2comp_to_3comp
 ```
 
-In this example, a composite layout file with 2 components is
-        migrated a composite layout file with 3 components. If we still use
-	the example in case1, the migration process is illustrated in
-        [Example: migrate composite to composite](@/03-administration/managing-striping-free-space.md#managinglayout-fig-pfl_comp_to_comp).
+In this example, a composite layout file with 2 components is migrated a composite layout file with 3 components. If we still use the example in case1, the migration process is illustrated in [Example: migrate composite to composite](@/03-administration/managing-striping-free-space.md#managinglayout-fig-pfl_comp_to_comp).
 
 <a id="managinglayout-fig-pfl_comp_to_comp"></a>
 {{ figure(src="/figures/PFL_comp_to_comp.png", caption="Example: migrate composite to composite", alt="Example: migrate composite to composite") }}
@@ -1068,10 +766,7 @@ $ dd if=/dev/urandom of=/mnt/testfs/norm_to_2comp bs=1M count=5
 $ lfs migrate -c 2 -S 2M /mnt/testfs/3comp_to_normal
 ```
 
-In this example, a composite file with 3 components is migrated to
-        a normal file with 2 stripes and 2M stripe size. If we still use the
-        example in Case2, the migration process is illustrated in
-        [Example: migrate composite to normal](@/03-administration/managing-striping-free-space.md#managinglayout-fig-pfl_comp_to_norm).
+In this example, a composite file with 3 components is migrated to a normal file with 2 stripes and 2M stripe size. If we still use the example in Case2, the migration process is illustrated in [Example: migrate composite to normal](@/03-administration/managing-striping-free-space.md#managinglayout-fig-pfl_comp_to_norm).
 
 <a id="managinglayout-fig-pfl_comp_to_norm"></a>
 {{ figure(src="/figures/PFL_comp_to_norm.png", caption="Example: migrate composite to normal", alt="Example: migrate composite to normal") }}
@@ -1095,9 +790,7 @@ lmm_objects:
 
 ### `lfs getstripe`
 
-`lfs getstripe` commands can be used to list the
-        striping/component information for a given PFL file. Here, only those
-        parameters new for PFL files are shown.
+`lfs getstripe` commands can be used to list the striping/component information for a given PFL file. Here, only those parameters new for PFL files are shown.
 
 **Command**
 
@@ -1113,9 +806,7 @@ dirname|filename
 
 **Example**
 
-Suppose we already have a composite file
-        `/mnt/testfs/3comp`, created by the following
-        command:
+Suppose we already have a composite file `/mnt/testfs/3comp`, created by the following command:
 
 ```console
 $ lfs setstripe -E 4M -c 1 -E 64M -c 4 -E -1 -c -1 -i 4 \
@@ -1306,11 +997,7 @@ $ dd if=/dev/zero of=/mnt/testfs/3comp bs=1M count=5
 
 ### `lfs find`
 
-`lfs find` commands can be used to search the
-        directory tree rooted at the given directory or file name for the files
-        that match the given PFL component parameters. Here, only those
-        parameters new for PFL files are shown. Their usages are similar to
-        `lfs getstripe` commands.
+`lfs find` commands can be used to search the directory tree rooted at the given directory or file name for the files that match the given PFL component parameters. Here, only those parameters new for PFL files are shown. Their usages are similar to `lfs getstripe` commands.
 
 **Command**
 
@@ -1323,16 +1010,12 @@ lfs find directory|filename
 ```
 
 {% note() %}
-If you use `--component-xxx` options, only
-        the composite files will be searched; but if you use
-        `! --component-xxx` options, all the files will be
-        searched.
+If you use `--component-xxx` options, only the composite files will be searched; but if you use `! --component-xxx` options, all the files will be searched.
 {% end %}
 
 **Example**
 
-We use the following directory and composite files to show how
-        `lfs find` works.
+We use the following directory and composite files to show how `lfs find` works.
 
 ```console
 $ mkdir /mnt/testfs/testdir
@@ -1346,8 +1029,7 @@ $ lfs setstripe -c 1 /mnt/testfs/testdir/dir_3comp/commnfile
 
 **Case1. Find the files that match the specified component count condition**
 
-Find the files under directory /mnt/testfs/testdir whose number of
-        components is not equal to 3.
+Find the files under directory /mnt/testfs/testdir whose number of components is not equal to 3.
 
 ```console
 $ lfs find /mnt/testfs/testdir ! --component-count=3
@@ -1359,8 +1041,7 @@ $ lfs find /mnt/testfs/testdir ! --component-count=3
 
 **Case2. Find the files/dirs that match the specified component start/end condition**
 
-Find the file(s) under directory /mnt/testfs/testdir with component
-        start = 4M and end < 70M
+Find the file(s) under directory /mnt/testfs/testdir with component start = 4M and end < 70M
 
 ```console
 $ lfs find /mnt/testfs/testdir --component-start=4M -E -30M
@@ -1369,8 +1050,7 @@ $ lfs find /mnt/testfs/testdir --component-start=4M -E -30M
 
 **Case3. Find the files/dirs that match the specified component flag condition**
 
-Find the file(s) under directory /mnt/testfs/testdir whose component
-        flags contain `init`
+Find the file(s) under directory /mnt/testfs/testdir whose component flags contain `init`
 
 ```console
 $ lfs find /mnt/testfs/testdir --component-flag=init
@@ -1380,73 +1060,30 @@ $ lfs find /mnt/testfs/testdir --component-flag=init
 ```
 
 {% note() %}
-Since `lfs find` uses
-        "`!`" to do negative search, we don't support
-        flag `^init` here.
+Since `lfs find` uses "`!`" to do negative search, we don't support flag `^init` here.
 {% end %}
 
 ## Self-Extending Layout (SEL) {#striping-sel}
 
-The Lustre Self-Extending Layout (SEL) feature is an extension of the
-    [Progressive File Layout(PFL)](@/03-administration/managing-striping-free-space.md#pfl) feature, which allows the MDS to change the defined
-    PFL layout dynamically. With this feature, the MDS monitors the used space
-    on OSTs and swaps the OSTs for the current file when they are low on space.
-    This avoids `ENOSPC` problems for SEL files when
-    applications are writing to them.
+The Lustre Self-Extending Layout (SEL) feature is an extension of the [Progressive File Layout(PFL)](@/03-administration/managing-striping-free-space.md#pfl) feature, which allows the MDS to change the defined PFL layout dynamically. With this feature, the MDS monitors the used space on OSTs and swaps the OSTs for the current file when they are low on space. This avoids `ENOSPC` problems for SEL files when applications are writing to them.
 
-Whereas PFL delays the instantiation of some components until an IO
-    operation occurs on this region, SEL allows splitting such non-instantiated
-    components in two parts: an *extendable* component and
-    an *extension* component.
-    The extendable component is a regular PFL component, covering
-    just a part of the region, which is small originally. The extension (or SEL)
-    component is a new component type which is always non-instantiated and
-    unassigned, covering the other part of the region. When a write reaches this
-    unassigned space, and the client calls the MDS to have it instantiated, the
-    MDS makes a decision as to whether to grant additional space to the extendable
-    component.  The granted region moves from the head of the extension
-    component to the tail of the extendable component, thus the extendable
-    component grows and the SEL one is shortened.  Therefore, it allows the file
-    to continue on the same OSTs, or in the case where space is low on one of
-    the current OSTs, to modify the layout to switch to a new component on new
-    OSTs. In particular, it lets IO automatically spill over to a large HDD OST
-    pool once a small SSD OST pool is getting low on space.
+Whereas PFL delays the instantiation of some components until an IO operation occurs on this region, SEL allows splitting such non-instantiated components in two parts: an *extendable* component and an *extension* component. The extendable component is a regular PFL component, covering just a part of the region, which is small originally. The extension (or SEL) component is a new component type which is always non-instantiated and unassigned, covering the other part of the region. When a write reaches this unassigned space, and the client calls the MDS to have it instantiated, the MDS makes a decision as to whether to grant additional space to the extendable component. The granted region moves from the head of the extension component to the tail of the extendable component, thus the extendable component grows and the SEL one is shortened. Therefore, it allows the file to continue on the same OSTs, or in the case where space is low on one of the current OSTs, to modify the layout to switch to a new component on new OSTs. In particular, it lets IO automatically spill over to a large HDD OST pool once a small SSD OST pool is getting low on space.
 
-The default extension policy modifies the layout in the following
-    ways:
+The default extension policy modifies the layout in the following ways:
 
-1. Extension: continue on the same OST objects when not low on space
-        on any of the OSTs of the current component; a particular extent is
-	granted to the extendable component.
-2. Spill over: switch to next component OSTs only 
-	when not the last component and *at least one*
-	of the current OSTs is low on space; the whole region of the SEL
-	component moves to the next component and the SEL component is removed
-	in its turn.
-3. Repeating: create a new component with the same layout but on
-        free OSTs, used only for the last component when *at least one* of the current OSTs is low on space; a new
-        component has the same layout but instantiated on different OSTs (from
-        the same pool) which have enough space.
-4. Forced extension: continue with the current component OSTs when
-        there is a low on space condition for the last component OSTs, but
-        a repeating attempt detected low on space on other OSTs as well, then
-        spillover is impossible and there is no sense in the repeating.
-5. Each spill event increments the `spill_hit`
-        counter, which can be accessed with:
-        `lctl lod.*.*POOLNAME*.spill_hit`
+1. Extension: continue on the same OST objects when not low on space on any of the OSTs of the current component; a particular extent is granted to the extendable component.
+2. Spill over: switch to next component OSTs only when not the last component and *at least one* of the current OSTs is low on space; the whole region of the SEL component moves to the next component and the SEL component is removed in its turn.
+3. Repeating: create a new component with the same layout but on free OSTs, used only for the last component when *at least one* of the current OSTs is low on space; a new component has the same layout but instantiated on different OSTs (from the same pool) which have enough space.
+4. Forced extension: continue with the current component OSTs when there is a low on space condition for the last component OSTs, but a repeating attempt detected low on space on other OSTs as well, then spillover is impossible and there is no sense in the repeating.
+5. Each spill event increments the `spill_hit` counter, which can be accessed with: `lctl lod.*.*POOLNAME*.spill_hit`
 
 {% note() %}
-The SEL feature does not require clients to understand the SEL
-    format of already created files, only the MDS support is needed which is
-    introduced in Lustre 2.13.  However, old clients will have some limitations
-    as the Lustre tools will not support it.
+The SEL feature does not require clients to understand the SEL format of already created files, only the MDS support is needed which is introduced in Lustre 2.13. However, old clients will have some limitations as the Lustre tools will not support it.
 {% end %}
 
 ### `lfs setstripe`
 
-The `lfs setstripe` command is used to create files
-      with composite layouts, as well as add or delete components to or from an
-      existing file. It is extended to support SEL components.
+The `lfs setstripe` command is used to create files with composite layouts, as well as add or delete components to or from an existing file. It is extended to support SEL components.
 
 #### Create a SEL file
 
@@ -1460,29 +1097,14 @@ STRIPE OPTIONS:
 --extension-size, --ext-size, -z <ext_size>
 ```
 
-The `-z` option is added to specify the size of
-        the region which is granted to the extendable component on each
-        iteration. While declaring any component, this option turns the declared
-        component to a pair of components: extendable and extension ones.
+The `-z` option is added to specify the size of the region which is granted to the extendable component on each iteration. While declaring any component, this option turns the declared component to a pair of components: extendable and extension ones.
 
 **Example**
 
-The following command creates 2 pairs of extendable and
-        extension components:
-        
-```console
-# lfs setstripe -E 1G -z 64M -E -1 -z 256M /mnt/lustre/file
-```
-
-        
-<a id="managinglayout-fig-sel_createfile"></a>
-{{ figure(src="/figures/SEL_Createfile.png", caption="Example: create a SEL file", alt="Example: create a SEL file") }}
+The following command creates 2 pairs of extendable and extension components: ```console # lfs setstripe -E 1G -z 64M -E -1 -z 256M /mnt/lustre/file ``` <a id="managinglayout-fig-sel_createfile"></a> {{ figure(src="/figures/SEL_Createfile.png", caption="Example: create a SEL file", alt="Example: create a SEL file") }}
 
 {% note() %}
-As usual, only the first PFL component is instantiated at
-	the creation time, thus it is immediately extended to the extension
-	size (64M for the first component), whereas the third component is left
-	zero-length.
+As usual, only the first PFL component is instantiated at the creation time, thus it is immediately extended to the extension size (64M for the first component), whereas the third component is left zero-length.
 {% end %}
 
 ```console
@@ -1540,9 +1162,7 @@ As usual, only the first PFL component is instantiated at
 
 #### Create a SEL layout template
 
-Similar to PFL, it is possible to set a SEL layout template to
-        a directory. After that, all the files created under it will inherit this
-	layout by default.
+Similar to PFL, it is possible to set a SEL layout template to a directory. After that, all the files created under it will inherit this layout by default.
 
 ```console
 # lfs setstripe -E 1G -z 64M -E -1 -z 256M /mnt/lustre/dir
@@ -1582,9 +1202,7 @@ Similar to PFL, it is possible to set a SEL layout template to
 
 ### `lfs getstripe`
 
-`lfs getstripe` commands can be used to list the
-      striping/component information for a given SEL file. Here, only those parameters
-      new for SEL files are shown.
+`lfs getstripe` commands can be used to list the striping/component information for a given SEL file. Here, only those parameters new for SEL files are shown.
 
 **Command**
 
@@ -1593,16 +1211,11 @@ lfs getstripe
 [--extension-size|--ext-size|-z] filename
 ```
 
-The `-z` option is added to print the extension
-      size in bytes. For composite files this is the extension size of the
-      first extension component. If a particular component is identified by
-      other options (`--component-id, --component-start`,
-      etc...), this component extension size is printed.
+The `-z` option is added to print the extension size in bytes. For composite files this is the extension size of the first extension component. If a particular component is identified by other options (`--component-id, --component-start`, etc...), this component extension size is printed.
 
 **Example 1: List a SEL component information**
 
-Suppose we already have a composite file
-        `/mnt/lustre/file`, created by the following command:
+Suppose we already have a composite file `/mnt/lustre/file`, created by the following command:
 
 ```console
 # lfs setstripe -E 1G -z 64M -E -1 -z 256M /mnt/lustre/file
@@ -1629,15 +1242,12 @@ The 2nd component could be listed with the following command:
 ```
 
 {% note() %}
-As you can see the SEL components are marked by the `
-      extension` flag and `lmm_extension_size` field
-      keeps the specified extension size.
+As you can see the SEL components are marked by the ` extension` flag and `lmm_extension_size` field keeps the specified extension size.
 {% end %}
 
 **Example 2: List the extension size**
 
-Having the same file as in the above example, the extension size of
-      the second component could be listed with:
+Having the same file as in the above example, the extension size of the second component could be listed with:
 
 ```console
 # lfs getstripe -z -I2 /mnt/lustre/file
@@ -1646,10 +1256,7 @@ Having the same file as in the above example, the extension size of
 
 **Example 3: Extension**
 
-Having the same file as in the above example, suppose there is a
-      write which crosses the end of the first component (64M), and then another
-      write another write which crosses the end of the first component (128M) again,
-      the layout changes as following:
+Having the same file as in the above example, suppose there is a write which crosses the end of the first component (64M), and then another write another write which crosses the end of the first component (128M) again, the layout changes as following:
 
 <a id="managinglayout-fig-sel_extension"></a>
 {{ figure(src="/figures/SEL_extension.png", caption="Example: an extension of a SEL file", alt="Example: an extension of a SEL file") }}
@@ -1711,20 +1318,13 @@ The layout can be printed out by the following command:
 
 **Example 4: Spillover**
 
-In case where `OST0` is low on space and an IO
-      happens to a SEL component, a spillover happens: the full region of the
-      SEL component is added to the next component, e.g. in the example above
-      the next layout modification will look like:
+In case where `OST0` is low on space and an IO happens to a SEL component, a spillover happens: the full region of the SEL component is added to the next component, e.g. in the example above the next layout modification will look like:
 
 <a id="managinglayout-fig-sel_spillover"></a>
 {{ figure(src="/figures/SEL_spillover.png", caption="Example: a spillover in a SEL file", alt="Example: a spillover in a SEL file") }}
 
 {% note() %}
-Despite the fact the third component was [1G, 1G] originally,
-      while it is not instantiated, instead of getting extended backward, it is
-      moved backward to the start of the previous SEL component (192M) and
-      extended on its extension size (256M) from that position, thus it becomes
-      `[192M, 448M]`.
+Despite the fact the third component was [1G, 1G] originally, while it is not instantiated, instead of getting extended backward, it is moved backward to the start of the previous SEL component (192M) and extended on its extension size (256M) from that position, thus it becomes `[192M, 448M]`.
 {% end %}
 
 ```console
@@ -1773,11 +1373,7 @@ Despite the fact the third component was [1G, 1G] originally,
 
 **Example 5: Repeating**
 
-Suppose in the example above, `OST0` got
-      enough free space back but `OST1` is low on space,
-      the following write to the last SEL component leads to a new component
-      allocation before the SEL component, which repeats the previous
-      component layout but instantiated on free OSTs:
+Suppose in the example above, `OST0` got enough free space back but `OST1` is low on space, the following write to the last SEL component leads to a new component allocation before the SEL component, which repeats the previous component layout but instantiated on free OSTs:
 
 <a id="managinglayout-fig-sel_repeat"></a>
 {{ figure(src="/figures/SEL_repeating.png", caption="Example: repeat a SEL component", alt="Example: repeat a SEL component") }}
@@ -1841,10 +1437,7 @@ Suppose in the example above, `OST0` got
 
 **Example 6: Forced extension**
 
-Suppose in the example above, both `OST0` and
-      `OST1` are low on space, the following write to the
-      last SEL component will behave as an extension as there is no sense to
-      repeat.
+Suppose in the example above, both `OST0` and `OST1` are low on space, the following write to the last SEL component will behave as an extension as there is no sense to repeat.
 
 <a id="managinglayout-fig-pfl_forced"></a>
 {{ figure(src="/figures/SEL_forced.png", caption="Example: forced extension in a SEL file", alt="Example: forced extension in a SEL file") }}
@@ -1908,9 +1501,7 @@ Suppose in the example above, both `OST0` and
 
 ### `lfs find`
 
-`lfs find` commands can be used to search for
-        the files that match the given SEL component paremeters. Here, only
-	those parameters new for the SEL files are shown.
+`lfs find` commands can be used to search for the files that match the given SEL component paremeters. Here, only those parameters new for the SEL files are shown.
 
 ```console
 lfs find
@@ -1918,19 +1509,12 @@ lfs find
 [[!] --component-flags=extension]
 ```
 
-The `-z` option is added to specify the extension
-        size to search for.  The files which have any component with the
-        extension size matched the given criteria are printed out. As always
-        `+` and `-` signs are allowed to
-        specify the least and the most size.
+The `-z` option is added to specify the extension size to search for. The files which have any component with the extension size matched the given criteria are printed out. As always `+` and `-` signs are allowed to specify the least and the most size.
 
-A new `extension` component flag is added.  Only
-        files which have at least one SEL component are printed.
+A new `extension` component flag is added. Only files which have at least one SEL component are printed.
 
 {% note() %}
-The negative search for flags searches the files which
-	*have* a non-SEL component (not files
-	which *do not have* any SEL component).
+The negative search for flags searches the files which *have* a non-SEL component (not files which *do not have* any SEL component).
 {% end %}
 
 **Example**
@@ -1977,10 +1561,7 @@ The negative search for flags searches the files which
 
 ## Foreign Layout {#foreign_layout}
 
-The Lustre Foreign Layout feature is an extension of both the
-    LOV and LMV formats which allows the creation of empty files and directories
-    with the necessary specifications to point to corresponding objects outside
-    from Lustre namespace.
+The Lustre Foreign Layout feature is an extension of both the LOV and LMV formats which allows the creation of empty files and directories with the necessary specifications to point to corresponding objects outside from Lustre namespace.
 
 The new LOV/LMV foreign internal format can be represented as:
 
@@ -1989,9 +1570,7 @@ The new LOV/LMV foreign internal format can be represented as:
 
 ### `lfs set[dir]stripe`
 
-The `lfs set[dir]stripe` commands are used to
-      create files or directories with foreign layouts, by calling the
-      corresponding API, itself invoking the appropriate ioctl().
+The `lfs set[dir]stripe` commands are used to create files or directories with foreign layouts, by calling the corresponding API, itself invoking the appropriate ioctl().
 
 #### Create a Foreign file/dir
 
@@ -2004,30 +1583,15 @@ lfs set[dir]stripe \
 {file,dir}name
 ```
 
-Both the `--foreign` and
-        `--xattr|-x` options are mandatory.
-        The `<foreign_type>` (default is "none", meaning
-        no special behavior), and both `--flags` and
-        `--mode` (default is 0666) options are optional.
+Both the `--foreign` and `--xattr|-x` options are mandatory. The `<foreign_type>` (default is "none", meaning no special behavior), and both `--flags` and `--mode` (default is 0666) options are optional.
 
 **Example**
 
-The following command creates a foreign file of "none" type and
-        with "foo@bar" LOV content and specific mode and flags:
-        
-```console
-# lfs setstripe --foreign=none --flags=0xda08 --mode=0640 \
---xattr=foo@bar /mnt/lustre/file
-```
-
-        
-<a id="managinglayout-fig-foreign_createfile"></a>
-{{ figure(src="/figures/Foreign_Createfile.png", caption="Example: create a foreign file", alt="Example: create a foreign file") }}
+The following command creates a foreign file of "none" type and with "foo@bar" LOV content and specific mode and flags: ```console # lfs setstripe --foreign=none --flags=0xda08 --mode=0640 \ --xattr=foo@bar /mnt/lustre/file ``` <a id="managinglayout-fig-foreign_createfile"></a> {{ figure(src="/figures/Foreign_Createfile.png", caption="Example: create a foreign file", alt="Example: create a foreign file") }}
 
 ### `lfs get[dir]stripe`
 
-`lfs get[dir]stripe` commands can be used to
-      retrieve foreign LOV/LMV informations and content.
+`lfs get[dir]stripe` commands can be used to retrieve foreign LOV/LMV informations and content.
 
 **Command**
 
@@ -2037,16 +1601,14 @@ lfs get[dir]stripe [-v] filename
 
 **List foreign layout information**
 
-Suppose we already have a foreign file
-        `/mnt/lustre/file`, created by the following command:
+Suppose we already have a foreign file `/mnt/lustre/file`, created by the following command:
 
 ```console
 # lfs setstripe --foreign=none --flags=0xda08 --mode=0640 \
 --xattr=foo@bar /mnt/lustre/file
 ```
 
-The full foreign layout informations can be listed using the
-      following command:
+The full foreign layout informations can be listed using the following command:
 
 ```console
 # lfs getstripe -v /mnt/lustre/file
@@ -2059,26 +1621,19 @@ The full foreign layout informations can be listed using the
 ```
 
 {% note() %}
-As you can see the `lfm_length` field
-      value is the characters number in the variable length
-      `lfm_value` field.
+As you can see the `lfm_length` field value is the characters number in the variable length `lfm_value` field.
 {% end %}
 
 ### `lfs find`
 
-`lfs find` commands can be used to search for
-        all the foreign files/directories or those that match the given
-        selection paremeters.
+`lfs find` commands can be used to search for all the foreign files/directories or those that match the given selection paremeters.
 
 ```console
 lfs find
 [[!] --foreign[=<foreign_type>]
 ```
 
-The `--foreign[=<foreign_type>]` option
-        has been added to specify that all [!,but not] files and/or directories
-        with a foreign layout [and [!,but not] of
-        `<foreign_type>`] will be retrieved.
+The `--foreign[=<foreign_type>]` option has been added to specify that all [!,but not] files and/or directories with a foreign layout [and [!,but not] of `<foreign_type>`] will be retrieved.
 
 **Example**
 
@@ -2098,123 +1653,40 @@ The `--foreign[=<foreign_type>]` option
 
 ## Managing Free Space {#file_striping-managing_free_space}
 
-To optimize file system performance, the MDT assigns file stripes to OSTs based on two
-      allocation algorithms. The *round-robin* allocator gives
-      preference to location (spreading out stripes across OSSs to increase network bandwidth
-      utilization) and the weighted allocator gives preference to available space (balancing loads
-      across OSTs). Threshold and weighting factors for these two algorithms can be adjusted by the
-      user. The MDT reserves 0.1 percent of total OST space and 32 inodes for each OST. The MDT
-      stops object allocation for the OST if available space is less than reserved or the OST has
-      fewer than 32 free inodes. The MDT starts object allocation when available space is twice
-      as big as the reserved space and the OST has more than 64 free inodes. Note, clients
-      could append existing files no matter what object allocation state is.
+To optimize file system performance, the MDT assigns file stripes to OSTs based on two allocation algorithms. The *round-robin* allocator gives preference to location (spreading out stripes across OSSs to increase network bandwidth utilization) and the weighted allocator gives preference to available space (balancing loads across OSTs). Threshold and weighting factors for these two algorithms can be adjusted by the user. The MDT reserves 0.1 percent of total OST space and 32 inodes for each OST. The MDT stops object allocation for the OST if available space is less than reserved or the OST has fewer than 32 free inodes. The MDT starts object allocation when available space is twice as big as the reserved space and the OST has more than 64 free inodes. Note, clients could append existing files no matter what object allocation state is.
 
-The reserved space for each OST can be adjusted by the user. Use the
-      `lctl set_param` command, for example the next command reserve 1GB space
-      for all OSTs.
-      
-```console
-lctl set_param -P osp.*.reserved_mb_low=1024
-```
+The reserved space for each OST can be adjusted by the user. Use the `lctl set_param` command, for example the next command reserve 1GB space for all OSTs. ```console lctl set_param -P osp.*.reserved_mb_low=1024 ```
 
-This section describes how to check available free space on disks
-      and how free space is allocated. It then describes how to set the
-      threshold and weighting factors for the allocation algorithms.
+This section describes how to check available free space on disks and how free space is allocated. It then describes how to set the threshold and weighting factors for the allocation algorithms.
 
 ### Checking File System Free Space {#file_striping-checking_free_space}
 
-Free space is an important consideration in assigning file stripes.
-        The `lfs df` command can be used to show available
-        disk space on the mounted Lustre file system and space consumption per
-        OST. If multiple Lustre file systems are mounted, a path may be
-        specified, but is not required. Options to the `lfs df`
-        command are shown below.
+Free space is an important consideration in assigning file stripes. The `lfs df` command can be used to show available disk space on the mounted Lustre file system and space consumption per OST. If multiple Lustre file systems are mounted, a path may be specified, but is not required. Options to the `lfs df` command are shown below.
 
+{% table(widths="50,50") %}
 | **Option** | **Description** |
 | --- | --- |
-| `-h`, `--human-readable` | Displays sizes in human readable format (for example: 1K,
-                234M, 5G) using base-2 (binary) values (i.e. 1G = 1024M). |
-| `-H`, `--si` | Like `-h`, this displays counts in human
-                readable format, but using base-10 (decimal) values
-                (i.e. 1G = 1000M). |
+| `-h`, `--human-readable` | Displays sizes in human readable format (for example: 1K, 234M, 5G) using base-2 (binary) values (i.e. 1G = 1024M). |
+| `-H`, `--si` | Like `-h`, this displays counts in human readable format, but using base-10 (decimal) values (i.e. 1G = 1000M). |
 | `-i, --inodes` | Lists inodes instead of block usage. |
-| `-l, --lazy` | Do not attempt to contact any OST or MDT not currently
-                  connected to the client.  This avoids blocking the
-                  `lfs df` output if a target is offline or
-                  unreachable, and only returns the space on OSTs that can
-                  currently be accessed. |
-| `-p, --pool` | Limit the usage to report only OSTs that are in the
-                  specified *pool*.  If multiple
-                  Lustre filesystems are mounted, list the OSTs in
-                  *pool* for each filesystem, or
-                  limit the display to only a pool for a specific filesystem
-                  if *fsname.pool* is given.
-                  Specifying both *fsname* and
-                  *pool* is equivalent to providing
-                  a specific mountpoint. |
-| `-v`, `--verbose` | Display verbose status of MDTs and OSTs.  This may
-                  include one or more optional flags at the end of each line. |
+| `-l, --lazy` | Do not attempt to contact any OST or MDT not currently connected to the client. This avoids blocking the `lfs df` output if a target is offline or unreachable, and only returns the space on OSTs that can currently be accessed. |
+| `-p, --pool` | Limit the usage to report only OSTs that are in the specified *pool*. If multiple Lustre filesystems are mounted, list the OSTs in *pool* for each filesystem, or limit the display to only a pool for a specific filesystem if *fsname.pool* is given. Specifying both *fsname* and *pool* is equivalent to providing a specific mountpoint. |
+| `-v`, `--verbose` | Display verbose status of MDTs and OSTs. This may include one or more optional flags at the end of each line. |
+{% end %}
 
-`lfs df` may also report additional target status
-        as the last column in the display, if there are issues with that target.
-        Target states include:
+`lfs df` may also report additional target status as the last column in the display, if there are issues with that target. Target states include:
 
-- `D`: OST/MDT is `Degraded`.
-          The target has a failed drive in the RAID device, or is
-          undergoing RAID reconstruction.  This state is marked on
-          the server automatically for ZFS targets via
-          `zed`, or a (user-supplied) script that
-          monitors the target device and sets
-          "`lctl set_param obdfilter.*target*.degraded=1`"
-          on the OST.  This target will be avoided for new
-          allocations, but will still be used to read existing files
-          located there or if there are not enough non-degraded OSTs
-          to make up a widely-striped file.
-- `R`: OST/MDT is `Read-only`.
-          The target filesystem is marked read-only due to filesystem
-          corruption detected by ldiskfs or ZFS.  No modifications
-          are allowed on this OST, and it needs to be unmounted and
-          `e2fsck` or `zpool scrub`
-          run to repair the underlying filesystem.
-- `N`: OST/MDT is `No-precreate`.
-          The target is configured to deny object precreation set by
-          "`lctl set_param obdfilter.*target*.no_precreate=1`"
-          parameter or the "`-o no_precreate`" mount option.
-          This may be done to add an OST to the filesystem without allowing
-          objects to be allocated on it yet, or for other reasons.
-- `S`: OST/MDT is out of `Space`.
-          The target filesystem has less than the minimum required
-          free space and will not be used for new object allocations
-          until it has more free space.
-- `I`: OST/MDT is out of `Inodes`.
-          The target filesystem has less than the minimum required
-          free inodes and will not be used for new object allocations
-          until it has more free inodes.
-- `f`: OST/MDT is on `flash`.
-          The target filesystem is using a flash (non-rotational)
-          storage device.  This is normally detected from the
-          underlying Linux block device, but can be set manually
-          with "`lctl set_param osd-*.*.nonrotational=1`
-          on the respective OSTs.  This lower-case status is only
-          shown in conjunction with the `-v` option,
-          since it is not an error condition.
+- `D`: OST/MDT is `Degraded`. The target has a failed drive in the RAID device, or is undergoing RAID reconstruction. This state is marked on the server automatically for ZFS targets via `zed`, or a (user-supplied) script that monitors the target device and sets "`lctl set_param obdfilter.*target*.degraded=1`" on the OST. This target will be avoided for new allocations, but will still be used to read existing files located there or if there are not enough non-degraded OSTs to make up a widely-striped file.
+- `R`: OST/MDT is `Read-only`. The target filesystem is marked read-only due to filesystem corruption detected by ldiskfs or ZFS. No modifications are allowed on this OST, and it needs to be unmounted and `e2fsck` or `zpool scrub` run to repair the underlying filesystem.
+- `N`: OST/MDT is `No-precreate`. The target is configured to deny object precreation set by "`lctl set_param obdfilter.*target*.no_precreate=1`" parameter or the "`-o no_precreate`" mount option. This may be done to add an OST to the filesystem without allowing objects to be allocated on it yet, or for other reasons.
+- `S`: OST/MDT is out of `Space`. The target filesystem has less than the minimum required free space and will not be used for new object allocations until it has more free space.
+- `I`: OST/MDT is out of `Inodes`. The target filesystem has less than the minimum required free inodes and will not be used for new object allocations until it has more free inodes.
+- `f`: OST/MDT is on `flash`. The target filesystem is using a flash (non-rotational) storage device. This is normally detected from the underlying Linux block device, but can be set manually with "`lctl set_param osd-*.*.nonrotational=1` on the respective OSTs. This lower-case status is only shown in conjunction with the `-v` option, since it is not an error condition.
 
 {% note() %}
-The `df -i` and `lfs df -i`
-          commands show the *minimum* number
-          of inodes that can be created in the file system at the current time.
-          If the total number of objects available across all of the OSTs is
-          smaller than those available on the MDT(s), taking into account the
-          default file striping, then `df -i` will also
-          report a smaller number of inodes than could be created. Running
-          `lfs df -i` will report the actual number of inodes
-          that are free on each target.
+The `df -i` and `lfs df -i` commands show the *minimum* number of inodes that can be created in the file system at the current time. If the total number of objects available across all of the OSTs is smaller than those available on the MDT(s), taking into account the default file striping, then `df -i` will also report a smaller number of inodes than could be created. Running `lfs df -i` will report the actual number of inodes that are free on each target.
 
-For ZFS file systems, the number of inodes that can be created
-          is dynamic and depends on the free space in the file system. The
-          Free and Total inode counts reported for a ZFS file system are only
-          an estimate based on the current usage for each target. The Used
-          inode count is the actual number of inodes used by the file system.
+For ZFS file systems, the number of inodes that can be created is dynamic and depends on the free space in the file system. The Free and Total inode counts reported for a ZFS file system are only an estimate based on the current usage for each target. The Used inode count is the actual number of inodes used by the file system.
 {% end %}
 
 **Examples**
@@ -2249,19 +1721,10 @@ filesystem summary:     2.21M       41.9k     2.17M   1%  /mnt/lustre[OST:2]
 
 Two stripe allocation methods are provided:
 
-- **Round-robin allocator** - When the OSTs have
-            approximately the same amount of free space, the round-robin allocator alternates
-            stripes between OSTs on different OSSs, so the OST used for stripe 0 of each file is
-            evenly distributed among OSTs, regardless of the stripe count. In a simple example with
-            eight OSTs numbered 0-7, objects would be allocated like this:
-  ```console
-  File 1: OST1, OST2, OST3, OST4
-  File 2: OST5, OST6, OST7
-  File 3: OST0, OST1, OST2, OST3, OST4, OST5
-  File 4: OST6, OST7, OST0
-  ```
-  Here are several more sample round-robin stripe orders (each letter represents a
-              different OST on a single OSS):
+- **Round-robin allocator** - When the OSTs have approximately the same amount of free space, the round-robin allocator alternates stripes between OSTs on different OSSs, so the OST used for stripe 0 of each file is evenly distributed among OSTs, regardless of the stripe count. In a simple example with eight OSTs numbered 0-7, objects would be allocated like this:
+  ```console File 1: OST1, OST2, OST3, OST4 File 2: OST5, OST6, OST7 File 3: OST0, OST1, OST2, OST3, OST4, OST5 File 4: OST6, OST7, OST0 ```
+  Here are several more sample round-robin stripe orders (each letter represents a different OST on a single OSS):
+  {% table(widths="50,50") %}
   |  |  |
   | --- | --- |
   | 3: AAA | One 3-OST OSS |
@@ -2269,41 +1732,18 @@ Two stripe allocation methods are provided:
   | 3x4: BBABABA | One 3-OST OSS (A) and one 4-OST OSS (B) |
   | 3x5: BBABBABA | One 3-OST OSS (A) and one 5-OST OSS (B) |
   | 3x3x3: ABCABCABC | Three 3-OST OSSs |
-- **Weighted allocator** - When the free space difference
-            between the OSTs becomes significant, the weighting algorithm is used to influence OST
-            ordering based on size (amount of free space available on each OST) and location
-            (stripes evenly distributed across OSTs). The weighted allocator fills the emptier OSTs
-            faster, but uses a weighted random algorithm, so the OST with the most free space is not
-            necessarily chosen each time.
+  {% end %}
+- **Weighted allocator** - When the free space difference between the OSTs becomes significant, the weighting algorithm is used to influence OST ordering based on size (amount of free space available on each OST) and location (stripes evenly distributed across OSTs). The weighted allocator fills the emptier OSTs faster, but uses a weighted random algorithm, so the OST with the most free space is not necessarily chosen each time.
 
-The allocation method is determined by the amount of free-space
-        imbalance on the OSTs. When free space is relatively balanced across
-        OSTs, the faster round-robin allocator is used, which maximizes network
-        balancing. The weighted allocator is used when any two OSTs are out of
-        balance by more than the specified threshold (17% by default). The
-        threshold between the two allocation methods is defined by the
-        `qos_threshold_rr` parameter.
+The allocation method is determined by the amount of free-space imbalance on the OSTs. When free space is relatively balanced across OSTs, the faster round-robin allocator is used, which maximizes network balancing. The weighted allocator is used when any two OSTs are out of balance by more than the specified threshold (17% by default). The threshold between the two allocation methods is defined by the `qos_threshold_rr` parameter.
 
-To temporarily set the `qos_threshold_rr` to
-        `25`, enter the folowing on each MDS:
-        
-```console
-mds# lctl set_param lod.fsname*.qos_threshold_rr=25
-```
+To temporarily set the `qos_threshold_rr` to `25`, enter the folowing on each MDS: ```console mds# lctl set_param lod.fsname*.qos_threshold_rr=25 ```
 
 ### Adjusting the Weighting Between Free Space and Location
 
-The weighting priority used by the weighted allocator is set by the
-        the `qos_prio_free` parameter.
-        Increasing the value of `qos_prio_free` puts more
-        weighting on the amount of free space available on each OST and less
-        on how stripes are distributed across OSTs. The default value is
-        `91` (percent). When the free space priority is set to
-          `100` (percent), weighting is based entirely on free space and location
-        is no longer used by the striping algorithm.
+The weighting priority used by the weighted allocator is set by the the `qos_prio_free` parameter. Increasing the value of `qos_prio_free` puts more weighting on the amount of free space available on each OST and less on how stripes are distributed across OSTs. The default value is `91` (percent). When the free space priority is set to `100` (percent), weighting is based entirely on free space and location is no longer used by the striping algorithm.
 
-To permanently change the allocator weighting to `100`, enter this command on the
-        MGS:
+To permanently change the allocator weighting to `100`, enter this command on the MGS:
 
 ```console
 lctl conf_param fsname-MDT0000-*.lod.qos_prio_free=100
@@ -2312,41 +1752,21 @@ lctl conf_param fsname-MDT0000-*.lod.qos_prio_free=100
 .
 
 {% note() %}
-When `qos_prio_free` is set to `100`, a weighted
-          random algorithm is still used to assign stripes, so, for example, if OST2 has twice as
-          much free space as OST1, OST2 is twice as likely to be used, but it is not guaranteed to
-          be used.
+When `qos_prio_free` is set to `100`, a weighted random algorithm is still used to assign stripes, so, for example, if OST2 has twice as much free space as OST1, OST2 is twice as likely to be used, but it is not guaranteed to be used.
 {% end %}
 
 ## Lustre Striping Internals {#wide_striping}
 
-Individual files can only be striped over a finite number of OSTs,
-    based on the maximum size of the attributes that can be stored on the MDT.
-    If the MDT is ldiskfs-based without the `ea_inode`
-    feature, a file can be striped across at most 160 OSTs.  With ZFS-based
-    MDTs, or if the `ea_inode` feature is enabled for an
-    ldiskfs-based MDT, a file can be striped across up to 2000 OSTs.
+Individual files can only be striped over a finite number of OSTs, based on the maximum size of the attributes that can be stored on the MDT. If the MDT is ldiskfs-based without the `ea_inode` feature, a file can be striped across at most 160 OSTs. With ZFS-based MDTs, or if the `ea_inode` feature is enabled for an ldiskfs-based MDT, a file can be striped across up to 2000 OSTs.
 
-Lustre inodes use an extended attribute to record on which OST each
-    object is located, and the identifier each object on that OST. The size of
-    the extended attribute is a function of the number of stripes.
+Lustre inodes use an extended attribute to record on which OST each object is located, and the identifier each object on that OST. The size of the extended attribute is a function of the number of stripes.
 
-If using an ldiskfs-based MDT, the maximum number of OSTs over which
-    files can be striped can been raised to 2000 by enabling the
-    `ea_inode` feature on the MDT:
-    
-```console
-tune2fs -O ea_inode /dev/mdtdev
-```
+If using an ldiskfs-based MDT, the maximum number of OSTs over which files can be striped can been raised to 2000 by enabling the `ea_inode` feature on the MDT: ```console tune2fs -O ea_inode /dev/mdtdev ```
 
 {% note() %}
-Since Lustre 2.13 the
-    `ea_inode` feature is enabled by default on all newly
-    formatted ldiskfs MDT filesystems.
+Since Lustre 2.13 the `ea_inode` feature is enabled by default on all newly formatted ldiskfs MDT filesystems.
 {% end %}
 
 {% note() %}
-The maximum stripe count for a single file does not limit the
-    maximum number of OSTs that are in the filesystem as a whole, only the
-    maximum possible size and maximum aggregate bandwidth for the file.
+The maximum stripe count for a single file does not limit the maximum number of OSTs that are in the filesystem as a whole, only the maximum possible size and maximum aggregate bandwidth for the file.
 {% end %}
