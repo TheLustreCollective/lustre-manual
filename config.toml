@@ -17,4 +17,9 @@ theme = "dark-plus"
 [link_checker]
 internal_level = "warn"
 
+[search]
+include_title = true
+include_content = true
+include_path = true
+
 [extra]
