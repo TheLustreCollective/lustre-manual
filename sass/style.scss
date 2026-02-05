@@ -2,9 +2,10 @@
 $font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 $mono-font: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 $sidebar-width: 280px;
-$content-max: 48rem;
+$content-max: 60rem;
 $toc-width: 220px;
 $header-height: 56px;
+$layout-max-width: calc(#{$sidebar-width} + #{$content-max} + 5rem);
 
 // Theme colors via CSS custom properties
 :root {
@@ -96,7 +97,8 @@ body { margin: 0; font-family: $font-stack; color: var(--color-text); background
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  max-width: calc(#{$sidebar-width} + #{$content-max} + 5rem);
+  max-width: $layout-max-width;
+  margin: 0 auto;
   padding: 0 2.5rem 0 1.5rem;
 }
 
@@ -206,7 +208,7 @@ body { margin: 0; font-family: $font-stack; color: var(--color-text); background
 .sidebar {
   position: fixed;
   top: $header-height;
-  left: 0;
+  left: calc(50% - #{$layout-max-width} / 2);
   width: $sidebar-width;
   height: calc(100vh - #{$header-height});
   overflow-y: auto;
@@ -215,6 +217,31 @@ body { margin: 0; font-family: $font-stack; color: var(--color-text); background
   padding: 1rem 0;
   z-index: 100;
   transition: transform 0.3s ease;
+
+  // Hide scrollbar by default, show on hover
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 3px;
+  }
+  &:hover::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+  }
+  // Firefox
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  &:hover {
+    scrollbar-color: var(--color-border) transparent;
+  }
+
+  @media (max-width: 1024px) {
+    left: 0;
+  }
 
   .sidebar-nav { padding: 0 0.75rem; }
 
@@ -304,10 +331,10 @@ body { margin: 0; font-family: $font-stack; color: var(--color-text); background
 
 // Content area
 .content {
-  margin-left: $sidebar-width;
+  max-width: $layout-max-width;
+  margin: 0 auto;
   margin-top: $header-height;
-  padding: 2rem 2.5rem;
-  max-width: calc(#{$content-max} + 5rem);
+  padding: 2rem 2.5rem 2rem calc(#{$sidebar-width} + 2.5rem);
 }
 
 // Page wrapper - flex container for article and TOC sidebar
@@ -607,8 +634,9 @@ blockquote {
 
 // Site footer
 .site-footer {
-  margin-left: $sidebar-width;
-  padding: 1.5rem 2.5rem;
+  max-width: $layout-max-width;
+  margin: 0 auto;
+  padding: 1.5rem 2.5rem 1.5rem calc(#{$sidebar-width} + 2.5rem);
   border-top: 1px solid var(--color-border);
   font-size: 0.8rem;
   color: var(--color-text-light);
@@ -618,7 +646,7 @@ blockquote {
 }
 
 // Responsive
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .top-nav-content {
     padding: 0 1rem;
   }
@@ -640,6 +668,7 @@ blockquote {
   }
 
   .sidebar {
+    left: 0;
     transform: translateX(-100%);
     &.open { transform: translateX(0); }
   }
@@ -647,7 +676,6 @@ blockquote {
   .menu-toggle { display: flex; }
 
   .content {
-    margin-left: 0;
     padding: 2rem 1.25rem;
   }
 
@@ -663,7 +691,6 @@ blockquote {
   }
 
   .site-footer {
-    margin-left: 0;
     padding: 1.5rem 1.25rem;
     text-align: center;
   }
