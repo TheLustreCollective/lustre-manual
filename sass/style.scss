@@ -645,10 +645,21 @@ blockquote {
   a { color: var(--color-text-light); text-decoration: underline; &:hover { color: var(--color-primary); } }
 }
 
-// Responsive
+// Responsive - tablet and mobile
 @media (max-width: 1024px) {
+  body {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.3rem; }
+  h3 { font-size: 1.15rem; }
+  h4 { font-size: 1.05rem; }
+
   .top-nav-content {
     padding: 0 1rem;
+    max-width: 100%;
   }
 
   .logo-text {
@@ -664,6 +675,7 @@ blockquote {
 
     #search-results {
       width: 280px;
+      right: -1rem;
     }
   }
 
@@ -676,7 +688,13 @@ blockquote {
   .menu-toggle { display: flex; }
 
   .content {
-    padding: 2rem 1.25rem;
+    max-width: 100%;
+    padding: 1.5rem 1rem;
+    overflow-x: auto;
+  }
+
+  article {
+    max-width: 100%;
   }
 
   .page-wrapper {
@@ -691,8 +709,24 @@ blockquote {
   }
 
   .site-footer {
-    padding: 1.5rem 1.25rem;
+    max-width: 100%;
+    padding: 1.5rem 1rem;
     text-align: center;
+  }
+
+  pre {
+    padding: 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  table {
+    font-size: 0.85rem;
+    display: block;
+    overflow-x: auto;
+  }
+
+  th, td {
+    padding: 0.4rem 0.5rem;
   }
 }
 
