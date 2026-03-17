@@ -1074,10 +1074,6 @@ The ior-survey utility is a script used to run the IOR benchmark. Lustre include
 
 The `ost-survey` utility is an OST performance survey that tests client-to-disk performance of the individual OSTs in a Lustre file system.
 
-#### stats-collect
-
-The stats-collect utility contains scripts used to collect application profiling information from Lustre clients and servers.
-
 ### Fileset Feature {#SystemConfigurationUtilities-fileset}
 
 With the fileset feature, Lustre now provides subdirectory mount support. Subdirectory mounts, also referred to as filesets, allow a client to mount a child directory of a parent filesystem, thereby limiting the filesystem namespace visibility on a specific client. A common use case is for a client to use a subdirectory mount when there is a desire to limit the visibility of the entire filesystem namesapce to aid in the prevention of accidental file deletions outside of the subdirectory mount.

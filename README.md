@@ -34,9 +34,3 @@ pip install lxml
 python3 tools/convert_docbook.py
 ```
 
-## License
-
-This work is licensed under a [Creative Commons Attribution-ShareAlike 3.0 United States License](https://creativecommons.org/licenses/by-sa/3.0/us/).
-
-Copyright 2010, 2011 Oracle and/or its affiliates.
-Copyright 2011, 2017 Intel Corporation.

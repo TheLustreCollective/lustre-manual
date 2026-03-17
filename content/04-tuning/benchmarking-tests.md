@@ -10,7 +10,6 @@ This chapter describes the Lustre I/O kit, a collection of I/O benchmarking tool
 - [Testing OST Performance (obdfilter-survey)](@/04-tuning/benchmarking-tests.md#benchmark-ost_perf)
 - [Testing OST I/O Performance (ost-survey)](@/04-tuning/benchmarking-tests.md#benchmark-ost_io)
 - [Testing MDS Performance (mds-survey)](@/04-tuning/benchmarking-tests.md#benchmark-mds_survey_ref)
-- [Collecting Application Profiling Information ( stats-collect)](@/04-tuning/benchmarking-tests.md#benchmark-stats-collect)
 
 ## Using Lustre I/O Kit Tools {#benchmark-iokit}
 
@@ -27,8 +26,6 @@ The I/O kit contains three tests, each of which tests a progressively higher lay
 - `ost-survey` - Performs I/O against OSTs individually to allow performance comparisons to detect if an OST is performing sub-optimally due to hardware issues.
 
 Typically with these tests, a Lustre file system should deliver 85-90% of the raw device performance.
-
-A utility `stats-collect` is also provided to collect application profiling information from Lustre clients and servers. See [Collecting Application Profiling Information ( stats-collect)](@/04-tuning/benchmarking-tests.md#benchmark-stats-collect) for more information.
 
 ### Preparing to Use the Lustre I/O Kit
 
@@ -495,55 +492,3 @@ Where:
 {% note() %}
 If script output has "ERROR", this usually means there is issue during the run such as running out of space on the MDT and/or OST. More detailed debug information is available in the ${rslt}.detail file
 {% end %}
-
-## Collecting Application Profiling Information ( `stats-collect`) {#benchmark-stats-collect}
-
-The `stats-collect` utility contains the following scripts used to collect application profiling information from Lustre clients and servers:
-
-- `lstat.sh` - Script for a single node that is run on each profile node.
-- `gather_stats_everywhere.sh` - Script that collect statistics.
-- `config.sh` - Script that contains customized configuration descriptions.
-
-The `stats-collect` utility requires:
-
-- Lustre software to be installed and set up on your cluster
-- SSH and SCP access to these nodes without requiring a password
-
-### Using `stats-collect`
-
-The stats-collect utility is configured by including profiling configuration variables in the config.sh script. Each configuration variable takes the following form, where 0 indicates statistics are to be collected only when the script starts and stops and *n* indicates the interval in seconds at which statistics are to be collected:
-
-```console
-statistic_INTERVAL=0|n
-```
-
-Statistics that can be collected include:
-
-- `VMSTAT` - Memory and CPU usage and aggregate read/write operations
-- `SERVICE` - Lustre OST and MDT RPC service statistics
-- `BRW` - OST bulk read/write statistics (brw_stats)
-- `SDIO` - SCSI disk IO statistics (sd_iostats)
-- `MBALLOC` - `ldiskfs` block allocation statistics
-- `IO` - Lustre target operations statistics
-- `JBD` - ldiskfs journal statistics
-- `CLIENT` - Lustre OSC request statistics
-
-To collect profile information:
-
-Begin collecting statistics on each node specified in the config.sh script.
-
-1. Starting the collect profile daemon on each node by entering:
-  ```console
-  sh gather_stats_everywhere.sh config.sh start
-  ```
-2. Run the test.
-3. Stop collecting statistics on each node, clean up the temporary file, and create a profiling tarball.
-  Enter:
-  ```console
-  sh gather_stats_everywhere.sh config.sh stop log_name.tgz
-  ```
-  When `*log_name*.tgz` is specified, a profile tarball `*/tmp/log_name*.tgz` is created.
-4. Analyze the collected statistics and create a csv tarball for the specified profiling data.
-  ```console
-  sh gather_stats_everywhere.sh config.sh analyse log_tarball.tgz csv
-  ```
