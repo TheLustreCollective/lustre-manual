@@ -40,6 +40,15 @@ $layout-max-width: calc(#{$sidebar-width} + #{$content-max} + 5rem);
   --admonition-tip-bg: #f0fff4;
   --admonition-tip-border: #38a169;
   --admonition-tip-title: #276749;
+
+  // Content status indicators
+  --status-new-bg: #c6f6d5;
+  --status-new-text: #22543d;
+  --status-new-dot: #38a169;
+  --status-updated-bg: #feebc8;
+  --status-updated-text: #7b341e;
+  --status-updated-dot: #dd6b20;
+  --status-date-text: #718096;
 }
 
 [data-theme="dark"] {
@@ -74,6 +83,15 @@ $layout-max-width: calc(#{$sidebar-width} + #{$content-max} + 5rem);
   --admonition-tip-bg: #1a3a2a;
   --admonition-tip-border: #38a169;
   --admonition-tip-title: #9ae6b4;
+
+  // Content status indicators
+  --status-new-bg: #276749;
+  --status-new-text: #c6f6d5;
+  --status-new-dot: #68d391;
+  --status-updated-bg: #7b341e;
+  --status-updated-text: #feebc8;
+  --status-updated-dot: #f6ad55;
+  --status-date-text: #a0aec0;
 }
 
 // Reset
@@ -270,7 +288,8 @@ body { margin: 0; font-family: $font-stack; color: var(--color-text); background
     padding: 0;
 
     li a {
-      display: block;
+      display: flex;
+      align-items: center;
       padding: 0.2rem 0.5rem 0.2rem 1rem;
       font-size: 0.82rem;
       color: var(--color-text-light);
@@ -553,9 +572,94 @@ blockquote {
   li { margin-bottom: 0.2rem; }
 
   a {
+    display: flex;
+    align-items: center;
     color: var(--color-text-light);
     &:hover { color: var(--color-primary); }
   }
+}
+
+.toc-status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-left: 0.35rem;
+  flex-shrink: 0;
+
+  &.new { background: var(--status-new-dot); }
+  &.updated { background: var(--status-updated-dot); }
+}
+
+// Content status indicators (new / updated badges)
+.page-status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: -1rem 0 1.5rem;
+  font-size: 0.82rem;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.15em 0.5em;
+  border-radius: 3px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.4;
+
+  &.new {
+    background: var(--status-new-bg);
+    color: var(--status-new-text);
+  }
+
+  &.updated {
+    background: var(--status-updated-bg);
+    color: var(--status-updated-text);
+  }
+}
+
+// Inline badge appended to section headings via JS
+.heading-status-badge {
+  display: inline-block;
+  padding: 0.1em 0.45em;
+  margin-left: 0.5rem;
+  border-radius: 3px;
+  font-size: 0.55em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  line-height: 1.4;
+
+  &.new {
+    background: var(--status-new-bg);
+    color: var(--status-new-text);
+  }
+
+  &.updated {
+    background: var(--status-updated-bg);
+    color: var(--status-updated-text);
+  }
+}
+
+.status-dates {
+  color: var(--status-date-text);
+}
+
+// Sidebar status dot
+.nav-status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-left: 0.35rem;
+  flex-shrink: 0;
+
+  &.new { background: var(--status-new-dot); }
+  &.updated { background: var(--status-updated-dot); }
 }
 
 // Landing page

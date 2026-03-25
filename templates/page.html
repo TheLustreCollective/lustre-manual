@@ -6,7 +6,39 @@
 <div class="page-wrapper">
   <article>
     <h1>{{ page.title }}</h1>
+    {% if page.extra.status %}
+    <div class="page-status">
+      <span class="status-badge {{ page.extra.status }}">{{ page.extra.status }}</span>
+      <span class="status-dates">
+        {% if page.updated %}Updated on {{ page.updated | date(format="%b %d, %Y") }}{% endif %}
+        {% if page.updated and page.date %} &bull; {% endif %}
+        {% if page.date %}Published on {{ page.date | date(format="%b %d, %Y") }}{% endif %}
+      </span>
+    </div>
+    {% endif %}
     {{ page.content | safe }}
+
+    {% set updated_secs = page.extra.updated_sections | default(value=[]) %}
+    {% set new_secs = page.extra.new_sections | default(value=[]) %}
+    {% if updated_secs | length > 0 or new_secs | length > 0 %}
+    <script>
+    (function() {
+      var sections = {
+        {% for id in updated_secs %}"{{ id }}": "updated"{% if not loop.last %},{% endif %}{% endfor %}
+        {% if updated_secs | length > 0 and new_secs | length > 0 %},{% endif %}
+        {% for id in new_secs %}"{{ id }}": "new"{% if not loop.last %},{% endif %}{% endfor %}
+      };
+      Object.keys(sections).forEach(function(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var badge = document.createElement('span');
+        badge.className = 'heading-status-badge ' + sections[id];
+        badge.textContent = sections[id] === 'new' ? 'New' : 'Updated';
+        el.appendChild(badge);
+      });
+    })();
+    </script>
+    {% endif %}
 
     <nav class="page-nav">
       {% if page.lower %}
@@ -22,13 +54,15 @@
   <aside class="toc-sidebar">
     <nav class="toc">
       <h2>On This Page</h2>
+      {% set updated_sections = page.extra.updated_sections | default(value=[]) %}
+      {% set new_sections = page.extra.new_sections | default(value=[]) %}
       <ul>
         {% for h in page.toc %}
-          <li><a href="#{{ h.id }}">{{ h.title }}</a>
+          <li><a href="#{{ h.id }}">{{ h.title }}{% if new_sections is containing(h.id) %}<span class="toc-status-dot new" title="New"></span>{% elif updated_sections is containing(h.id) %}<span class="toc-status-dot updated" title="Updated"></span>{% endif %}</a>
             {% if h.children %}
             <ul>
               {% for c in h.children %}
-                <li><a href="#{{ c.id }}">{{ c.title }}</a></li>
+                <li><a href="#{{ c.id }}">{{ c.title }}{% if new_sections is containing(c.id) %}<span class="toc-status-dot new" title="New"></span>{% elif updated_sections is containing(c.id) %}<span class="toc-status-dot updated" title="Updated"></span>{% endif %}</a></li>
               {% endfor %}
             </ul>
             {% endif %}

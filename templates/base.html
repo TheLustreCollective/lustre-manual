@@ -49,7 +49,7 @@
           <a class="nav-part-title{% if current_path is starting_with(s.path) %} active{% endif %}" href="{{ s.permalink }}">{{ s.title }}</a>
           <ul class="nav-chapters">
             {% for p in s.pages %}
-              <li><a {% if current_path == p.path %}class="active"{% endif %} href="{{ p.permalink }}">{{ p.title }}</a></li>
+              <li><a {% if current_path == p.path %}class="active"{% endif %} href="{{ p.permalink }}">{{ p.title }}{% if p.extra.status %}<span class="nav-status-dot {{ p.extra.status }}" title="{{ p.extra.status | title }}"></span>{% endif %}</a></li>
             {% endfor %}
           </ul>
         </div>
