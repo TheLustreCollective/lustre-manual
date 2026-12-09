@@ -17,3 +17,26 @@
 {% component warning() %}<div class="admonition warning"><p class="admonition-title">Warning</p><div class="admonition-content">{{ body }}</div></div>{% endcomponent warning %}
 {% component table(widths: string) %}<div class="sized-table" style="{% for w in widths | split(pat=",") %}--col-{{ loop.index }}: {{ w | trim }}%;{% endfor %}">{{ body }}</div>{% endcomponent table %}
 {% component figure(src: string, caption: string = "", alt: string = "") %}<figure class="doc-figure"><img src="{{ get_url(path=src) }}" alt="{{ alt }}" loading="lazy">{% if caption %}<figcaption>{{ caption }}</figcaption>{% endif %}</figure>{% endcomponent figure %}
+
+{#- Chapter number of a page: its position among all part pages, in site
+    order. Chapters are numbered continuously across parts, like the DocBook
+    build. Renders nothing for pages outside the parts (legal, contents). -#}
+{% component chapter_number(path: string) -%}
+{%- set_global chapter_n = 0 -%}
+{%- set_global chapter_found = 0 -%}
+{%- set root = get_section(path="_index.md") -%}
+{%- for part in root.subsections -%}
+{%- set s = get_section(path=part) -%}
+{%- for p in s.pages -%}
+{%- set_global chapter_n = chapter_n + 1 -%}
+{%- if p.path == path %}{% set_global chapter_found = chapter_n %}{% endif -%}
+{%- endfor -%}
+{%- endfor -%}
+{%- if chapter_found %}{{ chapter_found }}{% endif -%}
+{%- endcomponent chapter_number %}
+
+{#- Nested, numbered list of a page's table of contents.
+    prefix is the parent's label, e.g. "3." or "3.2." ("" for the preface). -#}
+{% component toc_list(entries, prefix: string) -%}
+<ul>{% for h in entries %}<li><a href="{{ h.permalink }}">{{ prefix }}{{ loop.index }}. {{ h.title }}</a>{% if h.children %}{{ <toc_list entries={h.children} prefix={prefix ~ loop.index ~ "."} /> }}{% endif %}</li>{% endfor %}</ul>
+{%- endcomponent toc_list %}

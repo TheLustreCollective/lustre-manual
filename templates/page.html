@@ -3,9 +3,12 @@
 {% block title %}{{ page.title }} - {{ config.title }}{% endblock %}
 
 {% block content %}
+{#- Chapter number ("" for pages outside the parts); section numbers in the
+    body come from CSS counters seeded with it (article.numbered). -#}
+{% set chapter %}{{ <chapter_number path={page.path} /> }}{% endset %}
 <div class="page-wrapper">
-  <article>
-    <h1>{{ page.title }}</h1>
+  <article{% if chapter %} class="numbered" style="--chapter-prefix: '{{ chapter }}.'"{% endif %}>
+    <h1>{% if chapter %}{{ chapter }}. {% endif %}{{ page.title }}</h1>
     {% if page.extra.status %}
     <div class="page-status">
       <span class="status-badge {{ page.extra.status }}">{{ page.extra.status }}</span>
@@ -42,10 +45,10 @@
 
     <nav class="page-nav">
       {% if page.lower %}
-        <a class="prev" href="{{ page.lower.permalink }}">&larr; {{ page.lower.title }}</a>
+        <a class="prev" href="{{ page.lower.permalink }}">&larr; {% if chapter %}{{ (chapter | int) - 1 }}. {% endif %}{{ page.lower.title }}</a>
       {% endif %}
       {% if page.higher %}
-        <a class="next" href="{{ page.higher.permalink }}">{{ page.higher.title }} &rarr;</a>
+        <a class="next" href="{{ page.higher.permalink }}">{% if chapter %}{{ (chapter | int) + 1 }}. {% endif %}{{ page.higher.title }} &rarr;</a>
       {% endif %}
     </nav>
   </article>
@@ -58,11 +61,12 @@
       {% set new_sections = page.extra.new_sections | default(value=[]) %}
       <ul>
         {% for h in page.toc %}
-          <li><a href="#{{ h.id }}">{{ h.title }}{% if h.id in new_sections %}<span class="toc-status-dot new" title="New"></span>{% elif h.id in updated_sections %}<span class="toc-status-dot updated" title="Updated"></span>{% endif %}</a>
+          {% set outer = loop.index %}
+          <li><a href="#{{ h.id }}">{% if chapter %}{{ chapter }}.{{ outer }}. {% endif %}{{ h.title }}{% if h.id in new_sections %}<span class="toc-status-dot new" title="New"></span>{% elif h.id in updated_sections %}<span class="toc-status-dot updated" title="Updated"></span>{% endif %}</a>
             {% if h.children %}
             <ul>
               {% for c in h.children %}
-                <li><a href="#{{ c.id }}">{{ c.title }}{% if c.id in new_sections %}<span class="toc-status-dot new" title="New"></span>{% elif c.id in updated_sections %}<span class="toc-status-dot updated" title="Updated"></span>{% endif %}</a></li>
+                <li><a href="#{{ c.id }}">{% if chapter %}{{ chapter }}.{{ outer }}.{{ loop.index }}. {% endif %}{{ c.title }}{% if c.id in new_sections %}<span class="toc-status-dot new" title="New"></span>{% elif c.id in updated_sections %}<span class="toc-status-dot updated" title="Updated"></span>{% endif %}</a></li>
               {% endfor %}
             </ul>
             {% endif %}

@@ -2,6 +2,10 @@
 title = "Preface"
 weight = 1
 sort_by = "weight"
+
+[extra]
+# Number this section's headings (1., 1.1.) like the DocBook build.
+section_numbers = true
 +++
 
 The *Lustre<sup>*</sup>Software Release 2.x Operations Manual* provides detailed information and procedures to install, configure and tune a Lustre file system. The manual covers topics such as failover, quotas, striping, and bonding. This manual also contains troubleshooting information and tips to improve the operation and performance of a Lustre file system.

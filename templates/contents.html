@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} - {{ config.title }}{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <article class="contents-page">
+    <h1>{{ page.title }}</h1>
+    {{ page.content | safe }}
+
+    {% set_global chapter_n = 0 %}
+    {% set root = get_section(path="_index.md") %}
+    {% for part in root.subsections %}
+      {% set s = get_section(path=part) %}
+      <h2><a href="{{ s.permalink }}">{{ s.title }}</a></h2>
+      {% if s.pages %}
+      <ul>
+        {% for p in s.pages %}
+          {% set_global chapter_n = chapter_n + 1 %}
+          <li><a href="{{ p.permalink }}">{{ chapter_n }}. {{ p.title }}</a>
+            {%- if p.toc %}{{ <toc_list entries={p.toc} prefix={chapter_n ~ "."} /> }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% elif s.extra.section_numbers and s.toc %}
+        {{ <toc_list entries={s.toc} prefix="" /> }}
+      {% endif %}
+    {% endfor %}
+  </article>
+</div>
+{% endblock %}
