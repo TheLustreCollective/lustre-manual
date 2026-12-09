@@ -36,7 +36,9 @@
 {%- endcomponent chapter_number %}
 
 {#- Nested, numbered list of a page's table of contents.
-    prefix is the parent's label, e.g. "3." or "3.2." ("" for the preface). -#}
-{% component toc_list(entries, prefix: string) -%}
-<ul>{% for h in entries %}<li><a href="{{ h.permalink }}">{{ prefix }}{{ loop.index }}. {{ h.title }}</a>{% if h.children %}{{ <toc_list entries={h.children} prefix={prefix ~ loop.index ~ "."} /> }}{% endif %}</li>{% endfor %}</ul>
+    prefix is the parent's label, e.g. "3." or "3.2." ("" for the preface);
+    page labels the containing chapter. data-num/data-page are used by the
+    search box to look up section numbers. -#}
+{% component toc_list(entries, prefix: string, page: string) -%}
+<ul>{% for h in entries %}<li><a href="{{ h.permalink }}" data-num="{{ prefix }}{{ loop.index }}" data-page="{{ page }}">{{ prefix }}{{ loop.index }}. {{ h.title }}</a>{% if h.children %}{{ <toc_list entries={h.children} prefix={prefix ~ loop.index ~ "."} page={page} /> }}{% endif %}</li>{% endfor %}</ul>
 {%- endcomponent toc_list %}

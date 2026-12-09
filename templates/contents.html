@@ -17,12 +17,13 @@
       <ul>
         {% for p in s.pages %}
           {% set_global chapter_n = chapter_n + 1 %}
-          <li><a href="{{ p.permalink }}">{{ chapter_n }}. {{ p.title }}</a>
-            {%- if p.toc %}{{ <toc_list entries={p.toc} prefix={chapter_n ~ "."} /> }}{% endif %}</li>
+          {% set label = chapter_n ~ ". " ~ p.title %}
+          <li><a href="{{ p.permalink }}" data-num="{{ chapter_n }}" data-page="{{ s.title }}">{{ label }}</a>
+            {%- if p.toc %}{{ <toc_list entries={p.toc} prefix={chapter_n ~ "."} page={label} /> }}{% endif %}</li>
         {% endfor %}
       </ul>
       {% elif s.extra.section_numbers and s.toc %}
-        {{ <toc_list entries={s.toc} prefix="" /> }}
+        {{ <toc_list entries={s.toc} prefix="" page={s.title} /> }}
       {% endif %}
     {% endfor %}
   </article>
