@@ -53,6 +53,12 @@
             {% endfor %}
           </ul>
         </div>
+        {% if part == "preface/_index.md" %}
+        <div class="nav-part">
+          {% set toc_url = get_url(path="@/contents.md") %}
+          <a class="nav-part-title{% if current_path == "/contents/" %} active{% endif %}" href="{{ toc_url }}">Contents</a>
+        </div>
+        {% endif %}
       {% endfor %}
     </div>
   </nav>

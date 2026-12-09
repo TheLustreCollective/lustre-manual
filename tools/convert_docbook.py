@@ -3,6 +3,7 @@
 
 import os
 import re
+import unicodedata
 import sys
 from pathlib import Path
 from lxml import etree
@@ -1286,6 +1287,88 @@ def get_chapter_title(xml_path):
     return xml_path.stem
 
 
+CONTENTS_PAGE = 'contents.md'
+
+
+def _zola_heading_slug(text):
+    """Approximate Zola's auto-generated heading id (slug crate)."""
+    text = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', text)   # links -> text
+    text = re.sub(r'<[^>]+>', '', text)                      # inline HTML
+    text = re.sub(r'[`*]', '', text)
+    text = unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode()
+    return re.sub(r'[^a-z0-9]+', '-', text.lower()).strip('-')
+
+
+def _page_headings(md_text):
+    """Yield (level, text, anchor) for Markdown headings outside code fences."""
+    in_fence = False
+    seen = set()
+    for line in md_text.split('\n'):
+        if re.match(r'^\s*(```|~~~)', line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        m = re.match(r'^(#{2,6})\s+(.*?)\s*$', line)
+        if not m:
+            continue
+        level, text = len(m.group(1)), m.group(2)
+        am = re.search(r'\s*\{#([^}]+)\}$', text)
+        if am:
+            anchor, text = am.group(1), text[:am.start()]
+        else:
+            # Zola de-duplicates auto ids within a page by appending -1, -2, ...
+            base = anchor = _zola_heading_slug(text)
+            n = 0
+            while anchor in seen:
+                n += 1
+                anchor = f'{base}-{n}'
+        seen.add(anchor)
+        yield level, text.strip(), anchor
+
+
+def _link_text(text):
+    """Heading text usable inside [...] (no nested links)."""
+    return re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', text)
+
+
+def _page_title(md_path):
+    m = re.search(r'^title = "(.*)"$', md_path.read_text(), re.M)
+    return m.group(1).replace('\\"', '"') if m else md_path.stem
+
+
+def write_contents_page():
+    """Generate content/contents.md: the full table of contents of the manual."""
+    out = ['+++', 'title = "Table of Contents"', 'weight = 98', '+++', '',
+           'The complete table of contents of the Lustre Operations Manual, '
+           'generated from the chapter headings.', '']
+
+    def add_headings(md_path, rel, base_indent):
+        for level, text, anchor in _page_headings(md_path.read_text()):
+            indent = base_indent + '  ' * (level - 2)
+            out.append(f'{indent}- [{_link_text(text)}](@/{rel}#{anchor})')
+
+    for part_dir, _part_file, _part_title, chapters in BOOK_STRUCTURE:
+        index = CONTENT_DIR / part_dir / '_index.md'
+        index_rel = f'{part_dir}/_index.md'
+        out.append(f'## [{_page_title(index)}](@/{index_rel})')
+        out.append('')
+        if part_dir == 'preface':
+            add_headings(index, index_rel, '')
+        elif part_dir != 'glossary':
+            for ch_file in chapters:
+                md_path = CONTENT_DIR / part_dir / f'{slugify(ch_file)}.md'
+                if not md_path.exists():
+                    continue
+                rel = f'{part_dir}/{md_path.name}'
+                out.append(f'- [{_page_title(md_path)}](@/{rel})')
+                add_headings(md_path, rel, '  ')
+        out.append('')
+
+    (CONTENT_DIR / CONTENTS_PAGE).write_text('\n'.join(out))
+    print(f"  Generated {CONTENTS_PAGE}")
+
+
 def main():
     print("Building cross-reference map...")
     xref_map = build_xref_map()
@@ -1401,6 +1484,8 @@ weight = {ch_weight}
             out_path = part_path / f'{slug}.md'
             out_path.write_text(page_md)
             print(f"  Converted {ch_file} -> {part_dir}/{slug}.md")
+
+    write_contents_page()
 
     print("\nConversion complete!")
 

@@ -11,6 +11,10 @@ ago, no earlier than 2026-03-01) to determine which pages were added or
 modified, then updates their TOML frontmatter with appropriate status
 indicators and section-level change markers.
 
+Comparisons ignore formatting-only differences (indentation, blank lines,
+shortcode vs. component syntax, status frontmatter), so regenerating content
+with a new converter or Zola syntax does not mark every page as updated.
+
 Usage:
   # After converting, mark all changed content pages:
   python tools/update_status.py
@@ -26,6 +30,7 @@ Usage:
 """
 
 import argparse
+import difflib
 import re
 import subprocess
 import sys
@@ -60,11 +65,14 @@ def find_baseline_commit():
     baseline_date = max(six_months_ago, FLOOR_DATE)
 
     # Find the closest commit on or after baseline_date
+    # Note: rev-list applies -n before --reverse, so take the first line
+    # of the reversed list rather than using -1.
     try:
-        sha = git(
-            "rev-list", "-1", f"--after={baseline_date.isoformat()}",
+        commits = git(
+            "rev-list", f"--after={baseline_date.isoformat()}",
             "--reverse", "HEAD", "--", "content/",
-        ).strip()
+        ).split()
+        sha = commits[0] if commits else ""
     except subprocess.CalledProcessError:
         sha = ""
 
@@ -96,10 +104,83 @@ def find_baseline_commit():
         sys.exit(1)
 
 
-def get_changed_files(since):
-    """Return dict of {filepath: status} for changed content .md files.
+# Old shortcode and new component syntax for the same thing, anywhere in text.
+FIGURE_RE = re.compile(r"\{\{\s*<?figure\b(.*?)/?>?\s*\}\}", re.S)
+COMPONENT_OPEN_RE = re.compile(
+    r"\{%\s*(?:(\w+)\((.*?)\)|<(\w+)\b(.*?)>)\s*%\}", re.S)
+COMPONENT_CLOSE_RE = re.compile(r"\{%\s*(?:end|</\w+>)\s*%\}")
+KWARG_RE = re.compile(r'(\w+)="([^"]*)"', re.S)
 
-    Status is 'A' for added, 'M' for modified, 'D' for deleted.
+
+def _kwargs(s):
+    return {k: " ".join(v.split()) for k, v in KWARG_RE.findall(s or "")}
+
+
+def _keep_newlines(m, token):
+    """Replace a match with token, preserving its line count."""
+    return token + "\n" * m.group(0).count("\n")
+
+
+def _norm_figure(m):
+    kw = _kwargs(m.group(1))
+    return _keep_newlines(m, f"<figure {kw.get('src', '')} {kw.get('caption', '')}>")
+
+
+def _norm_open(m):
+    name = m.group(1) or m.group(3)
+    kw = _kwargs(m.group(2) if m.group(1) else m.group(4))
+    args = "".join(f" {k}={v}" for k, v in sorted(kw.items()))
+    return _keep_newlines(m, f"<{name}{args}>")
+
+
+def normalize_text(text):
+    """Map shortcode/component syntax to one canonical form, keeping lines."""
+    text = FIGURE_RE.sub(_norm_figure, text)
+    text = COMPONENT_CLOSE_RE.sub(lambda m: _keep_newlines(m, "</component>"), text)
+    return COMPONENT_OPEN_RE.sub(_norm_open, text)
+
+
+def normalized_lines(text):
+    """Return [(normalized_line, lineno)] for a content file.
+
+    Frontmatter is reduced to its title, since status fields are managed
+    by this script and other keys are not visible content.
+    """
+    out = []
+    in_fm = False
+    for lineno, line in enumerate(normalize_text(text).splitlines(), 1):
+        if line.strip() == "+++" and (lineno == 1 or in_fm):
+            in_fm = not in_fm
+            continue
+        if in_fm:
+            if line.strip().startswith("title"):
+                out.append((line.strip(), lineno))
+            continue
+        norm = line.strip()
+        if norm:
+            out.append((norm, lineno))
+    return out
+
+
+def git_show(ref, path):
+    """Return file contents at ref, or None if it does not exist there."""
+    try:
+        return git("show", f"{ref}:{path}")
+    except subprocess.CalledProcessError:
+        return None
+
+
+def content_differs(old_text, new_text):
+    old = [n for n, _ in normalized_lines(old_text)]
+    new = [n for n, _ in normalized_lines(new_text)]
+    return old != new
+
+
+def get_changed_files(since):
+    """Return dict of {filepath: (status, old_path)} for changed .md files.
+
+    Status is 'A' for added, 'M' for modified, 'D' for deleted. Modified
+    (or renamed) files whose content differs only in formatting are omitted.
     """
     diff_output = git("diff", "--name-status", since, "--", "content/")
 
@@ -107,66 +188,86 @@ def get_changed_files(since):
     for line in diff_output.strip().splitlines():
         if not line:
             continue
-        parts = line.split("\t", 1)
-        status, filepath = parts[0][0], parts[1]  # First char handles R100 etc.
-        if filepath.endswith(".md") and not filepath.endswith("_index.md"):
-            changes[filepath] = status
+        parts = line.split("\t")
+        status = parts[0][0]  # First char handles R100 etc.
+        old_path, filepath = parts[1], parts[-1]
+        if status == "R":
+            status = "M"
+        # contents.md is generated from all chapters; badging it is noise.
+        if (not filepath.endswith(".md") or filepath.endswith("_index.md")
+                or filepath == "content/contents.md"):
+            continue
+        if status == "M":
+            old_text = git_show(since, old_path) or ""
+            new_text = (REPO_ROOT / filepath).read_text()
+            if not content_differs(old_text, new_text):
+                continue
+        changes[filepath] = (status, old_path)
     return changes
 
 
 def get_commit_date(filepath, since):
-    """Get the date of the most recent commit that touched this file after since."""
+    """Date of the most recent real (non-formatting) change to this file.
+
+    Uncommitted changes count as today.
+    """
+    head_text = git_show("HEAD", filepath)
+    work_text = (REPO_ROOT / filepath).read_text()
+    if head_text is None or content_differs(head_text, work_text):
+        return date.today()
     try:
-        output = git("log", "-1", "--format=%cs", f"{since}..HEAD", "--", filepath)
-        d = output.strip()
-        if d:
-            return date.fromisoformat(d)
+        log = git("log", "--follow", "--format=%H %cs", f"{since}..HEAD",
+                  "--", filepath)
     except subprocess.CalledProcessError:
-        pass
+        return date.today()
+    for entry in log.splitlines():
+        sha, day = entry.split()
+        after = git_show(sha, filepath)
+        before = git_show(f"{sha}~1", filepath)
+        if after is None or before is None or content_differs(before, after):
+            return date.fromisoformat(day)
     return date.today()
 
 
-def get_changed_sections(filepath, since):
-    """Find section IDs affected by the diff for a given file.
+def get_changed_sections(filepath, old_path, since):
+    """Find section IDs whose content changed since the baseline.
 
-    Walks the diff hunks and maps changed lines back to their nearest
-    parent heading with an explicit {#id} anchor.
+    Diffs the normalized old and new text (ignoring formatting-only changes)
+    and maps changed lines back to their nearest parent heading with an
+    explicit {#id} anchor.
     """
-    try:
-        diff_output = git("diff", since, "--", filepath)
-    except subprocess.CalledProcessError:
-        return []
-
-    # Parse the current file to build a line -> section_id map
     full_path = REPO_ROOT / filepath
     if not full_path.exists():
         return []
+    text = full_path.read_text()
+    old = [n for n, _ in normalized_lines(git_show(since, old_path) or "")]
+    new = normalized_lines(text)
 
-    lines = full_path.read_text().splitlines()
     line_to_section = {}
     current_section = None
-    for i, line in enumerate(lines, 1):
+    for i, line in enumerate(text.splitlines(), 1):
         m = HEADING_RE.match(line)
         if m:
             current_section = m.group(2)
         if current_section:
             line_to_section[i] = current_section
 
-    # Parse diff hunks to find affected line numbers in the new file
-    affected_sections = set()
-    hunk_re = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
-    for line in diff_output.splitlines():
-        m = hunk_re.match(line)
-        if m:
-            start = int(m.group(1))
-            count = int(m.group(2)) if m.group(2) else 1
-            # Find sections covering this range
-            for lineno in range(start, start + count):
-                if lineno in line_to_section:
-                    affected_sections.add(line_to_section[lineno])
-                    break  # One section per hunk is enough
+    affected = set()
+    matcher = difflib.SequenceMatcher(None, old, [n for n, _ in new],
+                                      autojunk=False)
+    for tag, _i1, _i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            continue
+        if j1 == j2:
+            # Pure deletion: attribute it to the line before the gap.
+            linenos = [new[j1 - 1][1]] if j1 > 0 else []
+        else:
+            linenos = [lineno for _, lineno in new[j1:j2]]
+        for lineno in linenos:
+            if lineno in line_to_section:
+                affected.add(line_to_section[lineno])
 
-    return sorted(affected_sections)
+    return sorted(affected)
 
 
 def parse_frontmatter(text):
@@ -286,7 +387,7 @@ def clear_status(fm_str):
     return "\n".join(result)
 
 
-def process_file(filepath, status, since, dry_run=False):
+def process_file(filepath, status, old_path, since, dry_run=False):
     """Process a single content file."""
     full_path = REPO_ROOT / filepath
     text = full_path.read_text()
@@ -300,7 +401,7 @@ def process_file(filepath, status, since, dry_run=False):
     changed_date = get_commit_date(filepath, since)
     section_ids = []
     if content_status == "updated":
-        section_ids = get_changed_sections(filepath, since)
+        section_ids = get_changed_sections(filepath, old_path, since)
 
     new_fm = update_frontmatter(fm_str, content_status, changed_date, section_ids)
 
@@ -372,11 +473,11 @@ def main():
         return
 
     print(f"Found {len(changes)} changed content file(s):\n")
-    for filepath, status in sorted(changes.items()):
+    for filepath, (status, old_path) in sorted(changes.items()):
         if status == "D":
             print(f"  DELETED {filepath} (skipped)")
             continue
-        process_file(filepath, status, since, dry_run=args.dry_run)
+        process_file(filepath, status, old_path, since, dry_run=args.dry_run)
 
     if args.dry_run:
         print("\n(dry-run: no files were modified)")
