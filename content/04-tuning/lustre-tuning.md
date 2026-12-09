@@ -5,9 +5,11 @@ weight = 3
 
 This chapter contains information about tuning a Lustre file system for better performance.
 
-{% note() %}
+{% <note> %}
+
 Many options in the Lustre software are set by means of kernel module parameters. These parameters are contained in the `/etc/modprobe.d/lustre.conf` file.
-{% end %}
+
+{% </note> %}
 
 ## Optimizing the Number of Service Threads {#tuning_optimizing_service_threads}
 
@@ -30,9 +32,11 @@ It is very important to consider memory consumption when increasing the thread p
 
 Determining the optimum number of OSS threads is a process of trial and error, and varies for each particular configuration. Variables include the number of OSTs on each OSS, number and speed of disks, RAID configuration, and available RAM. You may want to start with a number of OST threads equal to the number of actual disk spindles on the node. If you use RAID, subtract any dead spindles not used for actual data (e.g., 1 of N of spindles for RAID5, 2 of N spindles for RAID6), and monitor the performance of clients during usual workloads. If performance is degraded, increase the thread count and see how that works until performance is degraded again or you reach satisfactory performance.
 
-{% note() %}
+{% <note> %}
+
 If there are too many threads, the latency for individual I/O requests can become very high and should be avoided. Set the desired maximum thread count permanently using the method described above.
-{% end %}
+
+{% </note> %}
 
 ### Specifying the OSS Service Thread Count
 
@@ -73,9 +77,11 @@ For details, see [Setting MDS and OSS Thread Counts](@/06-reference/lustre-proc.
 
 The number of MDS service threads started depends on system size and the load on the server, and has a default maximum of 64. The maximum potential number of threads (`MDS_MAX_THREADS`) is 1024.
 
-{% note() %}
+{% <note> %}
+
 The OSS and MDS start two threads per service per CPT at mount time, and dynamically increase the number of running service threads in response to server load. Setting the `*_num_threads` module parameter starts the specified number of threads for that service immediately and disables automatic thread creation behavior.
-{% end %}
+
+{% </note> %}
 
 Parameters are available to provide administrators control over the number of service threads.
 
@@ -153,9 +159,11 @@ Applying 256 credits to IB connections can be achieved with:
 ko2iblnd credits=256
 ```
 
-{% note() %}
+{% <note> %}
+
 LNet may revalidate the NI credits, so the administrator's request may not persist.
-{% end %}
+
+{% </note> %}
 
 ### Router Buffers
 
@@ -175,9 +183,11 @@ The default setting for router buffers typically results in acceptable performan
 lnet large_router_buffers=8192
 ```
 
-{% note() %}
+{% <note> %}
+
 LNet may revalidate the router buffer setting, so the administrator's request may not persist.
-{% end %}
+
+{% </note> %}
 
 ### Portal Round-Robin
 
@@ -212,16 +222,20 @@ Two options are available to help determine peer health:
   It is recommended to specify `hop=1` when creating a single-hop route when this feature is enabled. When a route truly has only 1 hop, it is still recommended to explicitly set hop=1 because the single-hop inference mechanism will fail in cases where NIs fail to ever come up at all. This is because for the route inference to work, the NIs must at least come up or the gateway won't even mention them in the ping response, so the node won't see any mention of the remote net of the route in the gateway's NIs, and will mistakenly consider the route to be multi-hop, and `avoid_asym_router_failure` will then have no effect unless hop=1 is set explicitly when the route is created.
   In the following examples, nodes running lnet are circles, networks are squares, and NIs are lines labeled by their NIDs. There is a client `C` and a router `X`. `C` has routes to networks `o2ib0` and `o2ib1` with `X` as the gateway. If an NI is red with it's name crossed out, `C` considers it to be down, otherwise `C` considers it to be up.
   <a id="avoid_asym_router_failure-fig-one_o2ib0_down"></a>
-  {{ figure(src="/figures/Tuning_one_o2ib0_down.png", caption="One of Two Connections to o2ib0 Down", alt="One of Two Connections to o2ib0 Down") }}
+  {{ <figure src="/figures/Tuning_one_o2ib0_down.png" caption="One of Two Connections to o2ib0 Down" alt="One of Two Connections to o2ib0 Down" /> }}
+
   In the above figure, one of two NIs that connect to `o2ib0` is up, so the route to `o2ib0` is considered up.
   <a id="avoid_asym_router_failure-fig-both_o2ib0_down"></a>
-  {{ figure(src="/figures/Tuning_both_o2ib0_down.png", caption="Both Connections to o2ib0 Down", alt="Both Connections to o2ib0 Down") }}
+  {{ <figure src="/figures/Tuning_both_o2ib0_down.png" caption="Both Connections to o2ib0 Down" alt="Both Connections to o2ib0 Down" /> }}
+
   In the above figure, zero NIs that connect to `o2ib0` are up, so the route to `o2ib0` is down.
   <a id="avoid_asym_router_failure-fig-o2ib1_down"></a>
-  {{ figure(src="/figures/Tuning_o2ib1_down.png", caption="Connection to o2ib1 Down", alt="Connection to o2ib1 Down") }}
+  {{ <figure src="/figures/Tuning_o2ib1_down.png" caption="Connection to o2ib1 Down" alt="Connection to o2ib1 Down" /> }}
+
   In the above figure, zero NIs that connect to `o2ib1` are up, so the route to `o2ib1` is down.
   <a id="avoid_asym_router_failure-fig-o2ib1_missing"></a>
-  {{ figure(src="/figures/Tuning_o2ib1_missing.png", caption="Connection to o2ib1 Never Came Up", alt="Connection to o2ib1 Never Came Up") }}
+  {{ <figure src="/figures/Tuning_o2ib1_missing.png" caption="Connection to o2ib1 Never Came Up" alt="Connection to o2ib1 Never Came Up" /> }}
+
   Compare Figures 34.3 and 34.4. In 34.4, `X4@o2ib1` never came up (rather than coming up and then going down). Consequently, `X` did not list `X4@o2ib1` in its ping response, so `C` cannot infer that `X` should be directly connected to `o2ib1`. If `C` has a route to `o2ib1` through `X`, and the hop count is not set to 1 by the sysadmin, LNet assumes that `X` has a route to `o2ib1` through some remote router node, such as `Y`. The gray part of Figure 34.4 shows the sort of configuration that LNet incorrectly assumes in this situation. Therefore, `C` will try to send messages for `o2ib1` through `X`, where they will be dropped. If the sysadmin explicitly sets `hop=1` for the route to `o2ib1` (on `C`), LNet will know that if `X` does not report an NI on `o2ib1`, that the route should be marked as down.
 
 The following router checker parameters must be set to the maximum value of the corresponding setting for this option on any client or server:
@@ -242,9 +256,11 @@ By default, the Lustre software will automatically generate CPU partitions (CPT)
 
 In Lustre 2.9 and later the default is to use one CPT per NUMA node. In earlier versions of Lustre, by default there was a single CPT if the online CPU core count was four or fewer, and additional CPTs would be created depending on the number of CPU cores, typically with 4-8 cores per CPT.
 
-{% tip() %}
+{% <tip> %}
+
 Setting `cpu_npartitions=1` will disable most of the SMP Node Affinity functionality.
-{% end %}
+
+{% </tip> %}
 
 ### CPU Partition String Patterns
 
@@ -279,15 +295,18 @@ cpu_partition_table=
 
 LND tuning allows the number of threads per CPU partition to be specified. An administrator can set the threads for both `ko2iblnd` and `ksocklnd` using the `nscheds` parameter. This adjusts the number of threads for each partition, not the overall number of threads on the LND.
 
-{% note() %}
+{% <note> %}
+
 The default number of threads for `ko2iblnd` and `ksocklnd` are automatically set and are chosen to work well across a number of typical scenarios, for systems with both high and low core counts.
-{% end %}
+
+{% </note> %}
 
 ### ko2iblnd Tuning
 
 The following table outlines the ko2iblnd module parameters to be used for tuning:
 
-{% table(widths="33,33,33") %}
+{% <table widths="33,33,33"> %}
+
 | **Module Parameter** | **Default Value** | **Description** |
 | --- | --- | --- |
 | `service` | `987` | Service number (within RDMA_PS_TCP). |
@@ -315,7 +334,111 @@ The following table outlines the ko2iblnd module parameters to be used for tunin
 | `require_privileged_port` | `0` | Require privileged port when accepting connection. |
 | `use_privileged_port` | `1` | Use privileged port when initiating connection. |
 | `wrq_sge` | `2` | Introduced in 2.10. Number scatter/gather element groups per work request. Used to deal with fragmentations which can consume double the number of work requests. |
-{% end %}
+
+{% </table> %}
+
+#### ko2iblnd Bounce Pool {#tuning-lnd-o2iblnd_bounce}
+
+On a node with two or more NUMA nodes, each HCA connects to the PCIe bus of one NUMA node. For an inbound bulk transfer, such as a Lustre read on a client, the peer writes the data with RDMA directly into the sink buffer. The sink buffer is the memory that receives the data, for example the buffer of the application. When the sink buffer is on a NUMA node that is remote from the HCA, the DMA of the HCA must cross the link between the sockets. If the HCA does not write with PCIe relaxed ordering, this path can decrease the read throughput to a small fraction of the throughput to a local buffer.
+
+The NIC-local bounce pool prevents this cross-socket DMA. The pool is a set of pages on the NUMA node of the HCA. The peer writes the data into a slot of the pool. A copy-out worker on the CPU partition (CPT) of the HCA then copies the data from the slot to the sink buffer. A cross-socket copy by the CPU costs less than a cross-socket write by the HCA. The pool is part of `ko2iblnd` only. The servers, the other Lustre layers and the wire protocol do not change. For more information about CPTs, see [libcfs Tuning](@/04-tuning/lustre-tuning.md#libcfstuning).
+
+Only inbound bulk transfers use the pool. On an LNet router, a forwarded transfer can also use the pool, when the router buffer is remote from the HCA. Outbound bulk transfers, such as a Lustre write, do not use the pool. A cross-socket read by the HCA is almost as fast as a local read, so a copy costs more than it saves. Peer-to-peer pages, such as GPU memory, do not use the pool.
+
+LNet Multi-Rail already sends a bulk request through an interface on the NUMA node of the bulk buffer, when the node has such an interface. For more information, see [LNet Software Multi-Rail](@/03-administration/l-net-multi-rail.md). Thus, the pool helps most on a node that has fewer HCAs than NUMA nodes, for example a dual-socket client with one HCA. On such a node, some sink buffers are remote from all HCAs. You can bind the memory of the application to the NUMA node of the HCA with `numactl(8)`, but then the application cannot select its own NUMA placement. The pool gives HCA-local DMA and does not limit where the application allocates its memory.
+
+To enable the pool, set `bounce_enable=1` (auto). In auto mode, `ko2iblnd` allocates a pool for an HCA only when all of these conditions are true:
+
+- The node has two or more online NUMA nodes.
+- The HCA reports its NUMA node.
+- The HCA cannot write with PCIe relaxed ordering.
+
+A transfer then uses the pool only when the sink buffer is on a NUMA node remote from the HCA. A local transfer goes directly to the sink buffer, with no copy. Thus, you can use the same setting on all nodes. The pool is allocated when the HCA is set up, at module load. When `dev_failover` moves an interface to a different HCA, `ko2iblnd` makes a new pool on the NUMA node of the new HCA.
+
+Each pool uses `bounce_pool_mb` of memory on the NUMA node of the HCA. The zeroing that `bounce_scrub` enables also costs some throughput. Set the parameters in `/etc/modprobe.d/lustre.conf`. For example:
+
+```console
+options ko2iblnd bounce_enable=1
+```
+
+The bounce pool parameters are:
+
+{% <table widths="33,33,33"> %}
+
+| **Module Parameter** | **Default Value** | **Description** |
+| --- | --- | --- |
+| `bounce_enable` | `0` | Controls the bounce pool. <br> `0` (off) disables the pool. <br> `1` (auto) allocates a pool and uses it only under the conditions given above. <br> `2` (force) allocates a pool for each HCA on all nodes, also on a node with one NUMA node. All eligible transfers use the pool. Use this value for tests. <br> Other values are not accepted. Writable at runtime. A write of `0` disables the pool immediately. A change from `0` to `1` or `2`, or from `1` to `2`, has an effect at the next HCA setup: a module load or a `dev_failover` event. |
+| `bounce_pool_mb` | `64` | Size of each bounce pool in MiB. Each configured o2ib interface gets one pool. Thus, a card with two configured interfaces gets two pools. Each slot in the pool holds one LNet MTU (1 MiB). A pool always has at least one slot. When all slots are in use, a transfer goes directly to the sink buffer. Read only. Set this parameter when the module loads. |
+| `bounce_min_nob` | `65536` | Minimum transfer size in bytes that can use the bounce pool. A smaller transfer goes directly to the sink buffer. For a small transfer, the copy and the memory registration cost more than the cross-socket DMA. Writable at runtime. |
+| `bounce_scrub` | `1` | When the value is non-zero, the pool zeroes each slot between transfers. Without this step, a peer that writes fewer bytes than it advertised can expose data from a prior transfer. Set to `0` only on a trusted fabric. A slot released while the value is `0` keeps its data. When the value changes back to non-zero, the pool zeroes each such slot before it gives the slot out again. Writable at runtime. |
+| `bounce_copyout_max_active` | `2` | Number of concurrent copy-out workers for each bounce pool. The value `1` serializes the copies. A value less than `1` has the same effect as `1`. Read only. Set this parameter when the module loads. |
+
+{% </table> %}
+
+##### ko2iblnd Bounce Pool Statistics {#tuning-lnd-o2iblnd_bounce_stats}
+
+The file `/sys/kernel/debug/lnet/o2iblnd_bounce_stats` shows the bounce pool counters. The counters include all pools on the node. To read the counters, run:
+
+```console
+# cat /sys/kernel/debug/lnet/o2iblnd_bounce_stats
+engaged 1024 exhausted 0 inflight 2 fallback 0 bytes 1073741824
+```
+
+The counters are:
+
+- `engaged` - Number of transfers that got a slot from a pool.
+- `exhausted` - Number of transfers that did not get a slot, because all slots were in use. These transfers go directly to the sink buffer. If this value increases, increase `bounce_pool_mb`.
+- `inflight` - Number of slots in use now.
+- `fallback` - Number of transfers that got a slot, but then went directly to the sink buffer after a setup failure.
+- `bytes` - Number of bytes copied out of the slots.
+
+To reset the counters, write any value to the file. The write does not reset `inflight`.
+
+```console
+# echo 0 > /sys/kernel/debug/lnet/o2iblnd_bounce_stats
+```
+
+### kkfilnd Tuning {#lndtuning-kfilnd}
+
+The kfilnd LND connects LNet to the kfabric (KFI) interface. The kernel module of this LND is `kkfilnd`. The LNet network type of this LND is `kfi`. For tuning of other LNDs, refer to [LND Tuning](@/04-tuning/lustre-tuning.md#lndtuning). For tuning of LNet, refer to [Tuning LNet Parameters](@/04-tuning/lustre-tuning.md#tuning_lnet_params).
+
+The kfilnd LND gets a transaction object for each message that it sends or receives. When a transaction must send a message, the LND also gets a message buffer of 4096 bytes. The LND gets these objects from two memory pools: the transaction memory pool and the immediate message buffer memory pool. Each pool keeps a reserve of objects. The pool allocates the reserve when the module loads.
+
+The LND gets these objects while LNet sends data for the file system. Thus, it can get them when the system is low on memory and must write dirty pages to the servers. When the kernel cannot allocate a new object, the pool gives an object from its reserve. Thus, the LND can continue to send and receive messages, and the node can release memory. When the reserve is empty, the LND waits until an object comes back to the pool.
+
+The default reserve size is `peer_credits` × number of CPTs × 2, where `peer_credits` is the `kkfilnd` module parameter (default 16). For information about CPTs, refer to [libcfs Tuning](@/04-tuning/lustre-tuning.md#libcfstuning). The default is satisfactory for most systems. Increase the reserve when the reserve is often empty under memory pressure. A larger reserve uses more memory that the system cannot use for other tasks. Each message buffer in the reserve uses 4096 bytes.
+
+The module reads the reserve size only when it loads. To change the reserve size, set the module parameter in the `/etc/modprobe.d/lustre.conf` file, then load the module again. For information about module parameters, refer to [Overview of LNet Module Parameters](@/02-installation/configuring-l-net.md#lnet_module_params). The following table outlines the `kkfilnd` module parameters for the memory pools:
+
+{% <table widths="33,33,33"> %}
+
+| **Module Parameter** | **Default Value** | **Description** |
+| --- | --- | --- |
+| `tn_reserve_min` | `-1` | Number of transaction objects in the reserve of the transaction memory pool. A value of -1 sets the reserve to `peer_credits` × number of CPTs × 2. |
+| `msg_reserve_min` | `-1` | Number of message buffers in the reserve of the immediate message buffer memory pool. A value of -1 sets the reserve to `peer_credits` × number of CPTs × 2. |
+
+{% </table> %}
+
+In the example below, each reserve holds 256 objects:
+
+```console
+options kkfilnd tn_reserve_min=256 msg_reserve_min=256
+```
+
+To see the reserve size and the number of reserve objects in use, read the `mempool_stats` file in debugfs. The `min_reserve` field gives the reserve size. The `curr_avail` field gives the number of objects in the reserve now. The `elements_allocated` field gives the number of reserve objects in use. For example:
+
+```console
+# cat /sys/kernel/debug/kfilnd/mempool_stats
+Transaction Mempool:
+  min_reserve: 64
+  curr_avail: 64
+  elements_allocated: 0
+
+Message Buffer Mempool:
+  min_reserve: 64
+  curr_avail: 64
+  elements_allocated: 0
+```
 
 ## Network Request Scheduler (NRS) Tuning {#nrstuning}
 
@@ -412,7 +535,8 @@ NRS policy state is shown in either one or two sections, depending on the PTLRPC
 
 There is a separate instance of each NRS policy on each PTLRPC service for handling regular and high-priority RPCs (if the service supports high-priority RPCs). For each policy instance, the following fields are shown:
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Field** | **Description** |
 | --- | --- |
 | `name` | The name of the policy. |
@@ -420,7 +544,8 @@ There is a separate instance of each NRS policy on each PTLRPC service for handl
 | `fallback` | Whether the policy is acting as a fallback policy or not. A fallback policy is used to handle RPCs that other enabled policies fail to handle, or do not support the handling of. The possible values are `no, yes`. Currently, only the FIFO policy can act as a fallback policy. |
 | `queued` | The number of RPCs that the policy has waiting to be serviced. |
 | `active` | The number of RPCs that the policy is currently handling. |
-{% end %}
+
+{% </table> %}
 
 To enable an NRS policy on a PTLRPC service run:
 
@@ -451,9 +576,11 @@ $ lctl set_param ost.OSS.ost_io.nrs_policies="trr reg"
 ost.OSS.ost_io.nrs_policies="trr reg"
 ```
 
-{% note() %}
+{% <note> %}
+
 When enabling an NRS policy, the policy name must be given in lower-case characters, otherwise the operation will fail with an error message.
-{% end %}
+
+{% </note> %}
 
 ### First In, First Out (FIFO) policy
 
@@ -565,9 +692,12 @@ The ORR policy has the following tunables that can be used to adjust its behavio
   ost.OSS.ost_io.nrs_orr_offset_type=hp_offset_type:physical
   ```
   By using the last method, you can also set offset type for regular and high-priority RPCs to different values, in a single command invocation.
-  {% note() %}
+  {% <note> %}
+
   Irrespective of the value of this tunable, only logical offsets can, and are used for ordering bulk write RPCs.
-  {% end %}
+
+  {% </note> %}
+
 - `ost.OSS.ost_io.nrs_orr_supported`
   The `ost.OSS.ost_io.nrs_orr_supported` tunable determines the type of RPCs that the ORR policy will handle. To read the types of supported RPCs by the ORR policy, run:
   ```console
@@ -613,7 +743,7 @@ The TRR policy is identical to the object-based round-robin (ORR) policy, apart 
 
 The TBF (Token Bucket Filter) is a Lustre NRS policy which enables Lustre services to enforce the RPC rate limit on clients/jobs for QoS (Quality of Service) purposes.
 
-{{ figure(src="/figures/TBF_policy.png", caption="The internal structure of TBF policy", alt="The internal structure of TBF policy") }}
+{{ <figure src="/figures/TBF_policy.png" caption="The internal structure of TBF policy" alt="The internal structure of TBF policy" /> }}
 
 When a RPC request arrives, TBF policy puts it to a waiting queue according to its classification. The classification of RPC requests is based on either NID or JobID of the RPC according to the configure of TBF. TBF policy maintains multiple queues in the system, one queue for each category in the classification of RPC requests. The requests waits for tokens in the FIFO queue before they have been handled so as to keep the RPC rates under the limits.
 
@@ -909,6 +1039,30 @@ To support more flexible rule conditions, the following options are added.
   ```
   This example rule means the RPC requests whose JobID is dd.0 will be processed at the rate of 100req/sec in realtime.
 
+#### TBF class cache size
+
+TBF sorts each RPC request into a class. A class is one value of the classification that the TBF rules use, for example one JobID, one NID or one UID. Each class has its own queue and its own token bucket. For the TBF policy, refer to [Token Bucket Filter (TBF) policy](@/04-tuning/lustre-tuning.md#tbftuning). For NRS, refer to [Network Request Scheduler (NRS) Tuning](@/04-tuning/lustre-tuning.md#nrstuning). For JobIDs, refer to [Lustre Jobstats](@/03-administration/lustre-monitoring.md#jobstats).
+
+When no RPC request uses a class, TBF does not delete the class immediately. TBF keeps the unused class in a least recently used (LRU) cache. When a new RPC request of that class arrives, TBF takes the class from the cache again. Thus, TBF does not make a new class for each burst of requests from the same job or client.
+
+The `ptlrpc` module parameter `tbf_jobid_cache_size` sets the maximum number of unused classes in the cache. The default is 8192. Each CPT of a service has one cache for regular requests. When the service has a high-priority request queue, it also has one cache for high-priority requests. The limit applies to each cache separately. Increase the value when many jobs or clients send requests at different times. A larger value uses more memory on the server.
+
+In Lustre 2.18 and later, the cache holds unused classes of all TBF classification types, not only JobID classes. When TBF adds a class to a cache and the cache then holds more classes than this value, TBF deletes the least recently used classes. TBF stops when the cache holds 3/4 of this value. A new value has an effect the next time TBF adds a class to a cache. TBF does not delete classes when you only change the value.
+
+To set the value when the module loads, add this line to a file in the `/etc/modprobe.d` directory:
+
+```console
+options ptlrpc tbf_jobid_cache_size=16384
+```
+
+To read or change the value while the module is loaded, use the `/sys/module/ptlrpc/parameters/tbf_jobid_cache_size` file:
+
+```console
+# cat /sys/module/ptlrpc/parameters/tbf_jobid_cache_size
+8192
+# echo 16384 > /sys/module/ptlrpc/parameters/tbf_jobid_cache_size
+```
+
 ### Delay policy {#delaytuning}
 
 The NRS Delay policy seeks to perturb the timing of request processing at the PtlRPC layer, with the goal of simulating high server load, and finding and exposing timing related problems. When this policy is active, upon arrival of a request the policy will calculate an offset, within a defined, user-configurable range, from the request arrival time, to determine a time after which the request should be handled. The request is then stored using the cfs_binheap implementation, which sorts the request according to the assigned start time. Requests are removed from the binheap for handling once their start time has been passed.
@@ -1043,7 +1197,8 @@ lfs ladvise [--advice|-a ADVICE ] [--background|-b]
 file ...
 ```
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `-a`, `--advice=` `ADVICE` | Give advice or hint of type `ADVICE`. Advice types are: <br> `willread` to prefetch data into server cache <br> `dontneed` to cleanup data cache on server <br> `lockahead` Request an LDLM extent lock of the given mode on the given byte range <br> `noexpand` Disable extent lock expansion behavior for I/O to this file descriptor |
@@ -1052,7 +1207,8 @@ file ...
 | `-e`, `--end=` `END_OFFSET` | File range ends at (not including) `END_OFFSET`. This option may not be specified at the same time as the `-l` option. |
 | `-l`, `--length=` `LENGTH` | File range has length of `LENGTH`. This option may not be specified at the same time as the `-e` option. |
 | `-m`, `--mode=` `MODE` | Lockahead request mode `{READ,WRITE}`. Request a lock with this mode. |
-{% end %}
+
+{% </table> %}
 
 Typically, `lfs ladvise` forwards the advice to Lustre servers without guaranteeing when and what servers will react to the advice. Actions may or may not triggered when the advices are recieved, depending on the type of the advice, as well as the real-time decision of the affected server-side components.
 
@@ -1100,9 +1256,11 @@ At client connection time, clients will negotiate with servers what the maximum 
 
 The parameter `brw_size` is used on the OST to tell the client the maximum (preferred) IO size. All clients that talk to this target should never send an RPC greater than this size. Clients can individually set a smaller RPC size limit via the `osc.*.max_pages_per_rpc` tunable.
 
-{% note() %}
+{% <note> %}
+
 The smallest `brw_size` that can be set for ZFS OSTs is the `recordsize` of that dataset. This ensures that the client can always write a full ZFS file block if it has enough dirty data, and does not otherwise force it to do read- modify-write operations for every RPC.
-{% end %}
+
+{% </note> %}
 
 ### Usage
 
@@ -1130,9 +1288,11 @@ To persistently make this change, the following command should be run:
 client$ lctl set_param -P obdfilter.fsname-OST*.osc.max_pages_per_rpc=16M
 ```
 
-{% caution() %}
+{% <caution> %}
+
 The `brw_size` of an OST can be changed on the fly. However, clients have to be remounted to renegotiate the new maximum RPC size.
-{% end %}
+
+{% </caution> %}
 
 ## Improving Lustre I/O Performance for Small Files {#tuning_IO_small_files}
 

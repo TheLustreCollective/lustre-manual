@@ -77,9 +77,11 @@ The procedures below may be useful to administrators or developers debugging a L
 
 Lustre debug messages are categorized by originating subsystem, message type, and location in the source code. For a list of subsystems and message types, see [lctl](@/06-reference/system-configuration-utilities.md#lctl).
 
-{% note() %}
+{% <note> %}
+
 For a current list of subsystems and debug message types, see `libcfs/include/libcfs/libcfs_debug.h` in the Lustre software tree
-{% end %}
+
+{% </note> %}
 
 The elements of a Lustre debug message are described in [Format of Lustre Debug Messages](@/05-troubleshooting/lustre-debugging.md#lustre_msg_format) Format of Lustre Debug Messages.
 
@@ -91,7 +93,8 @@ Each Lustre debug message has the tag of the subsystem it originated in, the mes
   mdc, mds, osc, ost, obdclass, obdfilter, llite, ptlrpc, portals, lnd, ldlm, lov
 
 - Debug Types:
-- {% table(widths="50,50") %}
+- {% <table widths="50,50"> %}
+
   | **Types** | **Description** |
   | --- | --- |
   | **trace** | Function entry/exit markers |
@@ -124,13 +127,15 @@ Each Lustre debug message has the tag of the subsystem it originated in, the mes
   | **sec** | Security, Kerberos, Shared Secret Key handling |
   | **snapshot** | Filesystem snapshot management |
   | **vfstrace** | Kernel VFS interface operations |
-  {% end %}
+
+  {% </table> %}
 
 #### Format of Lustre Debug Messages {#lustre_msg_format}
 
 The Lustre software uses the `CDEBUG()` and `CERROR()` macros to print the debug or error messages. To print the message, the `CDEBUG()` macro uses the function `libcfs_debug_msg()` (`libcfs/libcfs/tracefile.c`). The message format is described below, along with an example.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Description** | **Parameter** |
 | --- | --- |
 | **subsystem** | 800000 |
@@ -142,7 +147,8 @@ The Lustre software uses the `CDEBUG()` and `CERROR()` macros to print the debug
 | **host pid (UML only) or zero** | 31070 |
 | **(file:line #:function_name())** | (obd_mount.c:2089:lustre_fill_super()) |
 | **debug message** | kmalloced '*obj': 24 at a375571c (tot 17447717) |
-{% end %}
+
+{% </table> %}
 
 #### Lustre Debug Messages Buffer
 
@@ -164,9 +170,11 @@ You can use `lctl` to:
   lctl > filter subsystem_name|debug_type
   ```
 
-{% note() %}
+{% <note> %}
+
 When `lctl` filters, it removes unwanted lines from the displayed output. This does not affect the contents of the debug log in the kernel's memory. As a result, you can print the log many times with different filtering levels without worrying about losing data.
-{% end %}
+
+{% </note> %}
 
 - Show debug messages belonging to certain subsystem or type:
   ```console
@@ -196,9 +204,11 @@ When `lctl` filters, it removes unwanted lines from the displayed output. This d
   lctl > clear
   ```
 
-{% note() %}
+{% <note> %}
+
 Debug messages displayed with `lctl` are also subject to the kernel debug masks; the filters are additive.
-{% end %}
+
+{% </note> %}
 
 #### Sample `lctl` Run
 
@@ -468,7 +478,8 @@ To use these macros, you will need to set the `DEBUG_SUBSYSTEM` variable at the 
 
 A list of available macros with descriptions is provided in the table below.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Macro** | **Description** |
 | --- | --- |
 | **`LBUG()`** | A panic-style assertion in the kernel which causes the Lustre file system to dump its circular log to the `/tmp/lustre-log` file. This file can be retrieved after a reboot. `LBUG()` freezes the thread to allow capture of the panic stack. A system reboot is needed to clear the thread. |
@@ -492,7 +503,8 @@ A list of available macros with descriptions is provided in the table below.
 | **`OBD_FAIL_RAND`** | A flag set on a `fail_loc` breakpoint to cause `OBD_FAIL_CHECK()` to fail randomly; on average every (1 / fail_val) times. |
 | **`OBD_FAIL_SKIP`** | A flag set on a `fail_loc` breakpoint to cause `OBD_FAIL_CHECK()` to succeed `fail_val` times, and then fail permanently or once with `OBD_FAIL_ONCE`. |
 | **`OBD_FAIL_SOME`** | A flag set on `fail_loc` breakpoint to cause `OBD_FAIL_CHECK` to fail `fail_val` times, and then succeed. |
-{% end %}
+
+{% </table> %}
 
 ### Accessing the `ptlrpc` Request History
 
@@ -523,7 +535,8 @@ Requests in the history include "live" requests that are currently being handled
 sequence:target_NID:client_NID:cliet_xid:request_length:rpc_phase service_specific_data
 ```
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter** | **Description** |
 | --- | --- |
 | **`seq`** | Request sequence number |
@@ -533,7 +546,8 @@ sequence:target_NID:client_NID:cliet_xid:request_length:rpc_phase service_specif
 | **`length`** | Size of the request message |
 | **`phase`** | - New (waiting to be handled or could not be unpacked) - Interpret (unpacked or being handled) - Complete (handled) |
 | **`svc specific`** | Service-specific request printout. Currently, the only service that does this is the OST (which prints the opcode if the message has been unpacked successfully |
-{% end %}
+
+{% </table> %}
 
 ### Finding Memory Leaks Using `leak_finder.pl`
 
@@ -549,9 +563,9 @@ Then complete the following steps:
 
 1. Dump the log into a user-specified log file using lctl (see [Using the lctl Tool to View Debug Messages](@/05-troubleshooting/lustre-debugging.md#using_lctl_tool)).
 2. Run the leak finder on the newly-created log dump:
-  ```console
-  perl leak_finder.pl ascii-logname
-  ```
+   ```console
+   perl leak_finder.pl ascii-logname
+   ```
 
 The output is:
 

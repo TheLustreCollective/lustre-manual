@@ -79,9 +79,11 @@ Before the LNet modules can be removed, LNet references must be removed. In gene
 lctl network unconfigure
 ```
 
-{% note() %}
+{% <note> %}
+
 Attempting to remove Lustre modules prior to stopping the network may result in a crash or an LNet hang. If this occurs, the node must be rebooted (in most cases). Make sure that the Lustre network and Lustre file system are stopped prior to unloading the modules. Be extremely careful using `rmmod -f`.
-{% end %}
+
+{% </note> %}
 
 To unconfigure the LNet network, run:
 
@@ -89,11 +91,13 @@ To unconfigure the LNet network, run:
 modprobe -r lnd_and_lnet_modules
 ```
 
-{% note() %}
+{% <note> %}
+
 To remove all Lustre modules, run:
 
 `$ lustre_rmmod`
-{% end %}
+
+{% </note> %}
 
 ## Hardware Based Multi-Rail Configurations with LNet {#multi_rail_configuration_lnet}
 
@@ -115,48 +119,48 @@ A Lustre file system contains OSSs with two InfiniBand HCAs. Lustre clients have
 To configure LNet for load balancing on clients and servers:
 
 1. Set the `lustre.conf` options.
-  Depending on your configuration, set `lustre.conf` options as follows:
-  - Dual HCA OSS server
-  ```console
-  options lnet networks="o2ib0(ib0),o2ib1(ib1)"
-  ```
-  - Client with the odd IP address
-  ```console
-  options lnet ip2nets="o2ib0(ib0) 192.168.10.[103-253/2]"
-  ```
-  - Client with the even IP address
-  ```console
-  options lnet ip2nets="o2ib1(ib0) 192.168.10.[102-254/2]"
-  ```
+   Depending on your configuration, set `lustre.conf` options as follows:
+   - Dual HCA OSS server
+   ```console
+   options lnet networks="o2ib0(ib0),o2ib1(ib1)"
+   ```
+   - Client with the odd IP address
+   ```console
+   options lnet ip2nets="o2ib0(ib0) 192.168.10.[103-253/2]"
+   ```
+   - Client with the even IP address
+   ```console
+   options lnet ip2nets="o2ib1(ib0) 192.168.10.[102-254/2]"
+   ```
 2. Run the modprobe lnet command and create a combined MGS/MDT file system.
-  The following commands create an MGS/MDT or OST file system and mount the targets on the servers.
-  ```console
-  modprobe lnet
-  # mkfs.lustre --fsname lustre --mgs --mdt /dev/mdt_device
-  # mkdir -p /mount_point
-  # mount -t lustre /dev/mdt_device /mount_point
-  ```
-  For example:
-  ```console
-  modprobe lnet
-  mds# mkfs.lustre --fsname lustre --mdt --mgs /dev/sda
-  mds# mkdir -p /mnt/test/mdt
-  mds# mount -t lustre /dev/sda /mnt/test/mdt
-  mds# mount -t lustre mgs@o2ib0:/lustre /mnt/mdt
-  oss# mkfs.lustre --fsname lustre --mgsnode=mds@o2ib0 --ost --index=0 /dev/sda
-  oss# mkdir -p /mnt/test/mdt
-  oss# mount -t lustre /dev/sda /mnt/test/ost
-  oss# mount -t lustre mgs@o2ib0:/lustre /mnt/ost0
-  ```
+   The following commands create an MGS/MDT or OST file system and mount the targets on the servers.
+   ```console
+   modprobe lnet
+   # mkfs.lustre --fsname lustre --mgs --mdt /dev/mdt_device
+   # mkdir -p /mount_point
+   # mount -t lustre /dev/mdt_device /mount_point
+   ```
+   For example:
+   ```console
+   modprobe lnet
+   mds# mkfs.lustre --fsname lustre --mdt --mgs /dev/sda
+   mds# mkdir -p /mnt/test/mdt
+   mds# mount -t lustre /dev/sda /mnt/test/mdt
+   mds# mount -t lustre mgs@o2ib0:/lustre /mnt/mdt
+   oss# mkfs.lustre --fsname lustre --mgsnode=mds@o2ib0 --ost --index=0 /dev/sda
+   oss# mkdir -p /mnt/test/mdt
+   oss# mount -t lustre /dev/sda /mnt/test/ost
+   oss# mount -t lustre mgs@o2ib0:/lustre /mnt/ost0
+   ```
 3. Mount the clients.
-  ```console
-  client# mount -t lustre mgs_node:/fsname /mount_point
-  ```
-  This example shows an IB client being mounted.
-  ```console
-  client# mount -t lustre
-  192.168.10.101@o2ib0,192.168.10.102@o2ib1:/mds/client /mnt/lustre
-  ```
+   ```console
+   client# mount -t lustre mgs_node:/fsname /mount_point
+   ```
+   This example shows an IB client being mounted.
+   ```console
+   client# mount -t lustre
+   192.168.10.101@o2ib0,192.168.10.102@o2ib1:/mds/client /mnt/lustre
+   ```
 
 As an example, consider a two-rail IB cluster running the OFED stack with these IPoIB address assignments.
 

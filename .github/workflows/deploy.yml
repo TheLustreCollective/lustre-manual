@@ -37,7 +37,7 @@ jobs:
       - name: Build Zola and upload Pages artifact
         uses: getzola/github-pages@v1
         with:
-          zola_version: "v0.22.1"
+          zola_version: "v0.23.6"
 
   deploy:
     runs-on: ubuntu-latest

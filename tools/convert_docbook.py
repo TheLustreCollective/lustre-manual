@@ -229,6 +229,27 @@ def get_text_content(elem):
     return ''.join(parts)
 
 
+# A line that ends a Tera component: `{% </note> %}` or `{{ <figure ... /> }}`.
+COMPONENT_END_RE = re.compile(r'^\s*(\{%\s*</\w+>\s*%\}|\{\{\s*<\w+\b.*/>\s*\}\})\s*$')
+
+
+def separate_components(md):
+    """Ensure a blank line follows every component.
+
+    Zola renders components to HTML *before* Markdown parsing, and a CommonMark
+    HTML block runs until the next blank line, so text directly after a
+    component would otherwise be emitted as raw (unrendered) Markdown.
+    """
+    lines = md.split('\n')
+    out = []
+    for i, line in enumerate(lines):
+        out.append(line)
+        if (COMPONENT_END_RE.match(line) and i + 1 < len(lines)
+                and lines[i + 1].strip()):
+            out.append('')
+    return '\n'.join(out)
+
+
 class DocBookConverter:
     def __init__(self, xref_map):
         self.xref_map = xref_map
@@ -236,6 +257,9 @@ class DocBookConverter:
 
     def convert_file(self, xml_path):
         """Convert a DocBook XML file to Markdown."""
+        return separate_components(self._convert_file(xml_path))
+
+    def _convert_file(self, xml_path):
         tree = etree.parse(str(xml_path))
         root = tree.getroot()
         local = etree.QName(root.tag).localname
@@ -711,15 +735,20 @@ class DocBookConverter:
         for i, child in enumerate(elem, 1):
             local = local_name(child)
             if local == 'listitem':
-                item_text = self.convert_listitem(child)
-                items.append(f'{i}. {item_text}')
+                marker = f'{i}. '
+                item_text = self.convert_listitem(child, indent=' ' * len(marker))
+                items.append(f'{marker}{item_text}')
             elif local == 'title':
                 title = self.convert_inline_text(child).strip()
                 items.append(f'**{title}**\n')
         return '\n'.join(items)
 
-    def convert_listitem(self, elem):
-        """Convert a list item, handling multiple paragraphs."""
+    def convert_listitem(self, elem, indent='  '):
+        """Convert a list item, handling multiple paragraphs.
+
+        Continuation lines are indented to the item's content column
+        (the width of its list marker) so they stay inside the item.
+        """
         parts = []
         first = True
         for child in elem:
@@ -731,7 +760,7 @@ class DocBookConverter:
                     lines = result.split('\n')
                     if len(lines) > 1:
                         first_line = lines[0]
-                        rest_lines = '\n'.join('  ' + line if line else ''
+                        rest_lines = '\n'.join(indent + line if line else ''
                                                for line in lines[1:])
                         parts.append(first_line + '\n' + rest_lines)
                     else:
@@ -739,7 +768,7 @@ class DocBookConverter:
                     first = False
                 else:
                     # Indent continuation paragraphs
-                    indented = '\n'.join('  ' + line if line else ''
+                    indented = '\n'.join(indent + line if line else ''
                                         for line in result.split('\n'))
                     parts.append(indented)
         return '\n'.join(parts)
@@ -866,7 +895,7 @@ class DocBookConverter:
         return self._convert_admonition(elem, 'tip')
 
     def _convert_admonition(self, elem, kind):
-        """Convert an admonition element to a shortcode."""
+        """Convert an admonition element to a Tera component block."""
         parts = []
         for child in elem:
             local = local_name(child)
@@ -880,7 +909,9 @@ class DocBookConverter:
                     parts.append(result)
 
         content = '\n\n'.join(filter(None, parts))
-        return f'{{% {kind}() %}}\n{content}\n{{% end %}}'
+        # Blank lines around the body let Zola parse it as Markdown
+        # (see templates/components.html).
+        return f'{{% <{kind}> %}}\n\n{content}\n\n{{% </{kind}> %}}'
 
     def convert_table(self, elem):
         """Convert a formal table to Markdown."""
@@ -943,10 +974,10 @@ class DocBookConverter:
 
         table_md = '\n'.join(lines)
 
-        # Wrap in table shortcode if colwidths are present
+        # Wrap in table component if colwidths are present
         widths_str = self._colwidths_to_percentages(colwidths)
         if widths_str:
-            return f'{{% table(widths="{widths_str}") %}}\n{table_md}\n{{% end %}}'
+            return f'{{% <table widths="{widths_str}"> %}}\n\n{table_md}\n\n{{% </table> %}}'
 
         return table_md
 
@@ -1052,8 +1083,8 @@ class DocBookConverter:
         # Normalize table cell content (must be single-line for markdown tables)
         cleaned = []
         for p in parts:
-            # Replace shortcode admonitions with inline text for table cells
-            p = re.sub(r'\{%\s*(\w+)\(\)\s*%\}\s*(.*?)\s*\{%\s*end\s*%\}',
+            # Replace admonition components with inline text for table cells
+            p = re.sub(r'\{%\s*<(\w+)>\s*%\}\s*(.*?)\s*\{%\s*</\1>\s*%\}',
                         lambda m: f'{m.group(1).title()}: {m.group(2).strip()}',
                         p, flags=re.DOTALL)
             # Replace fenced code blocks with inline code
@@ -1066,7 +1097,7 @@ class DocBookConverter:
         return ' <br> '.join(cleaned)
 
     def convert_figure(self, elem):
-        """Convert a figure to a shortcode."""
+        """Convert a figure to a Tera component."""
         xml_id = elem.get('{http://www.w3.org/XML/1998/namespace}id', '')
         title = ''
         src = ''
@@ -1083,7 +1114,7 @@ class DocBookConverter:
             src = re.sub(r'^\.?/?figures/', '/figures/', src)
             anchor = f'<a id="{sanitize_id(xml_id)}"></a>\n' if xml_id else ''
             alt = title or ''
-            return f'{anchor}{{{{ figure(src="{src}", caption="{title}", alt="{alt}") }}}}'
+            return f'{anchor}{{{{ <figure src="{src}" caption="{title}" alt="{alt}" /> }}}}'
         return ''
 
     def convert_mediaobject(self, elem):
@@ -1091,7 +1122,7 @@ class DocBookConverter:
         src = self._get_image_src(elem)
         if src:
             src = re.sub(r'^\.?/?figures/', '/figures/', src)
-            return f'{{{{ figure(src="{src}", caption="", alt="") }}}}'
+            return f'{{{{ <figure src="{src}" /> }}}}'
         return ''
 
     def convert_mediaobject_inline(self, elem):

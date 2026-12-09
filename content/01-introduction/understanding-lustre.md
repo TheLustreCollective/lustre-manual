@@ -30,7 +30,8 @@ A Lustre installation can be scaled up or down with respect to the number of cli
 [Lustre File System Scalability and Performance](@/01-introduction/understanding-lustre.md#understandinglustre-tab1) shows some of the scalability and performance characteristics of a Lustre file system. For a full list of Lustre file and filesystem limits see [File and file system limits](@/02-installation/setting-up-lustre-system.md#settinguplustresystem-tab2).
 
 <a id="understandinglustre-tab1"></a>
-{% table(widths="17,33,50") %}
+{% <table widths="17,33,50"> %}
+
 | **Feature** | **Current Practical Range** | **Known Production Usage** |
 | --- | --- | --- |
 | **Client Scalability** | 10-100000 | 50000+ clients, several in the 10000 to 20000 range |
@@ -40,7 +41,9 @@ A Lustre installation can be scaled up or down with respect to the number of cli
 | **MDS Scalability** | *Single MDS:* <br> 1-4 MDTs per MDS <br> *Single MDT:* <br> 4 billion files, 16TiB per MDT (ldiskfs) <br> 64 billion files, 64TiB per MDT (ZFS) <br> *MDS count:* <br> 256 MDSs, up to 256 MDTs | *Single MDS:* <br> 4 billion files <br> *MDS count:* <br> 56 MDS with 56 4TiB MDTs <br> 90 billion files |
 | **MDS Performance** | 1M/s create operations <br> 2M/s stat operations | 100k/s create operations, <br> 200k/s metadata stat operations |
 | **File system Scalability** | *Single File:* <br> 32 PiB max file size (ldiskfs) <br> 2^63 bytes (ZFS) <br> *Aggregate:* <br> 2048 PiB space, 1 trillion files | *Single File:* <br> multi-TiB max file size <br> *Aggregate:* <br> 700 PiB space, 90 billion files |
-{% end %}
+
+{% </table> %}
+
 *Lustre File System Scalability and Performance*
 
 Other Lustre software features are:
@@ -72,7 +75,7 @@ An installation of the Lustre software includes a management server (MGS) and on
 A basic configuration of Lustre file system components is shown in [Lustre file system components in a basic cluster](@/01-introduction/understanding-lustre.md#understandinglustre-fig-cluster).
 
 <a id="understandinglustre-fig-cluster"></a>
-{{ figure(src="/figures/Basic_Cluster.png", caption="Lustre file system components in a basic cluster", alt="Lustre file system components in a basic cluster") }}
+{{ <figure src="/figures/Basic_Cluster.png" caption="Lustre file system components in a basic cluster" alt="Lustre file system components in a basic cluster" /> }}
 
 ### Management Server (MGS)
 
@@ -101,13 +104,16 @@ A logical metadata volume (LMV) aggregates the MDCs to provide transparent acces
 [Storage and hardware requirements for Lustre file system components](@/01-introduction/understanding-lustre.md#understandinglustre-tab-storagerequire)provides the requirements for attached storage for each Lustre file system component and describes desirable characteristics of the hardware used.
 
 <a id="understandinglustre-tab-storagerequire"></a>
-{% table(widths="14,43,43") %}
+{% <table widths="14,43,43"> %}
+
 |  | **Required attached storage** | **Desirable hardware characteristics** |
 | --- | --- | --- |
 | **MDSs** | 1-2% of file system capacity | Adequate CPU power, plenty of memory, fast disk storage. |
 | **OSSs** | 1-128 TiB per OST, 1-8 OSTs per OSS | Good bus bandwidth. Recommended that storage be balanced evenly across OSSs and matched to network bandwidth. |
 | **Clients** | No local storage needed | Low latency, high bandwidth network. |
-{% end %}
+
+{% </table> %}
+
 *Storage and hardware requirements for Lustre file system
         components*
 
@@ -122,7 +128,7 @@ Lustre Networking (LNet) is a custom networking API that provides the communicat
 At scale, a Lustre file system cluster can include hundreds of OSSs and thousands of clients (see [Lustre cluster at scale](@/01-introduction/understanding-lustre.md#understandinglustre-fig-lustrescale)). More than one type of network can be used in a Lustre cluster. Shared storage between OSSs enables failover capability. For more details about OSS failover, see [Understanding Failover in a Lustre File System](@/01-introduction/understanding-failover.md).
 
 <a id="understandinglustre-fig-lustrescale"></a>
-{{ figure(src="/figures/Scaled_Cluster.png", caption="Lustre cluster at scale", alt="Lustre cluster at scale") }}
+{{ <figure src="/figures/Scaled_Cluster.png" caption="Lustre cluster at scale" alt="Lustre cluster at scale" /> }}
 
 ## Lustre File System Storage and I/O {#understandinglustre-storageio}
 
@@ -136,12 +142,12 @@ The LFSCK file system consistency checking tool provides functionality that enab
 Information about where file data is located on the OST(s) is stored as an extended attribute called layout EA in an MDT object identified by the FID for the file (see [Layout EA on MDT pointing to file data on OSTs](@/01-introduction/understanding-lustre.md#Fig1-3_LayoutEAonMDT)). If the file is a regular file (not a directory or symbol link), the MDT object points to 1-to-N OST object(s) on the OST(s) that contain the file data. If the MDT file points to one object, all the file data is stored in that object. If the MDT file points to more than one object, the file data is *striped* across the objects using RAID 0, and each object is stored on a different OST. (For more information about how striping is implemented in a Lustre file system, see [Lustre File System and Striping](@/01-introduction/understanding-lustre.md#lustre_striping).
 
 <a id="Fig1-3_LayoutEAonMDT"></a>
-{{ figure(src="/figures/Metadata_File.png", caption="Layout EA on MDT pointing to file data on OSTs", alt="Layout EA on MDT pointing to file data on OSTs") }}
+{{ <figure src="/figures/Metadata_File.png" caption="Layout EA on MDT pointing to file data on OSTs" alt="Layout EA on MDT pointing to file data on OSTs" /> }}
 
 When a client wants to read from or write to a file, it first fetches the layout EA from the MDT object for the file. The client then uses this information to perform I/O on the file, directly interacting with the OSS nodes where the objects are stored. This process is illustrated in [Lustre client requesting file data](@/01-introduction/understanding-lustre.md#Fig1-4_ClientReqstgData) .
 
 <a id="Fig1-4_ClientReqstgData"></a>
-{{ figure(src="/figures/File_Write.png", caption="Lustre client requesting file data", alt="Lustre client requesting file data") }}
+{{ <figure src="/figures/File_Write.png" caption="Lustre client requesting file data" alt="Lustre client requesting file data" /> }}
 
 The available bandwidth of a Lustre file system is determined as follows:
 
@@ -167,15 +173,17 @@ Default values for `stripe_count` and `stripe_size` are set for the file system.
 No space is reserved on the OST for unwritten data. File A in [File striping on a Lustre file system](@/01-introduction/understanding-lustre.md#understandinglustre-fig-filestripe).
 
 <a id="understandinglustre-fig-filestripe"></a>
-{{ figure(src="/figures/File_Striping.png", caption="File striping on a
-        Lustre file system", alt="File striping on a
-        Lustre file system") }}
+{{ <figure src="/figures/File_Striping.png" caption="File striping on a
+        Lustre file system" alt="File striping on a
+        Lustre file system" /> }}
 
 The maximum file size is not limited by the size of a single target. In a Lustre file system, files can be striped across multiple objects (up to 2000), and each object can be up to 16 TiB in size with ldiskfs, or up to 256PiB with ZFS. This leads to a maximum file size of 31.25 PiB for ldiskfs or 8EiB with ZFS. Note that a Lustre file system can support files up to 2^63 bytes (8EiB), limited only by the space available on the OSTs.
 
-{% note() %}
+{% <note> %}
+
 ldiskfs filesystems without the `ea_inode` feature limit the maximum stripe count for a single file to 160 OSTs.
-{% end %}
+
+{% </note> %}
 
 Although a single file can only be striped over 2000 objects, Lustre file systems can have thousands of OSTs. The I/O bandwidth to access a single file is the aggregated I/O bandwidth to the objects in a file, which can be as much as a bandwidth of up to 2000 servers. On systems with more than 2000 OSTs, clients can do I/O using multiple files to utilize the full file system bandwidth.
 

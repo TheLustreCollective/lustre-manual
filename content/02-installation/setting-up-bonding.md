@@ -12,9 +12,11 @@ This chapter describes how to use multiple network interfaces in parallel to inc
 - [Configuring a Lustre File System with Bonding](@/02-installation/setting-up-bonding.md#configuring_lustre_with_bonding)
 - [Bonding References](@/02-installation/setting-up-bonding.md#bonding_references)
 
-{% note() %}
+{% <note> %}
+
 Using network interface bonding is optional.
-{% end %}
+
+{% </note> %}
 
 ## Network Interface Bonding Overview {#network_interface_bonding_overview}
 
@@ -105,118 +107,121 @@ For a busy network, increase the timeout.
 To set up bonding:
 
 1. Create a virtual 'bond' interface by creating a configuration file:
-  ```console
-  # vi /etc/sysconfig/network-scripts/ifcfg-bond0
-  ```
+   ```console
+   # vi /etc/sysconfig/network-scripts/ifcfg-bond0
+   ```
 2. Append the following lines to the file.
-  ```console
-  DEVICE=bond0
-  IPADDR=192.168.10.79 # Use the free IP Address of your network
-  NETWORK=192.168.10.0
-  NETMASK=255.255.255.0
-  USERCTL=no
-  BOOTPROTO=none
-  ONBOOT=yes
-  ```
+   ```console
+   DEVICE=bond0
+   IPADDR=192.168.10.79 # Use the free IP Address of your network
+   NETWORK=192.168.10.0
+   NETMASK=255.255.255.0
+   USERCTL=no
+   BOOTPROTO=none
+   ONBOOT=yes
+   ```
 3. Attach one or more slave interfaces to the bond interface. Modify the eth0 and eth1 configuration files (using a VI text editor).
-  1. Use the VI text editor to open the eth0 configuration file.
-    ```console
-    # vi /etc/sysconfig/network-scripts/ifcfg-eth0
-    ```
-  2. Modify/append the eth0 file as follows:
-    ```console
-    DEVICE=eth0
-    USERCTL=no
-    ONBOOT=yes
-    MASTER=bond0
-    SLAVE=yes
-    BOOTPROTO=none
-    ```
-  3. Use the VI text editor to open the eth1 configuration file.
-    ```console
-    # vi /etc/sysconfig/network-scripts/ifcfg-eth1
-    ```
-  4. Modify/append the eth1 file as follows:
-    ```console
-    DEVICE=eth1
-    USERCTL=no
-    ONBOOT=yes
-    MASTER=bond0
-    SLAVE=yes
-    BOOTPROTO=none
-    ```
+   1. Use the VI text editor to open the eth0 configuration file.
+      ```console
+      # vi /etc/sysconfig/network-scripts/ifcfg-eth0
+      ```
+   2. Modify/append the eth0 file as follows:
+      ```console
+      DEVICE=eth0
+      USERCTL=no
+      ONBOOT=yes
+      MASTER=bond0
+      SLAVE=yes
+      BOOTPROTO=none
+      ```
+   3. Use the VI text editor to open the eth1 configuration file.
+      ```console
+      # vi /etc/sysconfig/network-scripts/ifcfg-eth1
+      ```
+   4. Modify/append the eth1 file as follows:
+      ```console
+      DEVICE=eth1
+      USERCTL=no
+      ONBOOT=yes
+      MASTER=bond0
+      SLAVE=yes
+      BOOTPROTO=none
+      ```
 4. Set up the bond interface and its options in `/etc/modprobe.d/bond.conf`. Start the slave interfaces by your normal network method.
-  ```console
-  # vi /etc/modprobe.d/bond.conf
-  ```
-  1. Append the following lines to the file.
-    ```console
-    alias bond0 bonding
-    options bond0 mode=balance-alb miimon=100
-    ```
-  2. Load the bonding module.
-    ```console
-    # modprobe bonding
-    # ifconfig bond0 up
-    # ifenslave bond0 eth0 eth1
-    ```
+   ```console
+   # vi /etc/modprobe.d/bond.conf
+   ```
+   1. Append the following lines to the file.
+      ```console
+      alias bond0 bonding
+      options bond0 mode=balance-alb miimon=100
+      ```
+   2. Load the bonding module.
+      ```console
+      # modprobe bonding
+      # ifconfig bond0 up
+      # ifenslave bond0 eth0 eth1
+      ```
 5. Start/restart the slave interfaces (using your normal network method).
-  {% note() %}
-  You must `modprobe` the bonding module for each bonded interface. If you wish to create bond0 and bond1, two entries in `bond.conf` file are required.
-  {% end %}
-  The examples below are from systems running Red Hat Enterprise Linux. For setup use: `/etc/sysconfig/networking-scripts/ifcfg-*` The website referenced below includes detailed instructions for other configuration methods, instructions to use DHCP with bonding, and other setup details. We strongly recommend you use this website.
-  [http://www.linuxfoundation.org/networking/bonding](https://wiki.linuxfoundation.org/networking/bonding)
+   {% <note> %}
+
+   You must `modprobe` the bonding module for each bonded interface. If you wish to create bond0 and bond1, two entries in `bond.conf` file are required.
+
+   {% </note> %}
+
+   The examples below are from systems running Red Hat Enterprise Linux. For setup use: `/etc/sysconfig/networking-scripts/ifcfg-*` The website referenced below includes detailed instructions for other configuration methods, instructions to use DHCP with bonding, and other setup details. We strongly recommend you use this website.
+   [http://www.linuxfoundation.org/networking/bonding](https://wiki.linuxfoundation.org/networking/bonding)
 6. Check /proc/net/bonding to determine status on bonding. There should be a file there for each bond interface.
-  ```console
-  # cat /proc/net/bonding/bond0
-  Ethernet Channel Bonding Driver: v3.0.3 (March 23, 2006)
+   ```console
+   # cat /proc/net/bonding/bond0
+   Ethernet Channel Bonding Driver: v3.0.3 (March 23, 2006)
 
-  Bonding Mode: load balancing (round-robin)
-  MII Status: up
-  MII Polling Interval (ms): 0
-  Up Delay (ms): 0
-  Down Delay (ms): 0
+   Bonding Mode: load balancing (round-robin)
+   MII Status: up
+   MII Polling Interval (ms): 0
+   Up Delay (ms): 0
+   Down Delay (ms): 0
 
-  Slave Interface: eth0
-  MII Status: up
-  Link Failure Count: 0
-  Permanent HW addr: 4c:00:10:ac:61:e0
+   Slave Interface: eth0
+   MII Status: up
+   Link Failure Count: 0
+   Permanent HW addr: 4c:00:10:ac:61:e0
 
-  Slave Interface: eth1
-  MII Status: up
-  Link Failure Count: 0
-  Permanent HW addr: 00:14:2a:7c:40:1d
-  ```
+   Slave Interface: eth1
+   MII Status: up
+   Link Failure Count: 0
+   Permanent HW addr: 00:14:2a:7c:40:1d
+   ```
 7. Use ethtool or ifconfig to check the interface state. ifconfig lists the first bonded interface as 'bond0.'
-  ```console
-  ifconfig
-  bond0      Link encap:Ethernet  HWaddr 4C:00:10:AC:61:E0
-     inet addr:192.168.10.79  Bcast:192.168.10.255 \     Mask:255.255.255.0
-     inet6 addr: fe80::4e00:10ff:feac:61e0/64 Scope:Link
-     UP BROADCAST RUNNING MASTER MULTICAST  MTU:1500 Metric:1
-     RX packets:3091 errors:0 dropped:0 overruns:0 frame:0
-     TX packets:880 errors:0 dropped:0 overruns:0 carrier:0
-     collisions:0 txqueuelen:0
-     RX bytes:314203 (306.8 KiB)  TX bytes:129834 (126.7 KiB)
+   ```console
+   ifconfig
+   bond0      Link encap:Ethernet  HWaddr 4C:00:10:AC:61:E0
+      inet addr:192.168.10.79  Bcast:192.168.10.255 \     Mask:255.255.255.0
+      inet6 addr: fe80::4e00:10ff:feac:61e0/64 Scope:Link
+      UP BROADCAST RUNNING MASTER MULTICAST  MTU:1500 Metric:1
+      RX packets:3091 errors:0 dropped:0 overruns:0 frame:0
+      TX packets:880 errors:0 dropped:0 overruns:0 carrier:0
+      collisions:0 txqueuelen:0
+      RX bytes:314203 (306.8 KiB)  TX bytes:129834 (126.7 KiB)
 
-  eth0       Link encap:Ethernet  HWaddr 4C:00:10:AC:61:E0
-     inet6 addr: fe80::4e00:10ff:feac:61e0/64 Scope:Link
-     UP BROADCAST RUNNING SLAVE MULTICAST  MTU:1500 Metric:1
-     RX packets:1581 errors:0 dropped:0 overruns:0 frame:0
-     TX packets:448 errors:0 dropped:0 overruns:0 carrier:0
-     collisions:0 txqueuelen:1000
-     RX bytes:162084 (158.2 KiB)  TX bytes:67245 (65.6 KiB)
-     Interrupt:193 Base address:0x8c00
+   eth0       Link encap:Ethernet  HWaddr 4C:00:10:AC:61:E0
+      inet6 addr: fe80::4e00:10ff:feac:61e0/64 Scope:Link
+      UP BROADCAST RUNNING SLAVE MULTICAST  MTU:1500 Metric:1
+      RX packets:1581 errors:0 dropped:0 overruns:0 frame:0
+      TX packets:448 errors:0 dropped:0 overruns:0 carrier:0
+      collisions:0 txqueuelen:1000
+      RX bytes:162084 (158.2 KiB)  TX bytes:67245 (65.6 KiB)
+      Interrupt:193 Base address:0x8c00
 
-  eth1       Link encap:Ethernet  HWaddr 4C:00:10:AC:61:E0
-     inet6 addr: fe80::4e00:10ff:feac:61e0/64 Scope:Link
-     UP BROADCAST RUNNING SLAVE MULTICAST  MTU:1500 Metric:1
-     RX packets:1513 errors:0 dropped:0 overruns:0 frame:0
-     TX packets:444 errors:0 dropped:0 overruns:0 carrier:0
-     collisions:0 txqueuelen:1000
-     RX bytes:152299 (148.7 KiB)  TX bytes:64517 (63.0 KiB)
-     Interrupt:185 Base address:0x6000
-  ```
+   eth1       Link encap:Ethernet  HWaddr 4C:00:10:AC:61:E0
+      inet6 addr: fe80::4e00:10ff:feac:61e0/64 Scope:Link
+      UP BROADCAST RUNNING SLAVE MULTICAST  MTU:1500 Metric:1
+      RX packets:1513 errors:0 dropped:0 overruns:0 frame:0
+      TX packets:444 errors:0 dropped:0 overruns:0 carrier:0
+      collisions:0 txqueuelen:1000
+      RX bytes:152299 (148.7 KiB)  TX bytes:64517 (63.0 KiB)
+      Interrupt:185 Base address:0x6000
+   ```
 
 ### Examples
 
@@ -253,9 +258,11 @@ SLAVE=yes
 
 In the following example, the `bond0` interface is the master (MASTER) while `eth0` and `eth1` are slaves (SLAVE).
 
-{% note() %}
+{% <note> %}
+
 All slaves of `bond0` have the same MAC address (Hwaddr) - `bond0`. All modes, except TLB and ALB, have this MAC address. TLB and ALB require a unique MAC address for each slave.
-{% end %}
+
+{% </note> %}
 
 ```console
 $ /sbin/ifconfig

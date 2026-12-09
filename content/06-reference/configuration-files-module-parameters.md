@@ -48,15 +48,19 @@ Network topology module parameters determine which networks a node should join, 
 
 Here is a list of various networks and the supported software stacks:
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Network** | **Software Stack** |
 | --- | --- |
 | o2ib | OFED Version 2 |
-{% end %}
 
-{% note() %}
+{% </table> %}
+
+{% <note> %}
+
 The Lustre software ignores the loopback interface (`lo0`), but the Lustre file system uses any IP addresses aliased to the loopback (by default). When in doubt, explicitly specify networks.
-{% end %}
+
+{% </note> %}
 
 #### ip2nets ("tcp")
 
@@ -172,7 +176,8 @@ A standalone router can be started by simply starting LNet ('`modprobe ptlrpc`')
 
 The acceptor is a TCP/IP service that some LNDs use to establish communications. If a local network requires it and it has not been disabled, the acceptor listens on a single port for connection requests that it redirects to the appropriate local network. The acceptor is part of the LNet module and configured by the following options:
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Variable** | **Description** |
 | --- | --- |
 | `accept` <br> `(secure)` | The type of connections that the acceptor will allow from remote nodes. <br> `secure` - Accept connections only from reserved TCP ports (below 1023). This is the default, and prevents userspace processes from trying to connect to the server. <br> `all` - Accept connections from any TCP port. This may be needed to allow connections on non-privileged ports, for example from a client in a virtual machine running in userspace. <br> `none` - Do not run the acceptor. This may prevent the client from receiving server RPCs if the TCP connection is lost and the server needs to contact the client for some reason (e.g. LDLM lock callback or size glimpse). |
@@ -180,7 +185,8 @@ The acceptor is a TCP/IP service that some LNDs use to establish communications.
 | `accept_backlog` <br> `(127)` | Maximum length that the queue of pending connections may grow to (see listen(2)). |
 | `accept_timeout` <br> `(5, W)` | Maximum time in seconds the acceptor is allowed to block while communicating with a peer. |
 | `accept_proto_version` | Version of the acceptor protocol that should be used by outgoing connection requests. It defaults to the most recent acceptor protocol version, but it may be set to the previous version to allow the node to initiate connections with nodes that only understand that version of the acceptor protocol. The acceptor can, with some restrictions, handle either version (that is, it can accept connections from both 'old' and 'new' peers). For the current version of the acceptor protocol (version 1), the acceptor is compatible with old peers if it is only required by a single local network. |
-{% end %}
+
+{% </table> %}
 
 #### `rnet_htable_size`
 
@@ -194,7 +200,8 @@ It supports multiple instances and load balances dynamically over multiple inter
 
 Consider a node on the 'edge' of an InfiniBand network, with a low-bandwidth management Ethernet (`eth0`), IP over IB configured (`ipoib0`), and a pair of GigE NICs (`eth1`,`eth2`) providing off-cluster connectivity. This node should be configured with ' `networks=o2ib,tcp(eth1,eth2)`' to ensure that the `socklnd` ignores the management Ethernet and IPoIB.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Variable** | **Description** |
 | --- | --- |
 | `timeout` <br> `(50,W)` | Time (in seconds) that communications may be stalled before the LND completes them with failure. |
@@ -211,4 +218,5 @@ Consider a node on the 'edge' of an InfiniBand network, with a low-bandwidth man
 | `keepalive_count` <br> `(10,Wc)` | Number of unanswered keepalive probes before pronouncing socket (hence peer) death. |
 | `enable_irq_affinity` <br> `(0,Wc)` | Boolean that determines whether to enable IRQ affinity. The default is zero (0). <br> When set, `socklnd` attempts to maximize performance by handling device interrupts and data movement for particular (hardware) interfaces on particular CPUs. This option is not available on all platforms. This option requires an SMP system to exist and produces best performance with multiple NICs. Systems with multiple CPUs and a single NIC may see increase in the performance with this parameter disabled. |
 | `zc_min_frag` <br> `(2048,W)` | Determines the minimum message fragment that should be considered for zero-copy sends. Increasing it above the platform's `PAGE_SIZE `disables all zero copy sends. This option is not available on all platforms. |
-{% end %}
+
+{% </table> %}

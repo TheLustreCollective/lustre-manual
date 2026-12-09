@@ -14,7 +14,7 @@ With the File Level Redundancy (FLR) feature introduced in Lustre Release 2.11, 
 The first phase of the FLR feature has been implemented with delayed write ([FLR Delayed Write](@/03-administration/file-level-redundancy.md#flr-delayedwrite-fig)). While writing to a mirrored file, only one primary or preferred mirror will be updated directly during the write, while other mirrors will be simply marked as stale. The file can subsequently return to a mirrored state again by synchronizing among mirrors with command line tools (run by the user or administrator directly or via automated monitoring tools).
 
 <a id="flr-delayedwrite-fig"></a>
-{{ figure(src="/figures/FLR_DelayedWrite.png", caption="FLR Delayed Write", alt="FLR Delayed Write") }}
+{{ <figure src="/figures/FLR_DelayedWrite.png" caption="FLR Delayed Write" alt="FLR Delayed Write" /> }}
 
 ## Operations {#flr-operations}
 

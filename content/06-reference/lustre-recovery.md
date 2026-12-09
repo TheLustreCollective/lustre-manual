@@ -66,7 +66,8 @@ While the OSC to OST operation recovery protocol is the same as that between the
 
 To force an OST recovery, unmount the OST and then mount it again. If the OST was connected to clients before it failed, then a recovery process starts after the remount, enabling clients to reconnect to the OST and replay transactions in their queue. When the OST is in recovery mode, all new client connections are refused until the recovery finishes. The recovery is complete when either all previously-connected clients reconnect and their transactions are replayed or a client connection attempt times out. If a connection attempt times out, then all clients waiting to reconnect (and their transactions) are lost.
 
-{% note() %}
+{% <note> %}
+
 If you know an OST will not recover a previously-connected client (if, for example, the client has crashed), you can manually abort the recovery using this command:
 
 ```console
@@ -80,7 +81,8 @@ To determine an OST's device number and device name, run the `lctl dl` command. 
 ```
 
 In this example, 7 is the OST device number. The device name is `ddn_data-OST0009`. In most instances, the device name can be used in place of the device number.
-{% end %}
+
+{% </note> %}
 
 ### Network Partition {#networkpartition}
 
@@ -214,9 +216,11 @@ With VBR, the recovery mechanism does not result in the loss of clients or their
 - The client keeps the pre-operation inode version and the post-operation version (transaction number) for replay, and sends them in the event of a server failure.
 - If the pre-operation version matches, then the request is replayed. The post-operation version is assigned on all inodes modified in the request.
 
-{% note() %}
+{% <note> %}
+
 An RPC can contain up to four pre-operation versions, because several inodes can be involved in an operation. In the case of a ''rename'' operation, four different inodes can be modified.
-{% end %}
+
+{% </note> %}
 
 During normal operation, the server:
 
@@ -255,9 +259,11 @@ VBR will be successful for clients which do not share data with other client. Th
 
 The commit-on-share (COS) feature makes Lustre file system recovery more reliable by preventing missing clients from causing cascading evictions of other clients. With COS enabled, if some Lustre clients miss the recovery window after a reboot or a server failure, the remaining clients are not evicted.
 
-{% note() %}
+{% <note> %}
+
 The commit-on-share feature is enabled, by default.
-{% end %}
+
+{% </note> %}
 
 ### Working with Commit on Share
 
@@ -283,9 +289,11 @@ To disable or enable COS when the file system is running, use:
 lctl set_param mdt.*.commit_on_sharing=0/1
 ```
 
-{% note() %}
+{% <note> %}
+
 Enabling COS may cause the MDS to do a large number of synchronous disk operations, hurting performance. Placing the `ldiskfs` journal on a low-latency external device may improve file system performance.
-{% end %}
+
+{% </note> %}
 
 ## Imperative Recovery {#imperativerecovery}
 
@@ -313,9 +321,11 @@ Imperative recovery has a default parameter set which means it can work without 
 lctl conf_param obdfilter.testfs-OST0000.ir_factor=8
 ```
 
-{% note() %}
+{% <note> %}
+
 If this value is too small for the system, clients may be unnecessarily evicted
-{% end %}
+
+{% </note> %}
 
 You can read the current value of the parameter in the standard manner with *lctl get_param*:
 
@@ -338,9 +348,11 @@ Imperative recovery can also be disabled on the client side with the same mount 
 # mount -t lustre -onoir mymgsnid@tcp:/testfs /mnt/testfs
 ```
 
-{% note() %}
+{% <note> %}
+
 When a single client is deactivated in this manner, the MGS will deactivate imperative recovery for the whole cluster. IR-enabled clients will still get notification of target restart, but targets will not be allowed to shorten the recovery window.
-{% end %}
+
+{% </note> %}
 
 You can also disable imperative recovery globally on the MGS by writing `state=disabled` to the parameter:
 
@@ -366,7 +378,8 @@ imperative_recovery_state:
     notify_count: 38
 ```
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Item** | **Meaning** |
 | --- | --- |
 | **`state`** | - **full:** IR is working, all clients are connected and can be notified. - **partial:** some clients are not IR capable. - **disabled:** IR is disabled, no client notification. - **startup:** the MGS was just restarted, so not all clients may reconnect to the MGS. |
@@ -375,7 +388,8 @@ imperative_recovery_state:
 | **`notify_duration_total`** | [Seconds.microseconds] Total time spent by MGS notifying clients |
 | **`notify_duration_max`** | [Seconds.microseconds] Maximum notification time for the MGS to notify a single IR client. |
 | **`notify_count`** | Number of MGS restarts - to obtain average notification time, divide `notify_duration_total` by `notify_count` |
-{% end %}
+
+{% </table> %}
 
 #### Checking Imperative Recovery State - client
 
@@ -398,13 +412,15 @@ client_state:
     - { client: testfs-MDT0000, nidtbl_version: 242 }
 ```
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Item** | **Meaning** |
 | --- | --- |
 | **`imperative_recovery`** | `imperative_recovery`can be ON or OFF. If its OFF state, IR is disabled at mount time. Normally this should be in the ON state. |
 | **`client_state: client:`** | The name of the client |
 | **`client_state: nidtbl_version`** | Version number of the target status table. Client version must match MGS. |
-{% end %}
+
+{% </table> %}
 
 #### Target Instance Number
 

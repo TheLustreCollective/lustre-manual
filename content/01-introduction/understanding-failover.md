@@ -16,9 +16,11 @@ Availability is accomplished by replicating hardware and/or software so that whe
 
 A failover hardware setup requires a pair of servers with a shared resource (typically a physical storage device, which may be based on SAN, NAS, hardware RAID, SCSI or Fibre Channel (FC) technology). The method of sharing storage should be essentially transparent at the device level; the same physical logical unit number (LUN) should be visible from both servers. To ensure high availability at the physical storage level, we encourage the use of RAID arrays to protect against drive-level failures.
 
-{% note() %}
+{% <note> %}
+
 The Lustre software does not provide redundancy for data; it depends exclusively on redundancy of backing storage devices. The backing OST storage should be RAID 5 or, preferably, RAID 6 storage. MDT storage should be RAID 1 or RAID 10.
-{% end %}
+
+{% </note> %}
 
 ### Failover Capabilities
 
@@ -56,42 +58,50 @@ Failover capability in a Lustre file system can be used to upgrade the Lustre so
 
 For information about configuring failover, see [Configuring Failover in a Lustre File System](@/02-installation/configuring-failover.md).
 
-{% note() %}
-The Lustre software provides failover functionality only at the file system level. In a complete failover solution, failover functionality for system-level components, such as node failure detection or power control, must be provided by a third-party tool.
-{% end %}
+{% <note> %}
 
-{% caution() %}
+The Lustre software provides failover functionality only at the file system level. In a complete failover solution, failover functionality for system-level components, such as node failure detection or power control, must be provided by a third-party tool.
+
+{% </note> %}
+
+{% <caution> %}
+
 OST failover functionality does not protect against corruption caused by a disk failure. If the storage media (i.e., physical disk) used for an OST fails, it cannot be recovered by functionality provided in the Lustre software. We strongly recommend that some form of RAID be used for OSTs. Lustre functionality assumes that the storage is reliable, so it adds no extra reliability features.
-{% end %}
+
+{% </caution> %}
 
 ### MDT Failover Configuration (Active/Passive)
 
 Two MDSs are typically configured as an active/passive failover pair as shown in [Lustre failover configuration for a active/passive MDT](@/01-introduction/understanding-failover.md#understandingfailover-fig-configmdt). Note that both nodes must have access to shared storage for the MDT(s) and the MGS. The primary (active) MDS manages the Lustre system metadata resources. If the primary MDS fails, the secondary (passive) MDS takes over these resources and serves the MDTs and the MGS.
 
-{% note() %}
+{% <note> %}
+
 In an environment with multiple file systems, the MDSs can be configured in a quasi active/active configuration, with each MDS managing metadata for a subset of the Lustre file system.
-{% end %}
+
+{% </note> %}
 
 <a id="understandingfailover-fig-configmdt"></a>
-{{ figure(src="/figures/MDT_Failover.png", caption="Lustre failover configuration for a active/passive MDT", alt="Lustre failover configuration for a active/passive MDT") }}
+{{ <figure src="/figures/MDT_Failover.png" caption="Lustre failover configuration for a active/passive MDT" alt="Lustre failover configuration for a active/passive MDT" /> }}
 
 ### MDT Failover Configuration (Active/Active) {#mdtactiveactive}
 
 MDTs can be configured as an active/active failover configuration. A failover cluster is built from two MDSs as shown in [Lustre failover configuration for a active/active MDTs](@/01-introduction/understanding-failover.md#understandingfailover-fig-configmdts).
 
 <a id="understandingfailover-fig-configmdts"></a>
-{{ figure(src="/figures/MDTs_Failover.png", caption="Lustre failover configuration for a active/active MDTs", alt="Lustre failover configuration for a active/active MDTs") }}
+{{ <figure src="/figures/MDTs_Failover.png" caption="Lustre failover configuration for a active/active MDTs" alt="Lustre failover configuration for a active/active MDTs" /> }}
 
 ### OST Failover Configuration (Active/Active)
 
 OSTs are usually configured in a load-balanced, active/active failover configuration. A failover cluster is built from two OSSs as shown in [Lustre failover configuration for an OSTs](@/01-introduction/understanding-failover.md#understandingfailover-fig-configost).
 
-{% note() %}
+{% <note> %}
+
 OSSs configured as a failover pair must have shared disks/RAID.
-{% end %}
+
+{% </note> %}
 
 <a id="understandingfailover-fig-configost"></a>
-{{ figure(src="/figures/OST_Failover.png", caption="Lustre failover configuration for an OSTs", alt="Lustre failover configuration for an OSTs") }}
+{{ <figure src="/figures/OST_Failover.png" caption="Lustre failover configuration for an OSTs" alt="Lustre failover configuration for an OSTs" /> }}
 
 In an active configuration, 50% of the available OSTs are assigned to one OSS and the remaining OSTs are assigned to the other OSS. Each OSS serves as the primary node for half the OSTs and as a failover node for the remaining OSTs.
 

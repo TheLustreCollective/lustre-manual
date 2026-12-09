@@ -44,7 +44,8 @@ Flavors provided:
 The table below describes the security characteristics of each flavor:
 
 <a id="ex-sskflavortable"></a>
-{% table(widths="20,20,20,20,20") %}
+{% <table widths="20,20,20,20,20"> %}
+
 |  | skn | ska | ski | skpi |
 | --- | --- | --- | --- | --- |
 | Required to mount file system | Yes | Yes | Yes | Yes |
@@ -52,7 +53,9 @@ The table below describes the security characteristics of each flavor:
 | Provides RPC Privacy | No | No | No | Yes |
 | Provides Bulk RPC Integrity | No | No | Yes | Yes |
 | Provides Bulk RPC Privacy | No | No | No | Yes |
-{% end %}
+
+{% </table> %}
+
 *SSK Security Flavor Protections*
 
 Valid non-GSS flavors include:
@@ -65,9 +68,11 @@ Valid non-GSS flavors include:
 
 Secure RPC configuration rules are written to the Lustre log (llog) with the `lctl` command. Rules are processed with the llog and dictate the security flavor that is used for a particular Lustre network and direction.
 
-{% note() %}
+{% <note> %}
+
 Rules take affect in a matter of seconds and impact both existing and new connections.
-{% end %}
+
+{% </note> %}
 
 Rule format:
 
@@ -77,9 +82,11 @@ Rule format:
 - *network* - LNet network name of the RPC initiator. For example `tcp1` or `o2ib0`. This can also be the keyword `default` that applies to all networks otherwise specified.
 - *direction* - Direction is optional. This could be one of `mdt2mdt`, `mdt2ost`,` cli2mdt`, or `cli2ost`.
 
-{% note() %}
+{% <note> %}
+
 To secure the connection to the MGS use the `mgssec=`*flavor* mount option. This is required because security rules are unknown to the initiator until after the MGS connection has been established.
-{% end %}
+
+{% </note> %}
 
 The examples below are for a test Lustre file system named *testfs*.
 
@@ -94,18 +101,20 @@ The following example illustrates an approach to configuring SSK security for an
 - LNet networks `tcp1` and `o2ib0` are local physically secure networks that require high performance. Do not encrypt PtlRPC traffic on these networks.
 
 1. Ensure that all non-MGS connections are authenticated and encrypted by default.
-  ```console
-  mgs# lctl conf_param testfs.srpc.flavor.default=skpi
-  ```
+   ```console
+   mgs# lctl conf_param testfs.srpc.flavor.default=skpi
+   ```
 2. Override the file system default security flavor on LNet networks `tcp1` and `o2ib0` with `ska`. Security flavor `ska` provides authentication but without the performance impact of encryption and bulk RPC integrity.
-  ```console
-  mgs# lctl conf_param testfs.srpc.flavor.tcp1=ska
-  mgs# lctl conf_param testfs.srpc.flavor.o2ib0=ska
-  ```
+   ```console
+   mgs# lctl conf_param testfs.srpc.flavor.tcp1=ska
+   mgs# lctl conf_param testfs.srpc.flavor.o2ib0=ska
+   ```
 
-{% note() %}
+{% <note> %}
+
 Currently the "`lctl set_param -P`" format does not work with sptlrpc.
-{% end %}
+
+{% </note> %}
 
 #### Listing Rules
 
@@ -156,16 +165,19 @@ SSK key files are a collection of attributes formatted as fixed length values an
 - **Shared key** - Shared secret used by all SSK flavors to provide authentication.
 - **Prime (p)** - Prime used for the DHKE. This is only used for keys with `Type=client`.
 
-{% note() %}
+{% <note> %}
+
 Key files provide a means to authenticate Lustre connections; always store and transfer key files securely. Key files must not be world writable or they will fail to load.
-{% end %}
+
+{% </note> %}
 
 ### Key File Management {#sskkeyfilemanagement}
 
 The `lgss_sk` utility is used to write, modify, and read SSK key files. `lgss_sk` can be used to load key files singularly into the kernel keyring. `lgss_sk` options include:
 
 <a id="table-lgss_sk_params"></a>
-{% table(widths="33,17,50") %}
+{% <table widths="33,17,50"> %}
+
 | Parameter | Value | Description |
 | --- | --- | --- |
 | `-l\|--load` | *filename* | Install key from file into user's session keyring. Must be executed by *root*. |
@@ -183,7 +195,9 @@ The `lgss_sk` utility is used to write, modify, and read SSK key files. `lgss_sk
 | `-k\|--key-bits` | *length* | Shared key length in bits (Default: 256) |
 | `-d\|--data` | *file* | Shared key random data source (Default: /dev/random) |
 | `-v\|--verbose` |  | Increase verbosity for errors |
-{% end %}
+
+{% </table> %}
+
 *lgss_sk Parameters*
 
 #### Writing Key Files
@@ -327,7 +341,8 @@ The `request-key` binary will call `lgss_keyring` with the arguments following i
 Lustre servers do not use the Linux `request-key` mechanism as clients do. Instead servers run a daemon that uses a pipefs with the kernel to trigger events based on read/write to a file descriptor. The server-side binary is `lsvcgssd`. It can be executed in the foreground or as a daemon. Below are the parameters for the `lsvcgssd` binary which requires various security flavors (`gssnull, krb5, sk`) to be enabled explicitly. This ensures that only required functionality is enabled.
 
 <a id="table-lsvcgssdparameters"></a>
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | Parameter | Description |
 | --- | --- |
 | `-f` | Run in foreground |
@@ -339,7 +354,9 @@ Lustre servers do not use the Linux `request-key` mechanism as clients do. Inste
 | `-k` | Enable Kerberos support |
 | `-s` | Enable Shared Key support |
 | `-z` | Enable `gssnull` support |
-{% end %}
+
+{% </table> %}
+
 *lsvcgssd Parameters*
 
 A SysV style init script is installed for starting and stopping the `lsvcgssd` daemon. The init script checks the `LSVCGSSARGS` variable in the `/etc/sysconfig/lsvcgss` configuration file for startup parameters.
@@ -349,7 +366,8 @@ Keys during the upcall on the client and handling of an RPC on the server are fo
 For each MGS NID there must be a separate key loaded. The format of the key description should be:
 
 <a id="table-sskkeydescription"></a>
-{% table(widths="14,43,43") %}
+{% <table widths="14,43,43"> %}
+
 | Type | Key Description | Example |
 | --- | --- | --- |
 | MGC | lustre:MGC*NID* | `lustre:MGC192.168.1.10@tcp` |
@@ -357,7 +375,9 @@ For each MGS NID there must be a separate key loaded. The format of the key desc
 | MDT | lustre:*fsname*:*NodemapName* | `lustre:testfs:biology` |
 | OST | lustre:*fsname*:*NodemapName* | `lustre:testfs:biology` |
 | MGS | lustre:MGS | `lustre:MGS` |
-{% end %}
+
+{% </table> %}
+
 *Key Descriptions*
 
 All keys for Lustre use the `user` type for keys and are attached to the user's keyring. This is not configurable. Below is an example showing how to list the user's keyring, load a key file, read the key, and clear the key from the kernel keyring.
@@ -474,67 +494,67 @@ The examples in this section use 1 MGS/MDS (NID 172.16.0.1@tcp), 1 OSS (NID 172.
 This example illustrates how to configure SSK to apply Privacy and Integrity protections to client-to-server PtlRPC traffic on the `tcp` network. Rules that specify a direction, specifically `cli2mdt` and `cli2ost`, are used. This permits server-to-server communications to continue using `null` which is the *default* flavor for all Lustre connections. This arrangement provides no server-to-server protections, see [Securing Server to Server Communications](@/03-administration/lustre-shared-secret-key.md#ssks2sexample).
 
 1. Create secure directory for storing SSK key files.
-  ```console
-  mds# mkdir /secure_directory
-  mds# chmod 600 /secure_directory
-  oss# mkdir /secure_directory
-  oss# chmod 600 /secure_directory
-  cli1# mkdir /secure_directory
-  cli1# chmod 600 /secure_directory
-  cli2# mkdir /secure_directory
-  cli2# chmod 600 /secure_directory
-  ```
+   ```console
+   mds# mkdir /secure_directory
+   mds# chmod 600 /secure_directory
+   oss# mkdir /secure_directory
+   oss# chmod 600 /secure_directory
+   cli1# mkdir /secure_directory
+   cli1# chmod 600 /secure_directory
+   cli2# mkdir /secure_directory
+   cli2# chmod 600 /secure_directory
+   ```
 2. Generate a key file for the MDS and OSS servers. Run:
-  ```console
-  mds# lgss_sk -t server -f testfs -w \
-  /secure_directory/testfs.server.key
-  ```
+   ```console
+   mds# lgss_sk -t server -f testfs -w \
+   /secure_directory/testfs.server.key
+   ```
 3. Securely copy the /secure_directory/testfs.server.key key file to the OSS.
-  ```console
-  mds# scp /secure_directory/testfs.server.key \
-  oss:/secure_directory/
-  ```
+   ```console
+   mds# scp /secure_directory/testfs.server.key \
+   oss:/secure_directory/
+   ```
 4. Securely copy the `/secure_directory/testfs.server.key` key file to `/secure_directory/testfs.client.key` on *client1*.
-  ```console
-  mds# scp /secure_directory/testfs.server.key \
-  client1:/secure_directory/testfs.client.key
-  ```
+   ```console
+   mds# scp /secure_directory/testfs.server.key \
+   client1:/secure_directory/testfs.client.key
+   ```
 5. Modify the key file type to `client` on *client1*. This operation also generates a prime number of `Prime length` to populate the `Prime (p)` attribute. Run:
-  ```console
-  client1# lgss_sk -t client \
-  -m /secure_directory/testfs.client.key
-  ```
+   ```console
+   client1# lgss_sk -t client \
+   -m /secure_directory/testfs.client.key
+   ```
 6. Create a `/etc/request-key.d/lgssc.conf` file on all nodes that contains this line '`create lgssc * * /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S`' without the single quotes. Run:
-  ```console
-  mds# echo create lgssc \* \* /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S > /etc/request-key.d/lgssc.conf
-  oss# echo create lgssc \* \* /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S > /etc/request-key.d/lgssc.conf
-  client1# echo create lgssc \* \* /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S > /etc/request-key.d/lgssc.conf
-  client2# echo create lgssc \* \* /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S > /etc/request-key.d/lgssc.conf
-  ```
+   ```console
+   mds# echo create lgssc \* \* /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S > /etc/request-key.d/lgssc.conf
+   oss# echo create lgssc \* \* /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S > /etc/request-key.d/lgssc.conf
+   client1# echo create lgssc \* \* /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S > /etc/request-key.d/lgssc.conf
+   client2# echo create lgssc \* \* /usr/sbin/lgss_keyring %o %k %t %d %c %u %g %T %P %S > /etc/request-key.d/lgssc.conf
+   ```
 7. Configure the `lsvcgss` daemon on the MDS and OSS. Set the `LSVCGSSDARGS` variable in `/etc/sysconfig/lsvcgss` on the MDS to "`-s -m`". On the OSS, set the `LSVCGSSDARGS` variable in `/etc/sysconfig/lsvcgss` to "`-s -o`".
 8. Start the `lsvcgssd` daemon on the MDS and OSS. Run:
-  ```console
-  mds# systemctl start lsvcgss.service
-  oss# systemctl start lsvcgss.service
-  ```
+   ```console
+   mds# systemctl start lsvcgss.service
+   oss# systemctl start lsvcgss.service
+   ```
 9. Mount the MDT and OST with the `-o skpath=/secure_directory` mount option. The `skpath` option loads all SSK key files found in the directory into the kernel keyring.
 10. Set client to MDT and client to OST security flavor to SSK Privacy and Integrity, `skpi`:
-  ```console
-  mds# lctl conf_param testfs.srpc.flavor.tcp.cli2mdt=skpi
-  mds# lctl conf_param testfs.srpc.flavor.tcp.cli2ost=skpi
-  ```
+    ```console
+    mds# lctl conf_param testfs.srpc.flavor.tcp.cli2mdt=skpi
+    mds# lctl conf_param testfs.srpc.flavor.tcp.cli2ost=skpi
+    ```
 11. Mount the testfs file system on client1 and client2:
-  ```console
-  client1# mount -t lustre -o skpath=/secure_directory 172.16.0.1@tcp:/testfs /mnt/testfs
-  client2# mount -t lustre -o skpath=/secure_directory 172.16.0.1@tcp:/testfs /mnt/testfs
-  mount.lustre: mount 172.16.0.1@tcp:/testfs at /mnt/testfs failed: Connection refused
-  ```
+    ```console
+    client1# mount -t lustre -o skpath=/secure_directory 172.16.0.1@tcp:/testfs /mnt/testfs
+    client2# mount -t lustre -o skpath=/secure_directory 172.16.0.1@tcp:/testfs /mnt/testfs
+    mount.lustre: mount 172.16.0.1@tcp:/testfs at /mnt/testfs failed: Connection refused
+    ```
 12. *client2* failed to authenticate because it does not have a valid key file. Repeat steps 4 and 5, substitute client1 for client2, then mount the testfs file system on client2:
-  ```console
-  client2# mount -t lustre -o skpath=/secure_directory 172.16.0.1@tcp:/testfs /mnt/testfs
-  ```
+    ```console
+    client2# mount -t lustre -o skpath=/secure_directory 172.16.0.1@tcp:/testfs /mnt/testfs
+    ```
 13. Verify that the `mdc` and `osc` connections are using the SSK mechanism and that `rpc` and `bulk` security flavors are `skpi`. See [Viewing Secure PtlRPC Contexts](@/03-administration/lustre-shared-secret-key.md#ssksptlrpcctx).
-  Notice the `mgc` connection to the MGS has no secure PtlRPC security context. This is because `skpi` security was only specified for client-to-MDT and client-to-OST connections in step 10. The following example details the steps necessary to secure the connection to the MGS.
+    Notice the `mgc` connection to the MGS has no secure PtlRPC security context. This is because `skpi` security was only specified for client-to-MDT and client-to-OST connections in step 10. The following example details the steps necessary to secure the connection to the MGS.
 
 ### Securing MGS Communications
 
@@ -542,21 +562,21 @@ This example builds on the previous example.
 
 1. Enable `lsvcgss` MGS service support on MGS. Edit `/etc/sysconfig/lsvcgss` on the MGS and add the (`-g`) parameter to the `LSVCGSSDARGS` variable. Restart the `lsvcgss` service.
 2. Add *mgs* key type and *MGS NIDs* to `/secure_directory/testfs.server.key` on MDS.
-  ```console
-  mgs# lgss_sk -t mgs,server -g 172.16.0.1@tcp,172.16.0.2@tcp -m /secure_directory/testfs.server.key
-  ```
+   ```console
+   mgs# lgss_sk -t mgs,server -g 172.16.0.1@tcp,172.16.0.2@tcp -m /secure_directory/testfs.server.key
+   ```
 3. Load the modified key file on the MGS. Run:
-  ```console
-  mgs# lgss_sk -l /secure_directory/testfs.server.key
-  ```
+   ```console
+   mgs# lgss_sk -l /secure_directory/testfs.server.key
+   ```
 4. Add *MGS NIDs* to `/secure_directory/testfs.client.key` on client, client1.
-  ```console
-  client1# lgss_sk -g 172.16.0.1@tcp,172.16.0.2@tcp -m /secure_directory/testfs.client.key
-  ```
+   ```console
+   client1# lgss_sk -g 172.16.0.1@tcp,172.16.0.2@tcp -m /secure_directory/testfs.client.key
+   ```
 5. Unmount the testfs file system on client1, then mount with the `mgssec=skpi` mount option:
-  ```console
-  cli1# mount -t lustre -o mgssec=skpi,skpath=/secure_directory 172.16.0.1@tcp:/testfs /mnt/testfs
-  ```
+   ```console
+   cli1# mount -t lustre -o mgssec=skpi,skpath=/secure_directory 172.16.0.1@tcp:/testfs /mnt/testfs
+   ```
 6. Verify that client1's MGC connection is using the SSK mechanism and `skpi` security flavor. See [Viewing Secure PtlRPC Contexts](@/03-administration/lustre-shared-secret-key.md#ssksptlrpcctx).
 
 ### Securing Server to Server Communications {#ssks2sexample}
@@ -566,42 +586,42 @@ This example illustrates how to configure SSK to apply *Integrity* protection, `
 This example builds on the previous example.
 
 1. Create a Nodemap policy group named `LustreServers` on the MGS for the Lustre Servers, enter:
-  ```console
-  mgs# lctl nodemap_add LustreServers
-  ```
+   ```console
+   mgs# lctl nodemap_add LustreServers
+   ```
 2. Add MDS and OSS NIDs to the LustreServers nodemap, enter:
-  ```console
-  mgs# lctl nodemap_add_range --name LustreServers --range 172.16.0.[1-3]@tcp
-  ```
+   ```console
+   mgs# lctl nodemap_add_range --name LustreServers --range 172.16.0.[1-3]@tcp
+   ```
 3. Create key file of type `mgs,server` for use with nodes in the *LustreServers* Nodemap range.
-  ```console
-  mds# lgss_sk -t mgs,server -f testfs -g \
-  172.16.0.1@tcp,172.16.0.2@tcp -n LustreServers -w \
-  /secure_directory/testfs.LustreServers.key
-  ```
+   ```console
+   mds# lgss_sk -t mgs,server -f testfs -g \
+   172.16.0.1@tcp,172.16.0.2@tcp -n LustreServers -w \
+   /secure_directory/testfs.LustreServers.key
+   ```
 4. Securely copy the `/secure_directory/testfs.LustreServers.key` key file to the OSS.
-  ```console
-  mds# scp /secure_directory/testfs.LustreServers.key oss:/secure_directory/
-  ```
+   ```console
+   mds# scp /secure_directory/testfs.LustreServers.key oss:/secure_directory/
+   ```
 5. On the MDS and OSS, copy `/secure_directory/testfs.LustreServers.key` to `/secure_directory/testfs.LustreServers.client.key`.
 6. On each server modify the key file type of `/secure_directory/testfs.LustreServers.client.key` to be of type client. This operation also generates a prime number of *Prime length* to populate the *Prime (p)* attribute. Run:
-  ```console
-  mds# lgss_sk -t client -m \
-  /secure_directory/testfs.LustreServers.client.key
-  oss# lgss_sk -t client -m \
-  /secure_directory/testfs.LustreServers.client.key
-  ```
+   ```console
+   mds# lgss_sk -t client -m \
+   /secure_directory/testfs.LustreServers.client.key
+   oss# lgss_sk -t client -m \
+   /secure_directory/testfs.LustreServers.client.key
+   ```
 7. Load the `/secure_directory/testfs.LustreServers.key` and `/secure_directory/testfs.LustreServers.client.key` key files into the keyring on the MDS and OSS, enter:
-  ```console
-  mds# lgss_sk -l /secure_directory/testfs.LustreServers.key
-  mds# lgss_sk -l /secure_directory/testfs.LustreServers.client.key
-  oss# lgss_sk -l /secure_directory/testfs.LustreServers.key
-  oss# lgss_sk -l /secure_directory/testfs.LustreServers.client.key
-  ```
+   ```console
+   mds# lgss_sk -l /secure_directory/testfs.LustreServers.key
+   mds# lgss_sk -l /secure_directory/testfs.LustreServers.client.key
+   oss# lgss_sk -l /secure_directory/testfs.LustreServers.key
+   oss# lgss_sk -l /secure_directory/testfs.LustreServers.client.key
+   ```
 8. Set MDT to OST security flavor to SSK Integrity, `ski`:
-  ```console
-  mds# lctl conf_param testfs.srpc.flavor.tcp.mdt2ost=ski
-  ```
+   ```console
+   mds# lctl conf_param testfs.srpc.flavor.tcp.mdt2ost=ski
+   ```
 9. Verify that the `osc` and `osp` connections to the OST have a secure `ski` security context. See [Viewing Secure PtlRPC Contexts](@/03-administration/lustre-shared-secret-key.md#ssksptlrpcctx).
 
 ## Viewing Secure PtlRPC Contexts {#ssksptlrpcctx}

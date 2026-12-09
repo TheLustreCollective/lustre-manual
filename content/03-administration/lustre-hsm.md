@@ -18,7 +18,7 @@ An Agent is a specially designed Lustre client node that mounts the Lustre file 
 Requests to restore a given file are registered and dispatched by a facet on the MDT called the Coordinator.
 
 <a id="hsmcopytoolfig"></a>
-{{ figure(src="/figures/HSM_copytool.png", caption="Overview of the Lustre file system HSM", alt="Overview of the Lustre file system HSM") }}
+{{ <figure src="/figures/HSM_copytool.png" caption="Overview of the Lustre file system HSM" alt="Overview of the Lustre file system HSM" /> }}
 
 ## Setup {#hsmsetup}
 

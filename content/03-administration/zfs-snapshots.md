@@ -78,7 +78,8 @@ centos79z1 - lustre-OST0000 zfs:/tmp/lustre-ost1/ost1 - -
 Where:
 ```
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Fields** | **Description** |
 | --- | --- |
 | centos79z1 | Hostname |
@@ -87,7 +88,8 @@ Where:
 | zfs:/tmp/lustre-ost1/ost1 | Device Name |
 | - | Not Used |
 | - | Not Used |
-{% end %}
+
+{% </table> %}
 
 The configuration file is edited manually.
 
@@ -105,7 +107,8 @@ comment] -F | --fsname fsname> [-h | --help] -n | --name ssname>
 [-r | --rsh remote_shell][-t | --timeout timeout]
 ```
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `-b` | set write barrier before creating snapshot. The default value is 'on'. |
@@ -115,7 +118,8 @@ comment] -F | --fsname fsname> [-h | --help] -n | --name ssname>
 | `-n` | the name of the snapshot |
 | `-r` | the remote shell used for communication with remote target. The default value is 'ssh' |
 | `-t` | the lifetime (seconds) for write barrier. The default value is 30 seconds |
-{% end %}
+
+{% </table> %}
 
 ### Delete a Snapshot {#zfssnapshotDelete}
 
@@ -126,7 +130,8 @@ lctl snapshot_destroy [-f | --force] <-F | --fsname fsname>
 <-n | --name ssname> [-r | --rsh remote_shell]
 ```
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `-f` | destroy the snapshot by force |
@@ -134,15 +139,18 @@ lctl snapshot_destroy [-f | --force] <-F | --fsname fsname>
 | `-h` | help information |
 | `-n` | the name of the snapshot |
 | `-r` | the remote shell used for communication with remote target. The default value is 'ssh' |
-{% end %}
+
+{% </table> %}
 
 ### Mounting a Snapshot {#zfssnapshotMount}
 
 Snapshots are treated as separate file systems and can be mounted on Lustre clients. The snapshot file system must be mounted as a read-only file system with the `-o ro` option. If the `mount` command does not include the read-only option, the mount will fail.
 
-{% note() %}
+{% <note> %}
+
 Before a snapshot can be mounted on the client, the snapshot must first be mounted on the servers using the `lctl` utility.
-{% end %}
+
+{% </note> %}
 
 To mount a snapshot on the server, run the following lctl command on the MGS:
 
@@ -151,14 +159,16 @@ lctl snapshot_mount <-F | --fsname fsname> [-h | --help]
 <-n | --name ssname> [-r | --rsh remote_shell]
 ```
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `-F` | the filesystem name |
 | `-h` | help information |
 | `-n` | the name of the snapshot |
 | `-r` | the remote shell used for communication with remote target. The default value is 'ssh' |
-{% end %}
+
+{% </table> %}
 
 After the successful mounting of the snapshot on the server, clients can now mount the snapshot as a read-only filesystem. For example, to mount a snapshot named *snapshot_20170602* for a filesystem named *myfs*, the following mount command would be used:
 
@@ -194,14 +204,16 @@ lctl snapshot_umount [-F | --fsname fsname] [-h | --help]
 <-n | -- name ssname> [-r | --rsh remote_shell]
 ```
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `-F` | the filesystem name |
 | `-h` | help information |
 | `-n` | the name of the snapshot |
 | `-r` | the remote shell used for communication with remote target. The default value is 'ssh' |
-{% end %}
+
+{% </table> %}
 
 For example:
 
@@ -218,7 +230,8 @@ lctl snapshot_list [-d | --detail] <-F | --fsname fsname>
 [-h | -- help] [-n | --name ssname] [-r | --rsh remote_shell]
 ```
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `-d` | list every piece for the specified snapshot |
@@ -226,7 +239,8 @@ lctl snapshot_list [-d | --detail] <-F | --fsname fsname>
 | `-h` | help information |
 | `-n` | the snapshot's name. If the snapshot name is not supplied, all snapshots for this file system will be displayed |
 | `-r` | the remote shell used for communication with remote target. The default value is 'ssh' |
-{% end %}
+
+{% </table> %}
 
 ### Modify Snapshot Attributes {#zfssnapshotModify}
 
@@ -240,7 +254,8 @@ lctl snapshot_modify [-c | --comment comment]
 [-N | --new new_ssname] [-r | --rsh remote_shell]
 ```
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `-c` | update the snapshot's comment |
@@ -249,7 +264,8 @@ lctl snapshot_modify [-c | --comment comment]
 | `-n` | the snapshot's name |
 | `-N` | rename the snapshot's name as *new_ssname* |
 | `-r` | the remote shell used for communication with remote target. The default value is 'ssh' |
-{% end %}
+
+{% </table> %}
 
 ## Global Write Barriers {#zfssnapshotBarrier}
 
@@ -313,7 +329,8 @@ If the command is successful, a status from the table below will be printed. Oth
 The possible status and related meanings for the write barrier are as follows:
 
 <a id="writebarrierstatus-tab1"></a>
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Status** | **Meaning** |
 | --- | --- |
 | `init` | barrier has never been set on the system |
@@ -326,7 +343,9 @@ The possible status and related meanings for the write barrier are as follows:
 | `expired` | The write barrier is expired |
 | `rescan` | In scanning the MDTs status, see the command `barrier_rescan` |
 | `unknown` | Other cases |
-{% end %}
+
+{% </table> %}
+
 *Write Barrier Status*
 
 If the barrier is in `freezing_p1`, `freezing_p2` or `frozen` status, then the remaining lifetime will be returned also.

@@ -11,7 +11,8 @@ The Lustre Data on MDT (DoM) feature improves small file IO by placing small fil
 
 The layout of a DoM file is stored on disk as a composite layout and is a special case of Progressive File Layout (PFL). Please see [Progressive File Layout(PFL)](@/03-administration/managing-striping-free-space.md#pfl) for more information on PFL. For DoM files, the file layout is composed of the component of the file, which is placed on an MDT, and the rest of components are placed on OSTs, if needed. The first component is placed on the MDT in the MDT object data blocks. This component always has one stripe with size equal to the component size. Such a component with an MDT layout can be only the first component in composite layout. The rest of components are placed over OSTs as usual with a RAID0 layout. The OST components are not instantiated until a client writes or truncates the file beyond the size of the MDT component.
 
-{% note() %}
+{% <note> %}
+
 When specifying a DoM layout, it might be assumed that the remaning layout will automatically go to the OSTs, but this is not the case. As with regular PFL layouts, if an `EOF` component is *not* present, then writes beyond the end of the last existing component will fail with error `ENODATA` ("No data available"). For example, creating a DoM file with a component end at 1 MB will not be writable beyond 1 MiB:
 
 ```console
@@ -28,7 +29,8 @@ To allow the file to grow beyond 1 MB, add one or more regular OST components wi
 ```console
 lfs setstripe -E 1M -L mdt -E 1G -c1 -E eof -c4 /mnt/testfs/domdir
 ```
-{% end %}
+
+{% </note> %}
 
 ## User Commands {#usercommands}
 
@@ -47,7 +49,8 @@ lfs setstripe --component-end|-E end1 --layout|-L mdt \
 
 The command above creates a file with the special composite layout, which defines the first component as an MDT component. The MDT component must start from offset 0 and ends at *end1*. The *end1* is also the stripe size of this component, and is limited by the `lod.*.dom_stripesize` of the MDT the file is created on. No other options are required for this component. The rest of the components use the normal syntax for composite files creation.
 
-{% note() %}
+{% <note> %}
+
 If the next component doesn't specify striping, such as:
 
 ```console
@@ -55,7 +58,8 @@ lfs setstripe -E 1M -L mdt -E EOF <filename>
 ```
 
 Then that component get its settings from the default filesystem striping.
-{% end %}
+
+{% </note> %}
 
 #### Example
 
@@ -69,7 +73,7 @@ client$ lfs setstripe -E 1M -L mdt -E -1 -S 4M -c -1 \
 The resulting layout is illustrated by [Resulting file layout](@/03-administration/data-on-mdt.md#dataonmdt-fig-layout1).
 
 <a id="dataonmdt-fig-layout1"></a>
-{{ figure(src="/figures/DoM_Layout1.png", caption="Resulting file layout", alt="Resulting file layout") }}
+{{ <figure src="/figures/DoM_Layout1.png" caption="Resulting file layout" alt="Resulting file layout" /> }}
 
 The resulting can also be checked with `lfs getstripe` as shown below:
 
@@ -220,9 +224,11 @@ client$ lfs getstripe /mnt/lustre/domdir/domfile
 
 We can see that first file **normfile** in that directory has an ordinary layout, whereas the file **domfile** inherits the directory default layout and is a DoM file.
 
-{% note() %}
+{% <note> %}
+
 The directory default layout setting will be inherited by new files even if the server DoM size limit will be set to a lower value.
-{% end %}
+
+{% </note> %}
 
 ### DoM Stripe Size Restrictions {#domstripesize}
 
@@ -400,6 +406,8 @@ and are applied on the matching MDTs within a few seconds.
 
 When `lctl set_param` (whether with `-P` or not) sets `dom_stripesize` to `0`, DoM component creation will be disabled on the specified server(s), and any *new* layouts with a specified DoM component will have that component removed from the file layout. Existing files and layouts with DoM components on that MDT are not changed.
 
-{% note() %}
+{% <note> %}
+
 DoM files can still be created in existing directories with a default DoM layout.
-{% end %}
+
+{% </note> %}

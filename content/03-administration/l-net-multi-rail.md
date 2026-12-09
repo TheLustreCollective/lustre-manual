@@ -247,7 +247,7 @@ This section describes how you can configure multiple interfaces on the same gat
 The below example outlines a simple system where all the Lustre nodes are MR capable. Each node in the cluster has two interfaces.
 
 <a id="lnetmultirail-fig-routingdiagram"></a>
-{{ figure(src="/figures/MR_RoutingConfig.png", caption="Routing Configuration with Multi-Rail", alt="Routing Configuration with Multi-Rail") }}
+{{ <figure src="/figures/MR_RoutingConfig.png" caption="Routing Configuration with Multi-Rail" alt="Routing Configuration with Multi-Rail" /> }}
 
 The routers can aggregate the interfaces on each side of the network by configuring them on the appropriate network.
 
@@ -338,7 +338,8 @@ lnetctl route add --net <remote network>
 #### Configuring Module Parameters {#mrrouting-health_config-modparams}
 
 <a id="mrrouting-health_config-tab1"></a>
-{% table(widths="33,67") %}
+{% <table widths="33,67"> %}
+
 | **Module Parameter** | **Usage** |
 | --- | --- |
 | `check_routers_before_use` | Defaults to `0`. If set to `1` all routers must be up before the system can proceed. |
@@ -346,7 +347,9 @@ lnetctl route add --net <remote network>
 | `alive_router_check_interval` | Defaults to `60` seconds. The gateways will be discovered ever `alive_router_check_interval`. If the gateway can be reached on multiple networks, the interval per network is `alive_router_check_interval` / number of networks. |
 | `router_ping_timeout` | Defaults to `50` seconds. A gateway sets its interface down if it has not received any traffic for `router_ping_timeout + alive_router_check_interval ` |
 | `router_sensitivity_percentage` | Defaults to `100`. This parameter defines how sensitive a gateway interface is to failure. If set to 100 then any gateway interface failure will contribute to all routes using it going down. The lower the value the more tolerant to failures the system becomes. |
-{% end %}
+
+{% </table> %}
+
 *Configuring Module Parameters*
 
 ### Router Health {#mrrouting-health_routerhealth}
@@ -387,14 +390,16 @@ The initial health value of a local or remote interface is set to `LNET_MAX_HEAL
 
 LNet health behavior depends on the type of failure detected:
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Failure Type** | **Behavior** |
 | --- | --- |
 | `localresend` | A local failure has occurred, such as no route found or an address resolution error. These failures could be temporary, therefore LNet will attempt to resend the message. LNet will decrement the health value of the local interface and will select it less often if there are multiple available interfaces. |
 | `localno-resend` | A local non-recoverable error occurred in the system, such as out of memory error. In these cases LNet will not attempt to resend the message. LNet will decrement the health value of the local interface and will select it less often if there are multiple available interfaces. |
 | `remoteno-resend` | If LNet successfully sends a message, but the message does not complete or an expected reply is not received, then it is classified as a remote error. LNet will not attempt to resend the message to avoid duplicate messages on the remote end. LNet will decrement the health value of the remote interface and will select it less often if there are multiple available interfaces. |
 | `remoteresend` | There are a set of failures where we can be reasonably sure that the message was dropped before getting to the remote end. In this case, LNet will attempt to resend the message. LNet will decrement the health value of the remote interface and will select it less often if there are multiple available interfaces. |
-{% end %}
+
+{% </table> %}
 
 ### User Interface {#mrhealthinterface}
 
@@ -402,7 +407,8 @@ LNet Health is turned on by default. There are multiple module parameters availa
 
 All the module parameters are implemented in sysfs and are located in /sys/module/lnet/parameters/. They can be set directly by echoing a value into them as well as from lnetctl.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter** | **Description** |
 | --- | --- |
 | `lnet_health_sensitivity` | When LNet detects a failure on a particular interface it will decrement its Health Value by `lnet_health_sensitivity`. The greater the value, the longer it takes for that interface to become healthy again. The default value of `lnet_health_sensitivity` is set to 100. To disable LNet health, the value can be set to 0. <br> An `lnet_health_sensitivity` of 100 means that 10 consecutive message failures or a steady-state failure rate over 1% would degrade the interface Health Value until it is disabled, while a lower failure rate would steer traffic away from the interface but it would continue to be available. When a failure occurs on an interface then its Health Value is decremented and the interface is flagged for recovery. <br> `lnetctl set health_sensitivity: sensitivity to failure 0 - turn off health evaluation >0 - sensitivity value not more than 1000` |
@@ -410,7 +416,8 @@ All the module parameters are implemented in sysfs and are located in /sys/modul
 | `lnet_transaction_timeout` | This timeout is somewhat of an overloaded value. It carries the following functionality: <br> A message is abandoned if it is not sent successfully when the lnet_transaction_timeout expires and the retry_count is not reached. <br> A GET or a PUT which expects an ACK expires if a REPLY or an ACK respectively, is not received within the `lnet_transaction_timeout`. <br> This value defaults to 30 seconds. <br> `lnetctl set transaction_timeout: Message/Response timeout >0 - timeout in seconds` <br> Note: The LND timeout will now be a fraction of the `lnet_transaction_timeout` as described in the next section. This means that in networks where very large delays are expected then it will be necessary to increase this value accordingly. |
 | `lnet_retry_count` | When LNet detects a failure which it deems appropriate for re-sending a message it will check if a message has passed the maximum retry_count specified. After which if a message wasn't sent successfully a failure event will be passed up to the layer which initiated message sending. The default value is 2. <br> Since the message retry interval (`lnet_lnd_timeout`) is computed from `lnet_transaction_timeout / lnet_retry_count`, the `lnet_retry_count` should be kept low enough that the retry interval is not shorter than the round-trip message delay in the network. A `lnet_retry_count` of 5 is reasonable for the default `lnet_transaction_timeout` of 50 seconds. <br> `lnetctl set retry_count: number of retries 0 - turn off retries >0 - number of retries, cannot be more than lnet_transaction_timeout` |
 | `lnet_lnd_timeout` | This is not a configurable parameter. But it is derived from two configurable parameters: `lnet_transaction_timeout` and `retry_count`. <br> `lnet_lnd_timeout = (lnet_transaction_timeout-1) / (retry_count+1)` <br> As such there is a restriction that `lnet_transaction_timeout >= retry_count` <br> The core assumption here is that in a healthy network, sending and receiving LNet messages should not have large delays. There could be large delays with RPC messages and their responses, but that's handled at the PtlRPC layer. |
-{% end %}
+
+{% </table> %}
 
 ### Displaying Information {#mrhealthdisplay}
 

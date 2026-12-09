@@ -11,9 +11,11 @@ This chapter describes best practices for storage selection and file system opti
 - [Formatting Options for ldiskfs RAID Devices](@/02-installation/configuring-storage.md#ldiskfs_raid_opts)
 - [Connecting a SAN to a Lustre File System](@/02-installation/configuring-storage.md#connecting_san_lustre_file_system)
 
-{% note() %}
+{% <note> %}
+
 **It is strongly recommended that storage used in a Lustre file system be configured with hardware RAID.** The Lustre software does not support redundancy at the file system level and RAID is required to protect against disk failure.
-{% end %}
+
+{% </note> %}
 
 ## Selecting Storage for the MDT and OSTs {#selecting_storage_mdt_ost}
 
@@ -110,18 +112,18 @@ The file system journal options are specified to `mkfs.lustre` using the `--mkfs
 To create an external journal, perform these steps for each OST on the OSS:
 
 1. Create a 400 MB (or larger) journal partition (RAID 1 is recommended).
-  In this example, `/dev/sdb` is a RAID 1 device.
+   In this example, `/dev/sdb` is a RAID 1 device.
 2. Create a journal device on the partition. Run:
-  ```console
-  oss# mke2fs -b 4096 -O journal_dev /dev/sdb journal_size
-  ```
-  The value of `*journal_size*` is specified in units of 4096-byte blocks. For example, 262144 for a 1 GB journal size.
+   ```console
+   oss# mke2fs -b 4096 -O journal_dev /dev/sdb journal_size
+   ```
+   The value of `*journal_size*` is specified in units of 4096-byte blocks. For example, 262144 for a 1 GB journal size.
 3. Create the OST.
-  In this example, `/dev/sdc` is the RAID 6 device to be used as the OST, run:
-  ```console
-  [oss#] mkfs.lustre --ost ... \
-  --mkfsoptions="-J device=/dev/sdb1" /dev/sdc
-  ```
+   In this example, `/dev/sdc` is the RAID 6 device to be used as the OST, run:
+   ```console
+   [oss#] mkfs.lustre --ost ... \
+   --mkfsoptions="-J device=/dev/sdb1" /dev/sdc
+   ```
 4. Mount the OST as usual.
 
 ## Connecting a SAN to a Lustre File System {#connecting_san_lustre_file_system}

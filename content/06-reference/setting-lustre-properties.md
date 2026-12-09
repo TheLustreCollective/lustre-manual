@@ -11,9 +11,11 @@ This chapter describes the `llapi` library of commands used for setting Lustre f
 - [llapi_quotactl](@/06-reference/setting-lustre-properties.md#llapi_quotactl)
 - [llapi_path2fid](@/06-reference/setting-lustre-properties.md#llapi_path2fid)
 
-{% note() %}
+{% <note> %}
+
 Lustre programming interface man pages are found in the `lustre/doc` folder.
-{% end %}
+
+{% </note> %}
 
 ## `llapi_file_create` {#llapi_file_create}
 
@@ -31,7 +33,8 @@ int llapi_file_create(char *name, long stripe_size, int stripe_offset, int strip
 
 The `llapi_file_create()` function sets a file descriptor's Lustre file system striping information. The file descriptor is then accessed with `open()`.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `llapi_file_create()` | If the file already exists, this parameter returns to '`EEXIST`'. If the stripe parameters are invalid, this parameter returns to '`EINVAL`'. |
@@ -39,11 +42,14 @@ The `llapi_file_create()` function sets a file descriptor's Lustre file system s
 | `stripe_offset` | Indicates the starting OST for this file. |
 | `stripe_count` | Indicates the number of OSTs that this file will be striped across. |
 | `stripe_pattern` | Indicates the RAID pattern. |
-{% end %}
 
-{% note() %}
+{% </table> %}
+
+{% <note> %}
+
 Currently, only RAID 0 is supported. To use the system defaults, set these values: `stripe_size` = 0, `stripe_offset` = -1, `stripe_count` = 0, `stripe_pattern` = 0
-{% end %}
+
+{% </note> %}
 
 ### Examples
 
@@ -138,7 +144,8 @@ struct lov_user_ost_data_v1 lmm_objects[0];
 } __attribute__((packed));
 ```
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `lmm_magic` | Specifies the format of the returned striping information. `LOV_MAGIC_V1` is used for lov_user_md_v1. LOV_MAGIC_V3 is used for `lov_user_md_v3`. |
@@ -154,7 +161,8 @@ struct lov_user_ost_data_v1 lmm_objects[0];
 | `l_object_seq` | Holds the OST's object group. |
 | `l_ost_gen` | Holds the OST's index generation. |
 | `l_ost_idx` | Holds the OST's index in LOV. |
-{% end %}
+
+{% </table> %}
 
 ### Return Values
 
@@ -166,7 +174,8 @@ struct lov_user_ost_data_v1 lmm_objects[0];
 
 ### Errors
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Errors** | **Description** |
 | --- | --- |
 | `ENOMEM` | Failed to allocate memory |
@@ -174,7 +183,8 @@ struct lov_user_ost_data_v1 lmm_objects[0];
 | `ENOENT` | Path does not point to a file or directory |
 | `ENOTTY` | Path does not point to a Lustre file system |
 | `EFAULT` | Memory region pointed by lum is not properly mapped |
-{% end %}
+
+{% </table> %}
 
 ### Examples
 
@@ -249,7 +259,8 @@ The `llapi_file_create()` call is equivalent to the `llapi_file_open` call with 
 
 `llapi_file_open()` opens a file with a given name on a Lustre file system.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `flags` | Can be a combination of `O_RDONLY`, `O_WRONLY`, `O_RDWR`, `O_CREAT`, `O_EXCL`, `O_NOCTTY`, `O_TRUNC`, `O_APPEND`, `O_NONBLOCK`, `O_SYNC`, `FASYNC`, `O_DIRECT`, `O_LARGEFILE`, `O_DIRECTORY`, `O_NOFOLLOW`, `O_NOATIME`. |
@@ -258,7 +269,8 @@ The `llapi_file_create()` call is equivalent to the `llapi_file_open` call with 
 | `stripe_offset` | Specifies an OST index from which the file should start. The default value is -1. |
 | `stripe_count` | Specifies the number of OSTs to stripe the file across. The default value is -1. |
 | `stripe_pattern` | Specifies the striping pattern. In this release of the Lustre software, only `LOV_PATTERN_RAID0` is available. The default value is 0. |
-{% end %}
+
+{% </table> %}
 
 ### Return Values
 
@@ -270,14 +282,16 @@ The `llapi_file_create()` call is equivalent to the `llapi_file_open` call with 
 
 ### Errors
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Errors** | **Description** |
 | --- | --- |
 | `EINVAL` | `stripe_size` or `stripe_offset` or `stripe_count` or `stripe_pattern` is invalid. |
 | `EEXIST` | Striping information has already been set and cannot be altered; `name` already exists. |
 | `EALREADY` | Striping information has already been set and cannot be altered |
 | `ENOTTY` | `name` may not point to a Lustre file system. |
-{% end %}
+
+{% </table> %}
 
 ### Example
 
@@ -348,14 +362,16 @@ struct obd_uuid {
 
 The `llapi_quotactl()` command manipulates disk quotas on a Lustre file system mount. qc_cmd indicates a command to be applied to UID `qc_id` or GID `qc_id`.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `LUSTRE_Q_GETQUOTA` | Gets disk quota limits and current usage for user or group *qc_id*. *qc_type* is `USRQUOTA` or `GRPQUOTA`. *uuid* may be filled with `OBD UUID` string to query quota information from a specific node. *dqb_valid* may be set nonzero to query information only from MDS. If *uuid* is an empty string and *dqb_valid* is zero then cluster-wide limits and usage are returned. On return, *obd_dqblk* contains the requested information (block limits unit is kilobyte). Quotas must be turned on before using this command. |
 | `LUSTRE_Q_SETQUOTA` | Sets disk quota limits for user or group *qc_id*. *qc_type* is `USRQUOTA` or `GRPQUOTA`. *dqb_valid* must be set to `QIF_ILIMITS`, `QIF_BLIMITS` or `QIF_LIMITS` (both inode limits and block limits) dependent on updating limits. *obd_dqblk* must be filled with limits values (as set in *dqb_valid*, block limits unit is kilobyte). Quotas must be turned on before using this command. |
 | `LUSTRE_Q_GETINFO` | Gets information about quotas. *qc_type* is either `USRQUOTA` or `GRPQUOTA`. On return, *dqi_igrace* is inode grace time (in seconds), *dqi_bgrace* is block grace time (in seconds), *dqi_flags* is not used by the current release of the Lustre software. |
 | `LUSTRE_Q_SETINFO` | Sets quota information (like grace times). *qc_type* is either `USRQUOTA` or `GRPQUOTA`. *dqi_igrace* is inode grace time (in seconds), *dqi_bgrace* is block grace time (in seconds), *dqi_flags* is not used by the current release of the Lustre software and must be zeroed. |
-{% end %}
+
+{% </table> %}
 
 ### Return Values
 
@@ -369,7 +385,8 @@ The `llapi_quotactl()` command manipulates disk quotas on a Lustre file system m
 
 `llapi_quotactl` errors are described below.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Errors** | **Description** |
 | --- | --- |
 | `EFAULT` | *qctl* is invalid. |
@@ -379,7 +396,8 @@ The `llapi_quotactl()` command manipulates disk quotas on a Lustre file system m
 | `ENOENT` | *uuid* does not correspond to OBD or *mnt* does not exist. |
 | `EPERM` | The call is privileged and the caller is not the super user. |
 | `ESRCH` | No disk quota is found for the indicated user. Quotas have not been turned on for this file system. |
-{% end %}
+
+{% </table> %}
 
 ## `llapi_path2fid` {#llapi_path2fid}
 
@@ -436,7 +454,8 @@ The `llapi_ladvise` function passes an array of *num_advise* I/O hints (up to a 
 
 Each of the *ladvise* elements is an *llapi_lu_ladvise* structure, which contains the following fields:
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Field** | **Description** |
 | --- | --- |
 | `lla_ladvice` | Specifies the advice for the given file range, currently one of: <br> `LU_LADVISE_WILLREAD`: Prefetch data into server cache using optimum I/O size for the server. <br> `LU_LADVISE_DONTNEED`: Clean cached data for the specified file range(s) on the server. |
@@ -446,7 +465,8 @@ Each of the *ladvise* elements is an *llapi_lu_ladvise* structure, which contain
 | `lla_lockahead_mode` | When using LU_ADVISE_LOCKAHEAD, the 'lla_value1' field is used to communicate the requested lock mode, and can be referred to as lla_lockahead_mode. |
 | `lla_peradvice_flags` | When using advices which support them, the 'lla_value2' field is used to communicate per-advice flags and can be referred to as 'lla_peradvice_flags'. Both LF_ASYNC and LF_UNSET are supported as peradvice flags. |
 | `lla_lockahead_result` | When using LU_ADVISE_LOCKAHEAD, the 'lla_value3' field is used to communicate the result of the request, and can be referred to as lla_lockahead_result. |
-{% end %}
+
+{% </table> %}
 
 `llapi_ladvise()` forwards the advice to Lustre servers without guaranteeing how and when servers will react to the advice. Actions may or may not be triggered when the advices are received, depending on the type of the advice as well as the real-time decision of the affected server-side components.
 
@@ -468,14 +488,16 @@ While conceptually similar to the *posix_fadvise* and Linux *fadvise* system cal
 
 ### Errors
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Error** | **Description** |
 | --- | --- |
 | `ENOMEM` | Insufficient memory to complete operation. |
 | `EINVAL` | One or more invalid arguments are given. |
 | `EFAULT` | Memory region pointed by `ladvise` is not properly mapped. |
 | `ENOTSUPP` | Advice type is not supported. |
-{% end %}
+
+{% </table> %}
 
 ## Example Using the `llapi` Library {#example_using_llapi}
 

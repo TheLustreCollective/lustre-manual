@@ -52,9 +52,9 @@ dd: writing '/mnt/testfs/test_3': No space left on device
 To avoid running out of space in the file system, if the OST usage is imbalanced and one or more OSTs are close to being full while there are others that have a lot of space, the MDS will typically avoid file creation on the full OST(s) automatically. The full OSTs may optionally be deactivated manually on the MDS to ensure the MDS will not allocate new objects there.
 
 1. Log into the MDS server and use the `lctl` command to stop new object creation on the full OST(s):
-  ```console
-  mds# lctl set_param osp.fsname-OSTnnnn*.max_create_count=0
-  ```
+   ```console
+   mds# lctl set_param osp.fsname-OSTnnnn*.max_create_count=0
+   ```
 
 When new files are created in the file system, they will only use the remaining OSTs. Either manual space rebalancing can be done by migrating data to other OSTs, as shown in the next section, or normal file deletion and creation can passively rebalance the space usage.
 
@@ -96,9 +96,11 @@ $ lfs getstripe -m ./remotedir/file.*.txtcheck files are on MDT0000
 
 For more information, see `man lfs-migrate`.
 
-{% warning() %}
+{% <warning> %}
+
 During migration each file receives a new identifier (FID). As a consequence, the file will report a new inode number to userspace applications. Some system tools (for example, backup and archiving tools, NFS, Samba) that identify files by inode number may consider the migrated files to be new, even though the contents are unchanged. If a Lustre system is re-exporting to NFS, the migrated files may become inaccessible during and after migration if the client or server are caching a stale file handle with the old FID. Restarting the NFS service will flush the local file handle cache, but clients may also need to be restarted as they may cache stale file handles as well.
-{% end %}
+
+{% </warning> %}
 
 #### Striped Directory Migration
 
@@ -161,13 +163,17 @@ When an OST pool is defined, it can be used to allocate files. When file or dire
 
 OST pools are used only at file creation. If the definition of a pool changes (an OST is added or removed or the pool is destroyed), already-created files are not affected.
 
-{% note() %}
-An error ( `EINVAL`) results if you create a file using an empty pool.
-{% end %}
+{% <note> %}
 
-{% note() %}
+An error ( `EINVAL`) results if you create a file using an empty pool.
+
+{% </note> %}
+
+{% <note> %}
+
 If a directory has pool striping set and the pool is subsequently removed, the new files created in this directory have the (non-pool) default striping pattern for that directory applied and no error is returned.
-{% end %}
+
+{% </note> %}
 
 ### Working with OST Pools
 
@@ -179,9 +185,11 @@ OST pools are defined in the configuration log on the MGS. Use the lctl command 
 
 The lctl command MUST be run on the MGS. Another requirement for managing OST pools is to either have the MDT and MGS on the same node or have a Lustre client mounted on the MGS node, if it is separate from the MDS. This is needed to validate the pool commands being run are correct.
 
-{% caution() %}
+{% <caution> %}
+
 Running the `writeconf` command on the MDS erases all pools information (as well as any other parameters set using `lctl conf_param`). We recommend that the pools definitions (and `conf_param` settings) be executed using a script, so they can be reproduced easily after a `writeconf` is performed.
-{% end %}
+
+{% </caution> %}
 
 To create a new pool, run:
 
@@ -189,9 +197,11 @@ To create a new pool, run:
 mgs# lctl pool_new fsname.poolname
 ```
 
-{% note() %}
+{% <note> %}
+
 The pool name is an ASCII string up to 15 characters.
-{% end %}
+
+{% </note> %}
 
 To add the named OST to a pool, run:
 
@@ -212,9 +222,11 @@ For example, to add even-numbered OSTs to `pool1` on file system `testfs`, run a
 lctl pool_add testfs.pool1 OST[0-10/2]
 ```
 
-{% note() %}
+{% <note> %}
+
 Each time an OST is added to a pool, a new `llog` configuration record is created. For convenience, you can run a single command.
-{% end %}
+
+{% </note> %}
 
 To remove a named OST from a pool, run:
 
@@ -233,9 +245,11 @@ fsname.
 poolname
 ```
 
-{% note() %}
+{% <note> %}
+
 All OSTs must be removed from a pool before it can be destroyed.
-{% end %}
+
+{% </note> %}
 
 To list pools in the named file system, run:
 
@@ -273,20 +287,26 @@ client# lfs setstripe [--size|-s stripe_size] [--offset|-o start_ost]
 dir|filename
 ```
 
-{% note() %}
+{% <note> %}
+
 If you specify striping with an invalid pool name, because the pool does not exist or the pool name was mistyped, `lfs setstripe` returns an error. Run `lfs pool_list` to make sure the pool exists and the pool name is entered correctly.
-{% end %}
 
-{% note() %}
+{% </note> %}
+
+{% <note> %}
+
 The `--pool` option for lfs setstripe is compatible with other modifiers. For example, you can set striping on a directory to use an explicit starting index.
-{% end %}
 
-{% note() %}
+{% </note> %}
+
+{% <note> %}
+
 There are several reserved pool keywords:
 
 - Use **`--pool '' or --pool inherit`** to force a component to inherit the pool from the parent or root directory instead of the previous PFL's component (see [Progressive File Layout(PFL)](@/03-administration/managing-striping-free-space.md#pfl)).
 - Use **`--pool ignore`** to force creation of a file or a PFL's component without a pool set (no inheritance from last component, root or parent).
-{% end %}
+
+{% </note> %}
 
 ### Tips for Using OST Pools
 
@@ -301,20 +321,20 @@ Here are several suggestions for using OST pools.
 To add an OST to existing Lustre file system:
 
 1. Add a new OST by passing on the following commands, run:
-  ```console
-  oss# mkfs.lustre --fsname=testfs --mgsnode=mds16@tcp0 --ost --index=12 /dev/sda
-  oss# mkdir -p /mnt/testfs/ost12
-  oss# mount -t lustre /dev/sda /mnt/testfs/ost12
-  ```
+   ```console
+   oss# mkfs.lustre --fsname=testfs --mgsnode=mds16@tcp0 --ost --index=12 /dev/sda
+   oss# mkdir -p /mnt/testfs/ost12
+   oss# mount -t lustre /dev/sda /mnt/testfs/ost12
+   ```
 2. Migrate the data (possibly).
-  The file system is quite unbalanced when new empty OSTs are added. New file creations are automatically balanced. If this is a scratch file system or files are pruned at a regular interval, then no further work may be needed. Files existing prior to the expansion can be rebalanced with an in-place copy, which can be done with a simple script.
-  The basic method is to copy existing files to a temporary file, then move the temp file over the old one. This should not be attempted with files which are currently being written to by users or applications. This operation redistributes the stripes over the entire set of OSTs.
-  A very clever migration script would do the following:
-  - Examine the current distribution of data.
-  - Calculate how much data should move from each full OST to the empty ones.
-  - Search for files on a given full OST (using `lfs getstripe`).
-  - Force the new destination OST (using `lfs setstripe`).
-  - Copy only enough files to address the imbalance.
+   The file system is quite unbalanced when new empty OSTs are added. New file creations are automatically balanced. If this is a scratch file system or files are pruned at a regular interval, then no further work may be needed. Files existing prior to the expansion can be rebalanced with an in-place copy, which can be done with a simple script.
+   The basic method is to copy existing files to a temporary file, then move the temp file over the old one. This should not be attempted with files which are currently being written to by users or applications. This operation redistributes the stripes over the entire set of OSTs.
+   A very clever migration script would do the following:
+   - Examine the current distribution of data.
+   - Calculate how much data should move from each full OST to the empty ones.
+   - Search for files on a given full OST (using `lfs getstripe`).
+   - Force the new destination OST (using `lfs setstripe`).
+   - Copy only enough files to address the imbalance.
 
 If a Lustre file system administrator wants to explore this approach further, per-OST disk-usage statistics can be found in the `osc.*.rpc_stats` parameter file.
 
@@ -388,9 +408,11 @@ $ lctl set_param osc.*.checksum_type=
 algorithm
 ```
 
-{% note() %}
+{% <note> %}
+
 The in-memory checksum always uses the adler32 algorithm, if available, and only falls back to crc32 if adler32 cannot be used.
-{% end %}
+
+{% </note> %}
 
 In the following example, the `lctl get_param` command is used to determine that the Lustre software is using the adler32 checksum algorithm. Then the `lctl set_param` command is used to change the checksum algorithm to crc32. A second `lctl get_param` command confirms that the crc32 checksum algorithm is now in use.
 

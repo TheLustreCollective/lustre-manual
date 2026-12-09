@@ -21,12 +21,14 @@ For a production environment, it is preferable that the MGS have separate storag
 
 For best performance in a production environment, dedicated clients are required. For a non-production Lustre environment or for testing, a Lustre client and server can run on the same machine. However, dedicated clients are the only supported configuration.
 
-{% warning() %}
+{% <warning> %}
+
 Performance and recovery issues can occur if you put a client on an MDS or OSS:
 
 - Running the OSS and a client on the same machine can cause issues with low memory and memory pressure. If the client consumes all the memory and then tries to write data to the file system, the OSS will need to allocate pages to receive data from the client but will not be able to perform this operation due to low memory. This can cause the client to hang.
 - Running the MDS and a client on the same machine can cause recovery and deadlock issues and impact the performance of other Lustre clients.
-{% end %}
+
+{% </warning> %}
 
 Only servers running on 64-bit CPUs are tested and supported. 64-bit CPU clients are typically used for testing to match expected customer usage and avoid limitations due to the 4 GB limit for RAM size, 1 GB low-memory limitation, and 16 TB file size limit of 32-bit CPUs. Also, due to kernel API limitations, performing backups of Lustre filesystems on 32-bit clients may cause backup tools to confuse files that report the same 32-bit inode number, if the backup tools depend on the inode number for correct operation.
 
@@ -36,9 +38,11 @@ The Lustre file system uses journaling file system technology on both the MDTs a
 
 The MDS can effectively utilize a lot of CPU cycles. A minimum of four processor cores are recommended. More are advisable for files systems with many clients.
 
-{% note() %}
+{% <note> %}
+
 Lustre clients running on different CPU architectures is supported. One limitation is that the PAGE_SIZE kernel macro on the client must be as large as the PAGE_SIZE of the server. In particular, ARM or PPC clients with large pages (up to 64kB pages) can run with x86 servers (4kB pages).
-{% end %}
+
+{% </note> %}
 
 ### MGT and MDT Storage Hardware Considerations
 
@@ -54,17 +58,23 @@ Doing the opposite (RAID1 of a pair of RAID0 devices) has a 50% chance that even
 
 If multiple MDTs are going to be present in the system, each MDT should be specified for the anticipated usage and load. For details on how to add additional MDTs to the filesystem, see [Adding a New MDT to a Lustre File System](@/03-administration/lustre-maintenance.md#lustremaint-adding_new_mdt).
 
-{% warning() %}
+{% <warning> %}
+
 MDT0000 contains the root of the Lustre file system. If MDT0000 is unavailable for any reason, the file system cannot be used.
-{% end %}
 
-{% note() %}
+{% </warning> %}
+
+{% <note> %}
+
 Using the DNE feature it is possible to dedicate additional MDTs to sub-directories off the file system root directory stored on MDT0000, or arbitrarily for lower-level subdirectories, using the `lfs mkdir -i *mdt_index*` command. If an MDT serving a subdirectory becomes unavailable, any subdirectories on that MDT and all directories beneath it will also become inaccessible. This is typically useful for top-level directories to assign different users or projects to separate MDTs, or to distribute other large working sets of files to multiple MDTs.
-{% end %}
 
-{% note() %}
+{% </note> %}
+
+{% <note> %}
+
 Starting in the 2.8 release it is possible to spread a single large directory across multiple MDTs using the DNE striped directory feature by specifying multiple stripes (or shards) at creation time using the `lfs mkdir -c *stripe_count*` command, where *stripe_count* is often the number of MDTs in the filesystem. Striped directories *should not be used for all directories in the filesystem*, since this incurs extra overhead compared to unstriped directories. This is indended for specific applications where many output files are being created in one large directory (over 50k entries).
-{% end %}
+
+{% </note> %}
 
 ### OST Storage Hardware Considerations
 
@@ -106,21 +116,29 @@ It is recommended that the MDT(s) have at least twice the minimum number of inod
 
 For details about formatting options for ldiskfs MDT and OST file systems, see [Setting Formatting Options for an ldiskfs MDT](@/02-installation/setting-up-lustre-system.md#ldiskfs_mdt_mkfs).
 
-{% note() %}
+{% <note> %}
+
 If the median file size is very small, 4 KB for example, the MDT would use as much space for each file as the space used on the OST, so the use of Data-on-MDT is strongly recommended in that case. The MDT space per inode should be increased correspondingly to account for the extra data space usage for each inode: 6 KiB/inode x 100 million inodes x 2 = 1200 GiB ldiskfs MDT
-{% end %}
 
-{% note() %}
+{% </note> %}
+
+{% <note> %}
+
 If the MDT has too few inodes, this can cause the space on the OSTs to be inaccessible since no new files can be created. In this case, the `lfs df -i` and `df -i` commands will limit the number of available inodes reported for the filesystem to match the total number of available objects on the OSTs. Be sure to determine the appropriate MDT size needed to support the filesystem before formatting. It is possible to increase the number of inodes after the file system is formatted, depending on the storage. For ldiskfs MDT filesystems the `resize2fs` tool can be used if the underlying block device is on a LVM logical volume and the underlying logical volume size can be increased. For ZFS new (mirrored) VDEVs can be added to the MDT pool to increase the total space available for inode storage. Inodes will be added approximately in proportion to space added.
-{% end %}
 
-{% note() %}
+{% </note> %}
+
+{% <note> %}
+
 Note that the number of total and free inodes reported by `lfs df -i` for ZFS MDTs and OSTs is estimated based on the current average space used per inode. When a ZFS filesystem is first formatted, this free inode estimate will be very conservative (low) due to the high ratio of directories to regular files created for internal Lustre metadata storage, but this estimate will improve as more files are created by regular users and the average file size will better reflect actual site usage.
-{% end %}
 
-{% note() %}
+{% </note> %}
+
+{% <note> %}
+
 Using the DNE remote directory feature it is possible to increase the total number of inodes of a Lustre filesystem, as well as increasing the aggregate metadata performance, by configuring additional MDTs into the filesystem, see [Adding a New MDT to a Lustre File System](@/03-administration/lustre-maintenance.md#lustremaint-adding_new_mdt) for details.
-{% end %}
+
+{% </note> %}
 
 ### Determining OST Space Requirements
 
@@ -161,14 +179,17 @@ When formatting an OST file system, it can be beneficial to take local file syst
 The table below shows the default *bytes-per-inode* ratio ("inode ratio") used for OSTs of various sizes when they are formatted.
 
 <a id="settinguplustresystem-tab1"></a>
-{% table(widths="33,22,44") %}
+{% <table widths="33,22,44"> %}
+
 | **LUN/OST size** | **Default Inode ratio** | **Total inodes** |
 | --- | --- | --- |
 | under 10GiB | 1 inode/16KiB | 640 - 655k |
 | 10GiB - 1TiB | 1 inode/68KiB | 153k - 15.7M |
 | 1TiB - 8TiB | 1 inode/256KiB | 4.2M - 33.6M |
 | over 8TiB | 1 inode/1MiB | 8.4M - 268M |
-{% end %}
+
+{% </table> %}
+
 *Default Inode Ratios Used for Newly Formatted OSTs*
 
 In environments with few small files, the default inode ratio may result in far too many inodes for the average file size. In this case, performance can be improved by increasing the number of *bytes-per-inode*. To set the inode ratio, use the `--mkfsoptions="-i *bytes-per-inode*"` argument to `mkfs.lustre` to specify the expected average (mean) size of OST objects. For example, to create an OST with an expected average object size of 8 MiB run:
@@ -177,13 +198,17 @@ In environments with few small files, the default inode ratio may result in far 
 [oss#] mkfs.lustre --ost --mkfsoptions="-i $((8192 * 1024))" ...
 ```
 
-{% note() %}
-OSTs formatted with ldiskfs should preferably have fewer than 320 million objects per MDT, and up to a maximum of 4 billion inodes. Specifying a very small bytes-per-inode ratio for a large OST that exceeds this limit can cause either premature out-of-space errors and prevent the full OST space from being used, or will waste space and slow down e2fsck more than necessary. The default inode ratios are chosen to ensure the total number of inodes remain below this limit.
-{% end %}
+{% <note> %}
 
-{% note() %}
+OSTs formatted with ldiskfs should preferably have fewer than 320 million objects per MDT, and up to a maximum of 4 billion inodes. Specifying a very small bytes-per-inode ratio for a large OST that exceeds this limit can cause either premature out-of-space errors and prevent the full OST space from being used, or will waste space and slow down e2fsck more than necessary. The default inode ratios are chosen to ensure the total number of inodes remain below this limit.
+
+{% </note> %}
+
+{% <note> %}
+
 File system check time on OSTs is affected by a number of variables in addition to the number of inodes, including the size of the file system, the number of allocated blocks, the distribution of allocated blocks on the disk, disk speed, CPU speed, and the amount of RAM on the server. Reasonable file system check times for valid filesystems are 5-30 minutes per TiB, but may increase significantly if substantial errors are detected and need to be repaired.
-{% end %}
+
+{% </note> %}
 
 For further details about optimizing MDT and OST file systems, see [Formatting Options for ldiskfs RAID Devices](@/02-installation/configuring-storage.md#ldiskfs_raid_opts).
 
@@ -192,7 +217,8 @@ For further details about optimizing MDT and OST file systems, see [Formatting O
 [File and file system limits](@/02-installation/setting-up-lustre-system.md#settinguplustresystem-tab2) describes current known limits of Lustre. These limits may be imposed by either the Lustre architecture or the Linux virtual file system (VFS) and virtual memory subsystems. In a few cases, a limit is defined within the code Lustre based on tested values and could be changed by editing and re-compiling the Lustre software. In these cases, the indicated limit was used for testing of the Lustre software.
 
 <a id="settinguplustresystem-tab2"></a>
-{% table(widths="33,22,44") %}
+{% <table widths="33,22,44"> %}
+
 | **Limit** | **Value** | **Description** |
 | --- | --- | --- |
 | <a id="max_mdt_count"></a>Maximum number of MDTs | 256 | A single MDS can host one or more MDTs, either for separate filesystems, or aggregated into a single namespace. Each filesystem requires a separate MDT for the filesystem root directory. Up to 255 more MDTs can be added to the filesystem and are attached into the filesystem namespace with creation of DNE remote or striped directories. |
@@ -210,7 +236,9 @@ For further details about optimizing MDT and OST file systems, see [Formatting O
 | <a id="max_filename_size"></a>Maximum length of a filename | 255 bytes (filename) | This limit is 255 bytes for a single filename, the same as the limit in the underlying filesystems. |
 | <a id="max_pathname_size"></a>Maximum length of a pathname | 4096 bytes (pathname) | The Linux VFS imposes a full pathname length of 4096 bytes. |
 | <a id="max_open_files"></a>Maximum number of open files for a Lustre file system | No limit | The Lustre software does not impose a maximum for the number of open files, but the practical limit depends on the amount of RAM on the MDS. No "tables" for open files exist on the MDS, as they are only linked in a list to a given client's export. Each client process has a limit of several thousands of open files which depends on its ulimit. |
-{% end %}
+
+{% </table> %}
+
 *File and file system limits*
 
 ## Determining Memory Requirements {#mds_oss_memory}
@@ -312,15 +340,17 @@ Lustre networks and routing are configured and managed by specifying parameters 
 To prepare to configure Lustre networking, complete the following steps:
 
 1. **Identify all machines that will be running Lustre software and the network interfaces they will use to run Lustre file system traffic. These machines will form the Lustre network .**
-  A network is a group of nodes that communicate directly with one another. The Lustre software includes Lustre network drivers (LNDs) to support a variety of network types and hardware (see [Understanding Lustre Networking (LNet)](@/01-introduction/understanding-lustre-networking.md) for a complete list). The standard rules for specifying networks applies to Lustre networks. For example, two TCP networks on two different subnets (`tcp0` and `tcp1`) are considered to be two different Lustre networks.
+   A network is a group of nodes that communicate directly with one another. The Lustre software includes Lustre network drivers (LNDs) to support a variety of network types and hardware (see [Understanding Lustre Networking (LNet)](@/01-introduction/understanding-lustre-networking.md) for a complete list). The standard rules for specifying networks applies to Lustre networks. For example, two TCP networks on two different subnets (`tcp0` and `tcp1`) are considered to be two different Lustre networks.
 2. **If routing is needed, identify the nodes to be used to route traffic between networks.**
-  If you are using multiple network types, then you will need a router. Any node with appropriate interfaces can route Lustre networking (LNet) traffic between different network hardware types or topologies --the node may be a server, a client, or a standalone router. LNet can route messages between different network types (such as TCP-to-InfiniBand) or across different topologies (such as bridging two InfiniBand or TCP/IP networks). Routing will be configured in [Configuring Lustre Networking (LNet)](@/02-installation/configuring-l-net.md).
+   If you are using multiple network types, then you will need a router. Any node with appropriate interfaces can route Lustre networking (LNet) traffic between different network hardware types or topologies --the node may be a server, a client, or a standalone router. LNet can route messages between different network types (such as TCP-to-InfiniBand) or across different topologies (such as bridging two InfiniBand or TCP/IP networks). Routing will be configured in [Configuring Lustre Networking (LNet)](@/02-installation/configuring-l-net.md).
 3. **Identify the network interfaces to include in or exclude from LNet.**
-  If not explicitly specified, LNet uses either the first available interface or a pre-defined default for a given network type. Interfaces that LNet should not use (such as an administrative network or IP-over-IB), can be excluded.
-  Network interfaces to be used or excluded will be specified using the lnet kernel module parameters `networks` and `ip2nets` as described in [Configuring Lustre Networking (LNet)](@/02-installation/configuring-l-net.md).
+   If not explicitly specified, LNet uses either the first available interface or a pre-defined default for a given network type. Interfaces that LNet should not use (such as an administrative network or IP-over-IB), can be excluded.
+   Network interfaces to be used or excluded will be specified using the lnet kernel module parameters `networks` and `ip2nets` as described in [Configuring Lustre Networking (LNet)](@/02-installation/configuring-l-net.md).
 4. **To ease the setup of networks with complex network configurations, determine a cluster-wide module configuration.**
-  For large clusters, you can configure the networking setup for all nodes by using a single, unified set of parameters in the `lustre.conf` file on each node. Cluster-wide configuration is described in [Configuring Lustre Networking (LNet)](@/02-installation/configuring-l-net.md).
+   For large clusters, you can configure the networking setup for all nodes by using a single, unified set of parameters in the `lustre.conf` file on each node. Cluster-wide configuration is described in [Configuring Lustre Networking (LNet)](@/02-installation/configuring-l-net.md).
 
-{% note() %}
+{% <note> %}
+
 We recommend that you use 'dotted-quad' notation for IP addresses rather than host names to make it easier to read debug logs and debug configurations with multiple interfaces.
-{% end %}
+
+{% </note> %}

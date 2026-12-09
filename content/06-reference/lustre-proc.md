@@ -14,9 +14,11 @@ Lustre parameters and statistics files provide an interface to internal data str
 
 Typically, metrics are accessed via `lctl get_param` files and settings are changed by via `lctl set_param`. They allow getting and setting multiple parameters with a single command, through the use of wildcards in one or more part of the parameter name. While each of these parameters maps to files in `/proc` and `/sys` directly, the location of these parameters may change between Lustre releases, so it is recommended to always use `lctl` to access the parameters from userspace scripts. Some data is server-only, some data is client-only, and some data is exported from the client to the server and is thus duplicated in both locations.
 
-{% note() %}
+{% <note> %}
+
 In the examples in this chapter, `#` indicates a command is entered as root. Lustre servers are named according to the convention `*fsname*-*MDT|OSTnumber*`. The standard UNIX wildcard designation (*) is used to represent any part of a single component of the parameter name, excluding "`.`" and "`/`". It is also possible to use brace `{}`expansion to specify a list of parameter names efficiently.
-{% end %}
+
+{% </note> %}
 
 Some examples are shown below:
 
@@ -69,9 +71,11 @@ For more information about using `lctl`, see [Setting Parameters with lctl](@/03
 
 Data can also be viewed using the `cat` command with the full path to the file. The form of the `cat` command is similar to that of the `lctl get_param` command with some differences. Unfortunately, as the Linux kernel has changed over the years, the location of statistics and parameter files has also changed, which means that the Lustre parameter files may be located in either the `/proc` directory, in the `/sys` directory, and/or in the `/sys/kernel/debug` directory, depending on the kernel version and the Lustre version being used. The `lctl` command insulates scripts from these changes and is preferred over direct file access, unless as part of a high-performance monitoring system.
 
-{% note() %}
+{% <note> %}
+
 Starting in Lustre 2.12, there is `lctl get_param` and `lctl set_param` command can provide *tab completion* when using an interactive shell with `bash-completion` installed. This simplifies the use of `get_param` significantly, since it provides an interactive list of available parameters.
-{% end %}
+
+{% </note> %}
 
 The `llstat` utility can be used to monitor some Lustre file system I/O activity over a specified time period. For more details, see [llstat](@/06-reference/system-configuration-utilities.md#config_llstat)
 
@@ -154,7 +158,8 @@ Capabilities supported by `mballoc` include:
 
 The following `mballoc` tunables are available:
 
-{% table(widths="30,70") %}
+{% <table widths="30,70"> %}
+
 | **Field** | **Description** |
 | --- | --- |
 | `mb_max_to_scan` | Maximum number of free chunks that `mballoc` finds before a final decision to avoid a livelock situation. |
@@ -164,7 +169,8 @@ The following `mballoc` tunables are available:
 | `mb_large_req` |  |
 | `prealloc_table` | A table of values used to preallocate space when a new request is received. By default, the table looks like this: `prealloc_table 4 8 16 32 64 128 256 512 1024 2048` <br> When a new request is received, space is preallocated at the next higher increment specified in the table. For example, for requests of less than 4 file system blocks, 4 blocks of space are preallocated; for requests between 4 and 8, 8 blocks are preallocated; and so forth <br> Although customized values can be entered in the table, the performance of general usage file systems will not typically be improved by modifying the table (in fact, in ext4 systems, the table values are fixed). However, for some specialized workloads, tuning the `prealloc_table` values may result in smarter preallocation decisions. |
 | `mb_group_prealloc` | The amount of space (in kilobytes) preallocated for groups of small requests. |
-{% end %}
+
+{% </table> %}
 
 Buddy group cache information found in `/sys/fs/ldiskfs/*disk_device*/mb_groups` may be useful for assessing on-disk fragmentation. For example:
 
@@ -193,12 +199,14 @@ A number of system utilities are provided to enable collection of data related t
 - Data transfer rates and throughput of inputs and outputs external to the Lustre file system, such as network requests or disk I/O operations performed
 - Data about the throughput or transfer rates of internal Lustre file system data, such as locks or allocations.
 
-{% note() %}
+{% <note> %}
+
 It is highly recommended that you complete baseline testing for your Lustre file system to determine normal I/O activity for your hardware, network, and system workloads. Baseline data will allow you to easily determine when performance becomes degraded in your system. Two particularly useful baseline statistics are:
 
 - `brw_stats` - Histogram data characterizing I/O requests to the OSTs. For more details, see [Monitoring the OST Block I/O Stream](@/06-reference/lustre-proc.md#monitor_ost_block_io_stream).
 - `rpc_stats` - Histogram data showing information about RPCs made by clients. For more details, see [Monitoring the Client RPC Stream](@/06-reference/lustre-proc.md#MonitoringClientRCPStream).
-{% end %}
+
+{% </note> %}
 
 ### Monitoring the Client RPC Stream {#MonitoringClientRCPStream}
 
@@ -265,13 +273,15 @@ The header information includes:
 
 The tabular data is described in the table below. Each row in the table shows the number of reads or writes (`ios`) occurring for the statistic, the relative percentage (`%`) of total reads or writes, and the cumulative percentage (`cum %`) to that point in the table for the statistic.
 
-{% table(widths="40,60") %}
+{% <table widths="40,60"> %}
+
 | **Field** | **Description** |
 | --- | --- |
 | pages per RPC | Shows cumulative RPC reads and writes organized according to the number of pages in the RPC. A single page RPC increments the `0:` row. |
 | RPCs in flight | Shows the number of RPCs that are pending when an RPC is sent. When the first RPC is sent, the `0:` row is incremented. If the first RPC is sent while another RPC is pending, the `1:` row is incremented and so on. |
 | offset | The page index of the first page read from or written to the object by the RPC. |
-{% end %}
+
+{% </table> %}
 
 **Analysis:**
 
@@ -285,13 +295,15 @@ The `stats` file maintains statistics accumulate during typical operation of a c
 
 Client statistics are enabled by default.
 
-{% note() %}
+{% <note> %}
+
 Statistics for all mounted file systems can be discovered by entering:
 
 ```console
 lctl get_param llite.*.stats
 ```
-{% end %}
+
+{% </note> %}
 
 **Example:**
 
@@ -321,7 +333,8 @@ lctl set_param llite.*.stats=0
 
 The statistics displayed are described in the table below.
 
-{% table(widths="30,70") %}
+{% <table widths="30,70"> %}
+
 | **Entry** | **Description** |
 | --- | --- |
 | `snapshot_time` | UNIX epoch instant the stats file was read. |
@@ -338,7 +351,8 @@ The statistics displayed are described in the table below.
 | `truncate` | The total number of calls to both locked and lockless `truncate`. |
 | `setxattr` | The number of times extended attributes have been set. |
 | `getxattr` | The number of times value(s) of extended attributes have been fetched. |
-{% end %}
+
+{% </table> %}
 
 **Analysis:**
 
@@ -348,9 +362,11 @@ Information is provided about the amount and type of I/O activity is taking plac
 
 When the `offset_stats` parameter is set, statistics are maintained for occurrences of a series of read or write calls from a process that did not access the next sequential location. The `OFFSET` field is reset to 0 (zero) whenever a different file is read or written.
 
-{% note() %}
+{% <note> %}
+
 By default, statistics are not collected in the `offset_stats`, `extents_stats`, and `extents_stats_per_process` files to reduce monitoring overhead when this information is not needed. The collection of statistics in all three of these files is activated by writing anything, except for 0 (zero) and "disable", into any one of the files.
-{% end %}
+
+{% </note> %}
 
 **Example:**
 
@@ -375,7 +391,8 @@ The `offset_stats` file can be cleared by entering:
 lctl set_param llite.*.offset_stats=0
 ```
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Field** | **Description** |
 | --- | --- |
 | R/W | Indicates if the non-sequential call was a read or write |
@@ -384,7 +401,8 @@ lctl set_param llite.*.offset_stats=0
 | SMALLEST EXTENT | Smallest single read/write in the corresponding range (in bytes). |
 | LARGEST EXTENT | Largest single read/write in the corresponding range (in bytes). |
 | OFFSET | Difference between the previous range end and the current range start. |
-{% end %}
+
+{% </table> %}
 
 **Analysis:**
 
@@ -394,9 +412,11 @@ This data provides an indication of how contiguous or fragmented the data is. Fo
 
 For in-depth troubleshooting, client read-write extent statistics can be accessed to obtain more detail about read/write I/O extents for the file system or for a particular process.
 
-{% note() %}
+{% <note> %}
+
 By default, statistics are not collected in the `offset_stats`, `extents_stats`, and `extents_stats_per_process` files to reduce monitoring overhead when this information is not needed. The collection of statistics in all three of these files is activated by writing anything, except for 0 (zero) and "disable", into any one of the files.
-{% end %}
+
+{% </note> %}
 
 #### Client-Based I/O Extent Size Survey
 
@@ -559,7 +579,8 @@ disk I/O size          ios   % cum % |   ios   % cum %
 
 The tabular data is described in the table below. Each row in the table shows the number of reads and writes occurring for the statistic (`ios`), the relative percentage of total reads or writes (`%`), and the cumulative percentage to that point in the table for the statistic (`cum %`).
 
-{% table(widths="40,60") %}
+{% <table widths="40,60"> %}
+
 | **Field** | **Description** |
 | --- | --- |
 | `pages per bulk r/w` | Number of pages per RPC request, which should match aggregate client `rpc_stats` (see [Monitoring the Client RPC Stream](@/06-reference/lustre-proc.md#MonitoringClientRCPStream)). |
@@ -569,7 +590,8 @@ The tabular data is described in the table below. Each row in the table shows th
 | `disk I/Os in flight` | Number of disk I/Os currently pending. |
 | `I/O time (1/1000s)` | Amount of time for each I/O operation to complete. |
 | `disk I/O size` | Size of each I/O operation. |
-{% end %}
+
+{% </table> %}
 
 **Analysis:**
 
@@ -621,7 +643,8 @@ RPC stream tunables include:
   To improve small file I/O performance, increase the `max_rpcs_in_flight` value.
 - `llite.*fsname_instance*.max_cached_mb` - Maximum amount of read+write data cached by the client. The default value is 1/2 of the client RAM.
 
-{% note() %}
+{% <note> %}
+
 The value for `*osc_instance*` and `*fsname_instance*` are unique to each mount point to allow associating osc, mdc, lov, lmv, and llite parameters with the same mount point. However, it is common for scripts to use a wildcard `*` or a filesystem-specific wildcard `*fsname-**` to specify the parameter settings uniformly on all clients. For example:
 
 ```console
@@ -631,7 +654,8 @@ snapshot_time:         1375743284.337839 (secs.usecs)
 read RPCs in flight:  0
 write RPCs in flight: 0
 ```
-{% end %}
+
+{% </note> %}
 
 ### Tuning File Readahead and Directory Statahead {#TuningClientReadahead}
 
@@ -670,9 +694,11 @@ The statahead tunables are:
   lctl set_param llite.*.statahead_agl=0
   ```
 - `statahead_stats` - A read-only interface that provides current statahead and AGL statistics, such as how many times statahead/AGL has been triggered since the last mount, how many statahead/AGL failures have occurred due to an incorrect prediction or other causes.
-  {% note() %}
+  {% <note> %}
+
   AGL behaviour is affected by statahead since the inodes processed by AGL are built by the statahead thread. If statahead is disabled, then AGL is also disabled.
-  {% end %}
+
+  {% </note> %}
 
 ### Tuning Server Read Cache
 
@@ -752,9 +778,11 @@ The server read cache is managed using the following tunables. Many tunables are
 
 The OSS asynchronous journal commit feature asynchronously writes data to disk without forcing a journal flush. This reduces the number of seeks and significantly improves performance on some hardware.
 
-{% note() %}
+{% <note> %}
+
 Asynchronous journal commit cannot work with direct I/O-originated writes (`O_DIRECT` flag set). In this case, a journal flush is forced.
-{% end %}
+
+{% </note> %}
 
 When the asynchronous journal commit feature is enabled, client nodes keep data in the page cache (a page reference). Lustre clients monitor the last committed transaction number (`transno`) in messages sent from the OSS to the clients. When a client sees that the last committed `transno` reported by the OSS is at least equal to the bulk write `transno`, it releases the reference on the corresponding pages. To avoid page references being held for too long on clients after a bulk write, a 7 second ping request is scheduled (the default OSS file system commit time interval is 5 seconds) after the bulk write reply is received, so the OSS has an opportunity to report the last committed `transno`.
 
@@ -866,9 +894,11 @@ The adaptive timeout parameters in the table below can be set persistently syste
 mgs# lctl set_param -P at_max=1500
 ```
 
-{% note() %}
+{% <note> %}
+
 Clients that access multiple Lustre file systems *must* use the same adaptive timeout values for all file systems.
-{% end %}
+
+{% </note> %}
 
 Since Lustre 2.16 it is preferred to set `at_min` as a per-target tunable using the `*.*fsname**.at_min` parameter instead of the global `at_min` parameter. This avoids issues if a single client mounts two separate filesystems with different `at_min` tunable settings.
 
@@ -876,7 +906,8 @@ Since Lustre 2.16 it is preferred to set `at_min` as a per-target tunable using 
 mgs# lctl set_param -P *.testfs-*.at_max=1500
 ```
 
-{% table(widths="27,73") %}
+{% <table widths="27,73"> %}
+
 | **Parameter** | **Description** |
 | --- | --- |
 | ` at_min ` | Minimum adaptive timeout (in seconds). The default value is 5 (since 2.16). The `at_min` parameter is the minimum processing time that a server will report. Ideally, `at_min` should be left at its default value. Clients base their timeouts on this value, but they do not use this value directly. <br> If, for some reason (usually due to temporary network outages or sudden spikes in load immediately after mount), the adaptive timeout value is too short and clients time out their RPCs, you can increase the `at_min` value to compensate for this. <br> Since Lustre 2.16 it is preferred to set `at_min` as a per-target tunable using the `*.*fsname**.at_min` parameter instead of the global `at_min` parameter. This avoids issues if a single client mounts two separate filesystems with different `at_min` tunable settings. |
@@ -885,7 +916,8 @@ mgs# lctl set_param -P *.testfs-*.at_max=1500
 | ` at_early_margin ` | Amount of time before the Lustre server sends an early reply (in seconds). Default is 5. |
 | ` at_extra ` | Incremental amount of time that a server requests with each early reply (in seconds). The server does not know how much time the RPC will take, so it asks for a fixed value. The default is 30, which provides a balance between sending too many early replies for the same RPC and overestimating the actual completion time. <br> When a server finds a queued request about to time out and needs to send an early reply out, the server adds the `at_extra` value. If the time expires, the Lustre server drops the request, and the client enters recovery status and reconnects to restore the connection to normal status. <br> If you see multiple early replies for the same RPC asking for 30-second increases, change `at_extra` to a larger number to cut down on early replies sent and, therefore, network load. |
 | ` ldlm_enqueue_min ` | Minimum lock enqueue time (in seconds). The default is 100. The it takes to enqueue a lock, shown as the `ldlm_enqueue` operation in the stats files, is the maximum of the measured enqueue estimate (influenced by `at_min` and `at_max` parameters), multiplied by a weighting factor and the value of `ldlm_enqueue_min`. <br> Lustre Distributed Lock Manager (LDLM) lock enqueues have a dedicated minimum `ldlm_enqueue_min`. Lock enqueue timeouts increase as the measured enqueue times increase (similar to adaptive timeouts). <br> Since Lustre 2.16 it is preferred to set `ldlm_enqueue_min` as a per-target tunable with `*.*fsname**.ldlm_enqueue_min` instead of the global `ldlm_enqueue_min` parameter. This avoids issues if a client mounts multiple filesystems with different `ldlm_enqueue_min` tunable settings. |
-{% end %}
+
+{% </table> %}
 
 #### Interpreting Adaptive Timeout Information
 
@@ -939,9 +971,12 @@ The Lustre software provides two sets of static (fixed) timeouts, LND timeouts a
   ```console
   # lctl conf_param fsname.sys.at_max=0
   ```
-  {% note() %}
+  {% <note> %}
+
   Changing the state of adaptive timeouts at runtime may cause transient client timeouts, recovery, and reconnection.
-  {% end %}
+
+  {% </note> %}
+
   Lustre timeouts are always printed as console messages.
   If Lustre timeouts are not accompanied by LND timeouts, increase the Lustre timeout on both servers and clients. Lustre timeouts are set across the whole filesystem using a command such as the following:
 
@@ -950,7 +985,8 @@ The Lustre software provides two sets of static (fixed) timeouts, LND timeouts a
   ```
   Timeout parameters are described in the table below.
 
-{% table(widths="30,70") %}
+{% <table widths="30,70"> %}
+
 | Parameter | Description |
 | --- | --- |
 | `timeout` | The time that a client waits for a server to complete an RPC (default 100s). Servers wait half this time for a normal client RPC to complete and a quarter of this time for a single bulk request (read or write of up to 4 MB) to complete. The client pings recoverable targets (MDS and OSTs) at one quarter of the timeout, and the server waits one and a half times the timeout before evicting a client for being "stale." <br> Lustre client sends periodic 'ping' messages to servers with which it has had no communication for the specified period of time. Any network activity between a client and a server in the file system also serves as a ping. |
@@ -958,7 +994,8 @@ The Lustre software provides two sets of static (fixed) timeouts, LND timeouts a
 | `fail_loc` | An internal debugging failure hook. The default value of `0` means that no failure will be triggered or injected. |
 | `dump_on_timeout` | Triggers a dump of the Lustre debug log when a timeout occurs. The default value of `0` (zero) means a dump of the Lustre debug log will not be triggered. |
 | `dump_on_eviction` | Triggers a dump of the Lustre debug log when an eviction occurs. The default value of `0` (zero) means a dump of the Lustre debug log will not be triggered. |
-{% end %}
+
+{% </table> %}
 
 ## Monitoring LNet
 
@@ -975,7 +1012,8 @@ LNet information is located via `lctl get_param` in these parameters:
   192.168.10.37@tcp  1      ~rtr   8    8    8     8     6     0
   ```
   The fields are explained in the table below:
-  {% table(widths="27,73") %}
+  {% <table widths="27,73"> %}
+
   | **Field** | **Description** |
   | --- | --- |
   | `refs` | A reference count. |
@@ -986,7 +1024,9 @@ LNet information is located via `lctl get_param` in these parameters:
   | `tx ` | Number of available send credits. |
   | `min ` | Minimum number of send credits seen. |
   | `queue ` | Total bytes in active/queued sends. |
-  {% end %}
+
+  {% </table> %}
+
   Credits are initialized to allow a certain number of operations (in the example above the table, eight as shown in the `max` column. LNet keeps track of the minimum number of credits ever seen over time showing the peak congestion that has occurred during the time monitored. Fewer available credits indicates a more congested resource.
   The number of credits currently available is shown in the `tx` column. The maximum number of send credits is shown in the `max` column and never changes. The number of currently active transmits can be derived by `(max - tx)`, as long as `tx` is greater than or equal to 0. Once `tx` is less than 0, it indicates the number of transmits on that peer which have been queued for lack of credits.
   The number of router buffer credits available for consumption by a peer is shown in `rtr` column. The number of routing credits can be configured separately at the LND level or at the LNet level by using the `peer_buffer_credits` module parameter for the appropriate module. If the routing credits is not set explicitly, it'll default to the maximum transmit credits defined by `peer_credits` module parameter. Whenever a gateway routes a message from a peer, it decrements the number of available routing credits for that peer. If that value goes to zero, then messages will be queued. Negative values show the number of queued message waiting to be routed. The number of messages which are currently being routed from a peer can be derived by `(max_rtr_credits - rtr)`.
@@ -1000,7 +1040,8 @@ LNet information is located via `lctl get_param` in these parameters:
   192.168.10.34@tcp      4      8       256   256   252
   ```
   The fields are explained in the table below.
-  {% table(widths="27,73") %}
+  {% <table widths="27,73"> %}
+
   | **Field** | **Description** |
   | --- | --- |
   | ` nid ` | Network interface. |
@@ -1010,7 +1051,9 @@ LNet information is located via `lctl get_param` in these parameters:
   | ` tx ` | Current number of send credits available on this NID. |
   | ` min ` | Lowest number of send credits available on this NID. |
   | ` queue ` | Total bytes in active/queued sends. |
-  {% end %}
+
+  {% </table> %}
+
   **Analysis:**
   Subtracting `max` from `tx` (`max` - `tx`) yields the number of sends currently active. A large or increasing number of active sends may indicate a problem.
 
@@ -1044,9 +1087,11 @@ To clear the LRU on a single client, and, as a result, flush client cache withou
 
 If the LRU size is set lower than the number of existing locks, *unused* locks are canceled immediately. Use `clear` to cancel all locks without changing the value.
 
-{% note() %}
+{% <note> %}
+
 The `lru_size` parameter can only be set temporarily using `lctl set_param`, it cannot be set permanently.
-{% end %}
+
+{% </note> %}
 
 To disable dynamic LRU resizing on the clients, run for example:
 
@@ -1076,7 +1121,8 @@ ldlm.namespaces.myth-MDT0000-mdc-ffff8804296c2800.lru_max_age=900000
 
 MDS and OSS thread counts tunable can be used to set the minimum and maximum thread counts or get the current number of running threads for the services listed in the table below.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 |  |  |
 | --- | --- |
 | **Service** | **Description** |
@@ -1088,7 +1134,8 @@ MDS and OSS thread counts tunable can be used to set the minimum and maximum thr
 | ` ost.OSS.ost_create ` | OST object pre-creation service |
 | ` ldlm.services.ldlm_canceld ` | DLM lock cancel service |
 | ` ldlm.services.ldlm_cbd ` | DLM lock grant service |
-{% end %}
+
+{% </table> %}
 
 For each service, tunable parameters as shown below are available.
 
@@ -1140,9 +1187,11 @@ The following examples show how to set thread counts and get the number of runni
   ost.OSS.ost_io.threads_max=256
   ```
 
-{% note() %}
+{% <note> %}
+
 If the number of service threads is changed while the file system is running, the change may not take effect until the file system is stopped and rest. If the number of service threads in use exceeds the new `threads_max` value setting, service threads that are already running will not be stopped.
-{% end %}
+
+{% </note> %}
 
 See also [Tuning a Lustre File System](@/04-tuning/lustre-tuning.md)
 
@@ -1215,9 +1264,11 @@ Additional useful parameters:
 
 ### Interpreting OST Statistics
 
-{% note() %}
+{% <note> %}
+
 See also [CollectL](@/03-administration/lustre-monitoring.md#collectl) (`collectl`).
-{% end %}
+
+{% </note> %}
 
 OST `stats` files can be used to provide statistics showing activity for each OST. For example:
 
@@ -1272,7 +1323,8 @@ ost_write    21   2    59   [bytes] 7648424 15019  332725.08 910694 180397.87
 
 The columns in this example are described in the table below.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter** | **Description** |
 | --- | --- |
 | `Name` | Name of the service event. See the tables below for descriptions of service events that are tracked. |
@@ -1285,33 +1337,40 @@ The columns in this example are described in the table below.
 | ` avg ` | Average rate. |
 | ` max ` | Maximum rate. |
 | ` stddev ` | Standard deviation (not measured in some cases) |
-{% end %}
+
+{% </table> %}
 
 Events common to all services are shown in the table below.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter** | **Description** |
 | --- | --- |
 | ` req_waittime ` | Amount of time a request waited in the queue before being handled by an available server thread. |
 | ` req_qdepth ` | Number of requests waiting to be handled in the queue for this service. |
 | ` req_active ` | Number of requests currently being handled. |
 | ` reqbuf_avail ` | Number of unsolicited lnet request buffers for this service. |
-{% end %}
+
+{% </table> %}
 
 Some service-specific events of interest are described in the table below.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter** | **Description** |
 | --- | --- |
 | ` ldlm_enqueue ` | Time it takes to enqueue a lock (this includes file open on the MDS) |
 | ` mds_reint ` | Time it takes to process an MDS modification record (includes `create`, `mkdir`, `unlink`, `rename` and `setattr`) |
-{% end %}
+
+{% </table> %}
 
 ### Interpreting MDT Statistics
 
-{% note() %}
+{% <note> %}
+
 See also [CollectL](@/03-administration/lustre-monitoring.md#collectl) (`collectl`).
-{% end %}
+
+{% </note> %}
 
 MDT `stats` files can be used to track MDT statistics for the MDS. The example below shows sample output from an MDT `stats` file.
 

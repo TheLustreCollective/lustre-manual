@@ -19,9 +19,11 @@ LNet self-test is a kernel module that runs over LNet and the Lustre network dri
 
 After you have obtained performance results for your Lustre network, refer to [Tuning a Lustre File System](@/04-tuning/lustre-tuning.md) for information about parameters that can be used to tune LNet for optimum performance.
 
-{% note() %}
+{% <note> %}
+
 Apart from the performance impact, LNet self-test is invisible to the Lustre file system.
-{% end %}
+
+{% </note> %}
 
 An LNet self-test cluster includes two types of nodes:
 
@@ -33,9 +35,11 @@ LNet self-test has two user utilities:
 - **`lst`** - The user interface for the self-test console (run on the *console node*). It provides a list of commands to control the entire test system, including commands to create a session, create test groups, etc.
 - **`lstclient`** - The userspace LNet self-test program (run on a *test node*). The `lstclient` utility is linked with userspace LNDs and LNet. This utility is not needed if only kernel space LNet and LNDs are used.
 
-{% note() %}
+{% <note> %}
+
 *Test nodes* can be in either kernel or userspace. A *console node* can invite a kernel *test node* to join the session by running `lst add_group NID`, but the *console node* cannot actively add a userspace *test node* to the session. A *console node* can passively accept a *test node* to the session while the *test node* is running `lstclient` to connect to the *console node*.
-{% end %}
+
+{% </note> %}
 
 ### Prerequisites
 
@@ -54,9 +58,11 @@ modprobe lnet_selftest
 
 This command recursively loads the modules on which LNet self-test depends.
 
-{% note() %}
+{% <note> %}
+
 While the *console node* and *test nodes* require all the prerequisite modules to be loaded, userspace test nodes do not require these modules.
-{% end %}
+
+{% </note> %}
 
 ## Using LNet Self-Test {#using_lnet_selftest}
 
@@ -97,9 +103,11 @@ These three groups include:
 - Nodes that will function as 'clients' that will simulate *reading* data from the 'servers'
 - Nodes that will function as 'clients' that will simulate *writing* data to the 'servers'
 
-{% note() %}
+{% <note> %}
+
 A *console node* can associate kernel space *test nodes* with the session by running `lst add_group *NIDs*`, but a userspace test node cannot be actively added to the session. A console node can passively "accept" a test node to associate with a test session while the test node running `lstclient` connects to the console node, i.e: `lstclient --sesid *CONSOLE_NID* --group *NAME*`).
-{% end %}
+
+{% </note> %}
 
 ### Defining and Running the Tests {#running_lnet_selftest}
 
@@ -154,9 +162,11 @@ lst stat servers & sleep 30; kill $!
 lst end_session
 ```
 
-{% note() %}
+{% <note> %}
+
 This script can be easily adapted to pass the group NIDs by shell variables or command line arguments (making it good for general-purpose use).
-{% end %}
+
+{% </note> %}
 
 ## LNet Self-Test Command Reference {#cmd_reference_lnet_selftest}
 
@@ -192,13 +202,15 @@ export LST_SESSION=$$
 
 Creates a new session session named *SESSNAME*.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter** | **Description** |
 | --- | --- |
 | `--timeout *seconds*` | Console timeout value of the session. The session ends automatically if it remains idle (i.e., no commands are issued) for this period. |
 | `--force` | Ends conflicting sessions. This determines who 'wins' when one session conflicts with another. For example, if there is already an active session on this node, then the attempt to create a new session fails unless the `--force` flag is specified. If the `--force` flag is specified, then the active session is ended. Similarly, if a session attempts to add a node that is already 'owned' by another session, the `--force` flag allows this session to 'steal' the node. |
 | `*name*` | A human-readable string to print when listing sessions or reporting session conflicts. |
-{% end %}
+
+{% </table> %}
 
 **Example:**
 
@@ -230,12 +242,14 @@ This section describes `lst` group commands.
 
 Creates the group and adds a list of test nodes to the group.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter** | **Description** |
 | --- | --- |
 | `*name*` | Name of the group. |
 | `*NIDs*` | A string that may be expanded to include one or more LNet NIDs. |
-{% end %}
+
+{% </table> %}
 
 **Example:**
 
@@ -249,7 +263,8 @@ $ lst add_group clients 192.168.1.[10-100]@tcp 192.168.[2,4].\
 
 Updates the state of nodes in a group or adjusts a group's membership. This command is useful if some nodes have crashed and should be excluded from the group.
 
-{% table(widths="33,33,33") %}
+{% <table widths="33,33,33"> %}
+
 | **Parameter** | **Description** |  |
 | --- | --- | --- |
 | `--refresh` | Refreshes the state of all inactive nodes in the group. |  |
@@ -260,7 +275,8 @@ Updates the state of nodes in a group or adjusts a group's membership. This comm
 |  | unknown | The node's status has yet to be determined. |
 |  | invalid | Any state but active. |
 | `--remove *NIDs*` | Removes specified nodes from the group. |  |
-{% end %}
+
+{% </table> %}
 
 **Example:**
 
@@ -276,7 +292,8 @@ $ lst update_group clients --remove \192.168.1.[10-20]@tcp
 
 Prints information about a group or lists all groups in the current session if no group is specified.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter** | **Description** |
 | --- | --- |
 | `*name*` | The name of the group. |
@@ -285,7 +302,8 @@ Prints information about a group or lists all groups in the current session if n
 | `--down` | Lists the down nodes. |
 | `--unknown` | Lists unknown nodes. |
 | `--all` | Lists all nodes. |
-{% end %}
+
+{% </table> %}
 
 Example:
 
@@ -322,13 +340,15 @@ $ lst del_group clients
 
 Use `lstclient` to run the userland self-test client. The `lstclient` command should be executed after creating a session on the console. There are only two mandatory options for `lstclient`:
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter** | **Description** |
 | --- | --- |
 | `--sesid *NID*` | The first console's NID. |
 | `--group *name*` | The test group to join. |
 | `--server_mode` | When included, forces LNet to behave as a server, such as starting an acceptor if the underlying NID needs it or using privileged ports. Only root is allowed to use the `--server_mode` option. |
-{% end %}
+
+{% </table> %}
 
 **Example:**
 
@@ -364,7 +384,8 @@ add_test --batch batchname [--loop loop_count] [--concurrency active_count] [--d
 
 Adds a test to a batch. The parameters are described below.
 
-{% table(widths="33,33,33") %}
+{% <table widths="33,33,33"> %}
+
 | **Parameter** | **Description** |  |
 | --- | --- | --- |
 | `--batch *batchname*` | Names a group of tests for later execution. |  |
@@ -378,7 +399,8 @@ Adds a test to a batch. The parameters are described below.
 |  | `read \\| write` | Read or write. The default is read. |
 |  | `size=*bytes[KM]*` | I/O size in bytes, kilobytes, or Megabytes (i.e., `size=1024`, `size=4K`, `size=1M`). The default is 4 kilobytes. |
 |  | `check=full\\|simple ` | A data validation check (checksum of data). The default is that no check is done. |
-{% end %}
+
+{% </table> %}
 
 **Examples showing use of the distribute parameter:**
 
@@ -419,14 +441,16 @@ In the example above, a batch test called bulkperf that will do a 16 kbyte bulk 
 
 Lists batches in the current session or lists client and server nodes in a batch or a test.
 
-{% table(widths="33,33,33") %}
+{% <table widths="33,33,33"> %}
+
 | **Parameter** | **Description** |  |
 | --- | --- | --- |
 | ` --test *index*` | Lists tests in a batch. If no option is used, all tests in the batch are listed. If one of these options are used, only specified tests in the batch are listed: |  |
 |  | `active` | Lists only active batch tests. |
 |  | `invalid` | Lists only invalid batch tests. |
 |  | `server \\| client` | Lists client and server nodes in a batch test. |
-{% end %}
+
+{% </table> %}
 
 **Example:**
 
@@ -468,7 +492,8 @@ $ lst stop bulkperf
 
 Queries the batch status.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter** | **Description** |
 | --- | --- |
 | `--test *index*` | Only queries the specified test. The test index starts from 1. |
@@ -476,7 +501,8 @@ Queries the batch status.
 | `--loop *#*` | The loop count of the query. |
 | `--delay *seconds*` | The interval of each query. The default is 5 seconds. |
 | `--all` | The list status of all nodes in a batch or a test. |
-{% end %}
+
+{% </table> %}
 
 **Example:**
 
@@ -510,7 +536,8 @@ This section describes other `lst` commands.
 
 Sends a 'hello' query to the nodes.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter** | **Description** |
 | --- | --- |
 | `--session` | Pings all nodes in the current session. |
@@ -519,7 +546,8 @@ Sends a 'hello' query to the nodes.
 | `--batch *name*` | Pings all client nodes in a batch. |
 | `--server` | Sends RPC to all server nodes instead of client nodes. This option is only used with `--batch *name*`. |
 | ` --timeout *seconds*` | The RPC timeout value. |
-{% end %}
+
+{% </table> %}
 
 **Example:**
 
@@ -537,7 +565,8 @@ Sends a 'hello' query to the nodes.
 
 The collection performance and RPC statistics of one or more nodes.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter** | **Description** |
 | --- | --- |
 | `--bw` | Displays the bandwidth of the specified group/nodes. |
@@ -549,7 +578,8 @@ The collection performance and RPC statistics of one or more nodes.
 | `--avg` | Displays the average of the statistics. |
 | `--timeout *seconds*` | The timeout of the statistics RPC. The default is 5 seconds. |
 | `--delay *seconds*` | The interval of the statistics (in seconds). |
-{% end %}
+
+{% </table> %}
 
 **Example:**
 
@@ -584,11 +614,13 @@ Only LNet performance statistics are available. By default, all statistics infor
 
 Lists the number of failed RPCs on test nodes.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter** | **Description** |
 | --- | --- |
 | `--session` | Lists errors in the current test session. With this option, historical RPC errors are not listed. |
-{% end %}
+
+{% </table> %}
 
 **Example:**
 

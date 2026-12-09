@@ -26,9 +26,11 @@ This is an example of mount-by-label:
 mds# mount -t lustre -L testfs-MDT0000 /mnt/mdt
 ```
 
-{% caution() %}
+{% <caution> %}
+
 Mount-by-label should NOT be used in a multi-path environment or when snapshots are being created of the device, since multiple block devices will have the same label.
-{% end %}
+
+{% </caution> %}
 
 Although the file system name is internally limited to 8 characters, you can mount the clients at any mount point, so file system users are not subjected to short names. Here is an example:
 
@@ -41,13 +43,19 @@ client# mount -t lustre mds0@tcp0:/short /dev/long_mountpoint_name
 On the first start of a Lustre file system, the components must be started in the following order:
 
 1. Mount the MGT.
-  {% note() %}
-  If a combined MGT/MDT is present, Lustre will correctly mount the MGT and MDT automatically.
-  {% end %}
+   {% <note> %}
+
+   If a combined MGT/MDT is present, Lustre will correctly mount the MGT and MDT automatically.
+
+   {% </note> %}
+
 2. Mount the MDT.
-  {% note() %}
-  Mount all MDTs if multiple MDTs are present.
-  {% end %}
+   {% <note> %}
+
+   Mount all MDTs if multiple MDTs are present.
+
+   {% </note> %}
+
 3. Mount the OST(s).
 4. Mount the client(s).
 
@@ -78,62 +86,68 @@ In general, it is wise to specify noauto and let your high-availability (HA) pac
 
 We are mounting by disk label here. The label of a device can be read with `e2label`. The label of a newly-formatted Lustre server may end in `FFFF` if the `--index` option is not specified to `mkfs.lustre`, meaning that it has yet to be assigned. The assignment takes place when the server is first started, and the disk label is updated. It is recommended that the `--index` option always be used, which will also ensure that the label is set at format time.
 
-{% caution() %}
-Do not do this when the client and OSS are on the same node, as memory pressure between the client and OSS can lead to deadlocks.
-{% end %}
+{% <caution> %}
 
-{% caution() %}
+Do not do this when the client and OSS are on the same node, as memory pressure between the client and OSS can lead to deadlocks.
+
+{% </caution> %}
+
+{% <caution> %}
+
 Mount-by-label should NOT be used in a multi-path environment.
-{% end %}
+
+{% </caution> %}
 
 ## Stopping the Filesystem {#shutdownLustre}
 
 A complete Lustre filesystem shutdown occurs by unmounting all clients and servers in the order shown below. Please note that unmounting a block device causes the Lustre software to be shut down on that node.
 
-{% note() %}
+{% <note> %}
+
 Please note that the `-a -t lustre` in the commands below is not the name of a filesystem, but rather is specifying to unmount all entries in /etc/mtab that are of type `lustre`
-{% end %}
+
+{% </note> %}
 
 1. Unmount the clients
-  On each client node, unmount the filesystem on that client using the `umount` command:
-  `umount -a -t lustre`
-  The example below shows the unmount of the `testfs` filesystem on a client node:
-  ```console
-  [root@client1 ~]# mount -t lustre
-  XXX.XXX.0.11@tcp:/testfs on /mnt/testfs type lustre (rw,lazystatfs)
+   On each client node, unmount the filesystem on that client using the `umount` command:
+   `umount -a -t lustre`
+   The example below shows the unmount of the `testfs` filesystem on a client node:
+   ```console
+   [root@client1 ~]# mount -t lustre
+   XXX.XXX.0.11@tcp:/testfs on /mnt/testfs type lustre (rw,lazystatfs)
 
-  [root@client1 ~]# umount -a -t lustre
-  [154523.177714] Lustre: Unmounted testfs-client
-  ```
+   [root@client1 ~]# umount -a -t lustre
+   [154523.177714] Lustre: Unmounted testfs-client
+   ```
 2. Unmount the MDT and MGT
-  On the MGS and MDS node(s), run the `umount` command:
-  `umount -a -t lustre`
-  The example below shows the unmount of the MDT and MGT for the `testfs` filesystem on a combined MGS/MDS:
-  ```console
-  [root@mds1 ~]# mount -t lustre
-  /dev/sda on /mnt/mgt type lustre (ro)
-  /dev/sdb on /mnt/mdt type lustre (ro)
+   On the MGS and MDS node(s), run the `umount` command:
+   `umount -a -t lustre`
+   The example below shows the unmount of the MDT and MGT for the `testfs` filesystem on a combined MGS/MDS:
+   ```console
+   [root@mds1 ~]# mount -t lustre
+   /dev/sda on /mnt/mgt type lustre (ro)
+   /dev/sdb on /mnt/mdt type lustre (ro)
 
-  [root@mds1 ~]# umount -a -t lustre
-  [155263.566230] Lustre: Failing over testfs-MDT0000
-  [155263.775355] Lustre: server umount testfs-MDT0000 complete
-  [155269.843862] Lustre: server umount MGS complete
-  ```
-  For a seperate MGS and MDS, the same command is used, first on the MDS and then followed by the MGS.
+   [root@mds1 ~]# umount -a -t lustre
+   [155263.566230] Lustre: Failing over testfs-MDT0000
+   [155263.775355] Lustre: server umount testfs-MDT0000 complete
+   [155269.843862] Lustre: server umount MGS complete
+   ```
+   For a seperate MGS and MDS, the same command is used, first on the MDS and then followed by the MGS.
 3. Unmount all the OSTs
-  On each OSS node, use the `umount` command:
-  `umount -a -t lustre`
-  The example below shows the unmount of all OSTs for the `testfs` filesystem on server `OSS1`:
-  ```console
-  [root@oss1 ~]# mount |grep lustre
-  /dev/sda on /mnt/ost0 type lustre (ro)
-  /dev/sdb on /mnt/ost1 type lustre (ro)
-  /dev/sdc on /mnt/ost2 type lustre (ro)
+   On each OSS node, use the `umount` command:
+   `umount -a -t lustre`
+   The example below shows the unmount of all OSTs for the `testfs` filesystem on server `OSS1`:
+   ```console
+   [root@oss1 ~]# mount |grep lustre
+   /dev/sda on /mnt/ost0 type lustre (ro)
+   /dev/sdb on /mnt/ost1 type lustre (ro)
+   /dev/sdc on /mnt/ost2 type lustre (ro)
 
-  [root@oss1 ~]# umount -a -t lustre
-  Lustre: Failing over testfs-OST0002
-  Lustre: server umount testfs-OST0002 complete
-  ```
+   [root@oss1 ~]# umount -a -t lustre
+   Lustre: Failing over testfs-OST0002
+   Lustre: server umount testfs-OST0002 complete
+   ```
 
 For unmount command syntax for a single OST, MDT, or MGT target please refer to [Unmounting a Specific Target on a Server](@/03-administration/lustre-operations.md#umountTarget)
 
@@ -153,9 +167,11 @@ Gracefully stopping a server with the `umount` command preserves the state of th
 
 If the force ( `-f`) flag is used, then the server evicts all clients and stops WITHOUT recovery. Upon restart, the server does not wait for recovery. Any currently connected clients receive I/O errors until they reconnect.
 
-{% note() %}
+{% <note> %}
+
 If you are using loopback devices, use the `-d` flag. This flag cleans up loop devices and can always be safely specified.
-{% end %}
+
+{% </note> %}
 
 ## Specifying Failout/Failover Mode for OSTs {#failover_ost}
 
@@ -178,17 +194,21 @@ oss# mkfs.lustre --fsname=testfs --mgsnode=mds0 --param=failover.mode=failout \
       --ost --index=3 /dev/sdb
 ```
 
-{% caution() %}
-Before running this command, unmount all OSTs that will be affected by a change in `failover`/`failout` mode.
-{% end %}
+{% <caution> %}
 
-{% note() %}
+Before running this command, unmount all OSTs that will be affected by a change in `failover`/`failout` mode.
+
+{% </caution> %}
+
+{% <note> %}
+
 After initial file system configuration, use the `tunefs.lustre` utility to change the mode. For example, to set the `failout` mode, run:
 
 ```console
 # tunefs.lustre --param failover.mode=failout /dev/ost_device
 ```
-{% end %}
+
+{% </note> %}
 
 ## Handling Degraded OST RAID Arrays {#degraded_ost}
 
@@ -230,9 +250,11 @@ By default, the `mkfs.lustre` command creates a file system named `lustre`. To s
 oss# mkfs.lustre --fsname=file_system_name
 ```
 
-{% note() %}
+{% <note> %}
+
 The MDT, OSTs and clients in the new file system must use the same file system name (prepended to the device name). For example, for a new file system named `foo`, the MDT and two OSTs would be named `foo-MDT0000`, `foo-OST0000`, and `foo-OST0001`.
-{% end %}
+
+{% </note> %}
 
 To mount a client on the file system, run:
 
@@ -246,13 +268,17 @@ For example, to mount a client on file system foo at mount point /mnt/foo, run:
 client# mount -t lustre mgsnode:/foo /mnt/foo
 ```
 
-{% note() %}
-If a client(s) will be mounted on several file systems, add the following line to `/etc/xattr.conf` file to avoid problems when files are moved between the file systems: `lustre.* skip`
-{% end %}
+{% <note> %}
 
-{% note() %}
+If a client(s) will be mounted on several file systems, add the following line to `/etc/xattr.conf` file to avoid problems when files are moved between the file systems: `lustre.* skip`
+
+{% </note> %}
+
+{% <note> %}
+
 To ensure that a new MDT is added to an existing MGS create the MDT by specifying: `--mdt --mgsnode=*mgs_NID*`.
-{% end %}
+
+{% </note> %}
 
 A Lustre installation with two file systems ( `foo` and `bar`) could look like this, where the MGS node is `mgsnode@tcp0` and the mount points are `/mnt/foo` and `/mnt/bar`.
 
@@ -294,7 +320,8 @@ client$ lfs mkdir -i mdt_index /mount_point/remote_dir
 
 This command will allocate the sub-directory `remote_dir` onto the MDT with index `mdt_index`. For more information on adding additional MDTs and `mdt_index` see [addmdtindex](@/02-installation/configuring-lustre.md#addmdtindex).
 
-{% warning() %}
+{% <warning> %}
+
 An administrator can allocate remote sub-directories to separate MDTs. Creating remote sub-directories in parent directories not hosted on MDT0000 is not recommended. This is because the failure of the parent MDT will leave the namespace below it inaccessible. For this reason, by default it is only possible to create remote sub-directories off MDT0000. To relax this restriction and enable remote sub-directories off any MDT, an administrator must issue the following command on the MGS:
 
 ```console
@@ -312,7 +339,8 @@ To verify the configuration setting execute the following command on any MDS:
 ```console
 mds# lctl get_param mdt.*.enable_remote_dir
 ```
-{% end %}
+
+{% </warning> %}
 
 With Lustre software version 2.8, a new tunable is available to allow users with a specific group ID to create and delete remote and striped directories. This tunable is `enable_remote_dir_gid`. For example, setting this parameter to the 'wheel' or 'admin' group ID allows users with that GID to create and delete remote and striped directories. Setting this parameter to `-1` on MDT0000 to permanently allow any non-root users create and delete remote and striped directories. On the MGS execute the following command:
 
@@ -473,9 +501,11 @@ For more details about `tunefs.lustre`, see [System Configuration Utilities](@/0
 
 When the file system is running, the `lctl` command can be used to set parameters (temporary or permanent) and report current parameter values. Temporary parameters are active as long as the server or client is not shut down. Permanent parameters live through server and client reboots.
 
-{% note() %}
+{% <note> %}
+
 The `lctl list_param` command enables users to list all parameters that can be set. See [Listing All Tunable Parameters](@/03-administration/lustre-operations.md#list_params).
-{% end %}
+
+{% </note> %}
 
 For more details about the `lctl` command, see the examples in the sections below and [System Configuration Utilities](@/06-reference/system-configuration-utilities.md).
 
@@ -506,9 +536,11 @@ Use `lctl set_param -P` or `lctl conf_param` command to set permanent parameters
 obdname|fsname.obdtype.proc_file_name=value)
 ```
 
-{% note() %}
+{% <note> %}
+
 The `lctl conf_param` and `lctl set_param` syntax is *not* the same.
-{% end %}
+
+{% </note> %}
 
 Here are a few examples of `lctl conf_param` commands:
 
@@ -521,9 +553,11 @@ mgs# lctl conf_param testfs-OST0000.ost.client_cache_seconds=15
 mgs# lctl conf_param testfs.sys.timeout=40
 ```
 
-{% caution() %}
+{% <caution> %}
+
 Parameters specified with the `lctl conf_param` command are set permanently in the file system's configuration file on the MGS.
-{% end %}
+
+{% </caution> %}
 
 #### Setting Permanent Parameters with lctl set_param -P {#setparamp}
 
@@ -555,9 +589,11 @@ For example:
 mgs# lctl set_param -P -d osc.*.max_dirty_mb
 ```
 
-{% note() %}
+{% <note> %}
+
 Starting in Lustre 2.12, there is `lctl get_param` command can provide *tab completion* when using an interactive shell with `bash-completion` installed. This simplifies the use of `get_param` significantly, since it provides an interactive list of available parameters.
-{% end %}
+
+{% </note> %}
 
 #### Listing Persistent Parameters {#persistent_params}
 
@@ -596,9 +632,11 @@ To report current Lustre parameter values, use the `lctl get_param` command with
 lctl get_param [-n] obdtype.obdname.proc_file_name
 ```
 
-{% note() %}
+{% <note> %}
+
 Starting in Lustre 2.12, there is `lctl get_param` command can provide *tab completion* when using an interactive shell with `bash-completion` installed. This simplifies the use of `get_param` significantly, since it provides an interactive list of available parameters.
-{% end %}
+
+{% </note> %}
 
 This example reports data on RPC service times.
 
@@ -664,22 +702,24 @@ If you are using a separate MGS and want to keep other file systems defined on t
 To set the `writeconf` flag on the MDT:
 
 1. Unmount all clients/servers using this file system, run:
-  ```console
-  client# umount /mnt/lustre
-  ```
+   ```console
+   client# umount /mnt/lustre
+   ```
 2. Permanently erase the file system and, presumably, replace it with another file system, run:
-  ```console
-  mgs# mkfs.lustre --reformat --fsname spfs --mgs --mdt --index=0 /dev/mdsdev
-  ```
+   ```console
+   mgs# mkfs.lustre --reformat --fsname spfs --mgs --mdt --index=0 /dev/mdsdev
+   ```
 3. If you have a separate MGS (that you do not want to reformat), then add the `--writeconf` flag to `mkfs.lustre` on the MDT, run:
-  ```console
-  mgs# mkfs.lustre --reformat --writeconf --fsname spfs --mgsnode=mgs_nid \
-         --mdt --index=0 /dev/mds_device
-  ```
+   ```console
+   mgs# mkfs.lustre --reformat --writeconf --fsname spfs --mgsnode=mgs_nid \
+          --mdt --index=0 /dev/mds_device
+   ```
 
-{% note() %}
+{% <note> %}
+
 If you have a combined MGS/MDT, reformatting the MDT reformats the MGS as well, causing all configuration information to be lost; you can start building your new file system. Nothing needs to be done with old disks that will not be part of the new file system, just do not mount them.
-{% end %}
+
+{% </note> %}
 
 ## Reclaiming Reserved Disk Space {#reclaiming_reserved_disk_space}
 
@@ -691,9 +731,11 @@ All current Lustre installations run the ldiskfs file system internally on servi
 
 You do not need to shut down Lustre before running this command or restart it afterwards.
 
-{% warning() %}
+{% <warning> %}
+
 Reducing the space reservation can cause severe performance degradation as the OST file system becomes more than 95% full, due to difficulty in locating large areas of contiguous free space. This performance degradation may persist even if the space usage drops below 95% again. It is recommended NOT to reduce the reserved disk space below 5%.
-{% end %}
+
+{% </warning> %}
 
 ## Replacing an Existing OST or MDT {#replacing_existing_ost_mdt}
 
@@ -704,51 +746,55 @@ To copy the contents of an existing OST to a new OST (or an old MDT to a new MDT
 Use this procedure to identify the file containing a given object on a given OST.
 
 1. On the OST (as root), run `debugfs` to display the file identifier ( `FID`) of the file associated with the object.
-  For example, if the object is `34976` on `/dev/lustre/ost_test2`, the debug command is:
+   For example, if the object is `34976` on `/dev/lustre/ost_test2`, the debug command is:
 
-  ```console
-  # debugfs -c -R "stat /O/0/d$((34976 % 32))/34976" /dev/lustre/ost_test2
-  ```
-  The command output is:
+   ```console
+   # debugfs -c -R "stat /O/0/d$((34976 % 32))/34976" /dev/lustre/ost_test2
+   ```
+   The command output is:
 
-  ```console
-  debugfs 1.45.6.wc1 (20-Mar-2020)
-  /dev/lustre/ost_test2: catastrophic mode - not reading inode or group bitmaps
-  Inode: 352365   Type: regular    Mode:  0666   Flags: 0x80000
-  Generation: 2393149953    Version: 0x0000002a:00005f81
-  User:  1000   Group:  1000   Size: 260096
-  File ACL: 0    Directory ACL: 0
-  Links: 1   Blockcount: 512
-  Fragment:  Address: 0    Number: 0    Size: 0
-  ctime: 0x4a216b48:00000000 -- Sat May 30 13:22:16 2009
-  atime: 0x4a216b48:00000000 -- Sat May 30 13:22:16 2009
-  mtime: 0x4a216b48:00000000 -- Sat May 30 13:22:16 2009
-  crtime: 0x4a216b3c:975870dc -- Sat May 30 13:22:04 2009
-  Size of extra inode fields: 24
-  Extended attributes stored in inode body:
-    fid = "b9 da 24 00 00 00 00 00 6a fa 0d 3f 01 00 00 00 eb 5b 0b 00 00 00 0000
-  00 00 00 00 00 00 00 00 " (32)
-    fid: objid=34976 seq=0 parent=[0x200000400:0x122:0x0] stripe=1
-  EXTENTS:
-  (0-64):4620544-4620607
-  ```
+   ```console
+   debugfs 1.45.6.wc1 (20-Mar-2020)
+   /dev/lustre/ost_test2: catastrophic mode - not reading inode or group bitmaps
+   Inode: 352365   Type: regular    Mode:  0666   Flags: 0x80000
+   Generation: 2393149953    Version: 0x0000002a:00005f81
+   User:  1000   Group:  1000   Size: 260096
+   File ACL: 0    Directory ACL: 0
+   Links: 1   Blockcount: 512
+   Fragment:  Address: 0    Number: 0    Size: 0
+   ctime: 0x4a216b48:00000000 -- Sat May 30 13:22:16 2009
+   atime: 0x4a216b48:00000000 -- Sat May 30 13:22:16 2009
+   mtime: 0x4a216b48:00000000 -- Sat May 30 13:22:16 2009
+   crtime: 0x4a216b3c:975870dc -- Sat May 30 13:22:04 2009
+   Size of extra inode fields: 24
+   Extended attributes stored in inode body:
+     fid = "b9 da 24 00 00 00 00 00 6a fa 0d 3f 01 00 00 00 eb 5b 0b 00 00 00 0000
+   00 00 00 00 00 00 00 00 " (32)
+     fid: objid=34976 seq=0 parent=[0x200000400:0x122:0x0] stripe=1
+   EXTENTS:
+   (0-64):4620544-4620607
+   ```
 2. The parent FID will be of the form `[0x200000400:0x122:0x0]` and can be resolved directly using the command `lfs fid2path [0x200000404:0x122:0x0] /mnt/lustre` on any Lustre client, and the process is complete.
 3. In cases of an upgraded 1.x inode (if the first part of the FID is below 0x200000400), the MDT inode number is `0x24dab9` and generation `0x3f0dfa6a` and the pathname can also be resolved using `debugfs`.
 4. On the MDS (as root), use `debugfs` to find the file associated with the inode:
-  ```console
-  # debugfs -c -R "ncheck 0x24dab9" /dev/lustre/mdt_test
-  debugfs 1.42.3.wc3 (15-Aug-2012)
-  /dev/lustre/mdt_test: catastrophic mode - not reading inode or group bitmaps
-  Inode      Pathname
-  2415289    /ROOT/brian-laptop-guest/clients/client11/~dmtmp/PWRPNT/ZD16.BMP
-  ```
+   ```console
+   # debugfs -c -R "ncheck 0x24dab9" /dev/lustre/mdt_test
+   debugfs 1.42.3.wc3 (15-Aug-2012)
+   /dev/lustre/mdt_test: catastrophic mode - not reading inode or group bitmaps
+   Inode      Pathname
+   2415289    /ROOT/brian-laptop-guest/clients/client11/~dmtmp/PWRPNT/ZD16.BMP
+   ```
 
 The command lists the inode and pathname associated with the object.
 
-{% note() %}
-`Debugfs`' ''ncheck'' is a brute-force search that may take a long time to complete.
-{% end %}
+{% <note> %}
 
-{% note() %}
+`Debugfs`' ''ncheck'' is a brute-force search that may take a long time to complete.
+
+{% </note> %}
+
+{% <note> %}
+
 To find the Lustre file from a disk LBA, follow the steps listed in the document at this URL: [https://www.smartmontools.org/wiki/BadBlockHowto](https://www.smartmontools.org/wiki/BadBlockHowto). Then, follow the steps above to resolve the Lustre filename.
-{% end %}
+
+{% </note> %}

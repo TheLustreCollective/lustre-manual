@@ -14,7 +14,8 @@ This chapter describes how to configure Lustre Networking (LNet). It includes th
 - [Configuring the Router Checker](@/02-installation/configuring-l-net.md#lnet_router_checker)
 - [Best Practices for LNet Options](@/02-installation/configuring-l-net.md#lnet_best_practices)
 
-{% note() %}
+{% <note> %}
+
 Configuring LNet is optional.
 
 LNet will use the first TCP/IP interface it discovers on a system (`eth0`) if it's loaded using the `lctl network up`. If this network configuration is sufficient, you do not need to configure LNet. LNet configuration is required if you are using Infiniband or multiple Ethernet interfaces.
@@ -22,7 +23,8 @@ LNet will use the first TCP/IP interface it discovers on a system (`eth0`) if it
 The `lnetctl` utility can be used to initialize LNet without bringing up any network interfaces. Network interfaces can be added after configuring LNet via `lnetctl`. `lnetctl` can also be used to manage an operational LNet. However, if it wasn't initialized by `lnetctl` then `lnetctl lnet configure` must be invoked before `lnetctl` can be used to manage LNet.
 
 DLC also introduces a C-API to enable configuring LNet programatically. See [LNet Configuration C-API](@/06-reference/l-net-configuration-api.md)
-{% end %}
+
+{% </note> %}
 
 ## Configuring LNet via `lnetctl` {#lnet_config}
 
@@ -96,14 +98,16 @@ lnetctl net add --net tcp2 --if eth0
                 --peer_timeout 180 --peer_credits 8
 ```
 
-{% note() %}
+{% <note> %}
+
 With the addition of Software based Multi-Rail in Lustre 2.10, the following should be noted:
 
 - --net: no longer needs to be unique since multiple interfaces can be added to the same network.
 - --if: The same interface per network can be added only once, however, more than one interface can now be specified (separated by a comma) for a node. For example: eth0,eth1,eth2.
 
 For examples on adding multiple interfaces via `lnetctl net add` and/or YAML, please see [Configuring Multi-Rail](@/03-administration/l-net-multi-rail.md#mrconfiguring)
-{% end %}
+
+{% </note> %}
 
 Networks can be deleted with the **`lnetctl net del`** command:
 
@@ -116,9 +120,11 @@ Example:
 lnetctl net del --net tcp2
 ```
 
-{% note() %}
+{% <note> %}
+
 In a Software Multi-Rail configuration, specifying only the `--net` argument will delete the entire network and all interfaces under it. The new `--if` switch should also be used in conjunction with `--net` to specify deletion of a specific interface.
-{% end %}
+
+{% </note> %}
 
 All or a subset of the configured networks can be shown with the **`lnetctl net show`** command. The output can be non-verbose or verbose.
 
@@ -474,6 +480,95 @@ To check the current `drop_asym_route` setting, the `lnetctl global show` comman
 
 By default, asymmetric route detection is off.
 
+### Per-Operation Latency Statistics {#lnet_config-latency_stats}
+
+#### Overview {#lnet_config-latency_stats-overview}
+
+The per-operation latency statistics show the time that LNet operations take. LNet keeps separate statistics for each local NI and for each peer NI. Thus, you can find the interface or the peer that is slow. Use these statistics when you think that the network causes a performance problem. They also give a baseline that you can compare with after a change to the network.
+
+The latency statistics are not the same as the LNet Health statistics. LNet Health counts the failures of each interface and uses a health value to select the interface for a message. Refer to [LNet Health](@/03-administration/l-net-multi-rail.md#mrhealth) and [Showing LNet Health Statistics](@/03-administration/l-net-multi-rail.md#mrhealthdisplaystats). LNet does not use the latency statistics to select an interface. It only records and shows them.
+
+LNet records the latency of three operations:
+
+- `put_egress`: The time from the commit of a PUT to the local send completion. LNet does not record a resent PUT.
+- `get_rtt`: The round trip time from a GET request to its REPLY.
+- `put_ack`: The round trip time from a PUT request to its ACK.
+
+LNet records a round trip only when response tracking is on for the message. The `lnetctl set response_tracking` command sets the response tracking. The default value is 3, which tracks the GET replies and the PUT ACKs. The value 1 tracks only the GET replies, and the value 2 tracks only the PUT ACKs. The value 0 tracks only the LNet ping and discovery push messages. LNet does not record a round trip that fails or that times out. The `lnet_transaction_timeout` parameter sets the timeout. Refer to [User Interface](@/03-administration/l-net-multi-rail.md#mrhealthinterface).
+
+Each operation has the four keys that follow:
+
+- `<op>_samples`: The number of samples.
+- `<op>_min_nsec`: The minimum latency, in nanoseconds.
+- `<op>_max_nsec`: The maximum latency, in nanoseconds.
+- `<op>_avg_nsec`: The average latency, in nanoseconds.
+
+When the number of samples is 0, the minimum, maximum and average values are also 0.
+
+#### Showing Latency Statistics {#lnet_config-latency_stats-show}
+
+The `lnetctl net show -v` command shows the statistics of each local NI. The `lnetctl peer show -v` command shows the statistics of each peer NI. The keys are in the `statistics` block. For example:
+
+```console
+# lnetctl net show -v --net tcp
+net:
+    - net type: tcp
+      local NI(s):
+        - nid: 192.168.122.10@tcp
+          status: up
+          interfaces:
+              0: eth0
+          statistics:
+              send_count: 2048
+              recv_count: 2043
+              drop_count: 0
+              put_egress_samples: 1024
+              put_egress_min_nsec: 4210
+              put_egress_max_nsec: 98417
+              put_egress_avg_nsec: 11532
+              get_rtt_samples: 512
+              get_rtt_min_nsec: 61204
+              get_rtt_max_nsec: 870311
+              get_rtt_avg_nsec: 102878
+              put_ack_samples: 507
+              put_ack_min_nsec: 58731
+              put_ack_max_nsec: 912006
+              put_ack_avg_nsec: 99640
+          ...
+```
+
+The values include all the samples since LNet started or since the last reset. The `lnetctl stats reset` command sets the latency statistics of all local NIs and peer NIs to 0. It also sets the `send_count`, `recv_count` and `drop_count` statistics and the global LNet counters to 0. To measure one workload, reset the statistics, run the workload, and then show the statistics.
+
+#### Configuration {#lnet_config-latency_stats-config}
+
+The capture of latency statistics is on by default. The cost is small. For each sample, LNet reads the clock and updates some atomic counters. LNet does not take a new lock. To remove this work from the data path, you can stop the capture. To stop or start the capture of latency statistics, use the command that follows:
+
+```console
+lnetctl set latency_stats [0 | 1]
+# 0 - disable latency statistics
+# 1 - enable latency statistics (default)
+```
+
+This command sets the `lnet_latency_stats_enabled` module parameter of the `lnet` module. You can also set this parameter when you load the module, or read it in `/sys/module/lnet/parameters/lnet_latency_stats_enabled`. The default value is 1.
+
+When you disable latency statistics, LNet keeps the values that it recorded before. The `send_count`, `recv_count` and `drop_count` statistics and the global LNet counters do not change.
+
+To check the current `latency_stats` setting, use the `lnetctl global show` command. Refer to [Displaying Global Settings](@/02-installation/configuring-l-net.md#lnet_config-show_global_settings). For example:
+
+```console
+# lnetctl set latency_stats 0
+# lnetctl global show
+global:
+    numa_range: 0
+    max_intf: 200
+    discovery: 1
+    drop_asym_route: 0
+    latency_stats: 0
+    ...
+```
+
+The `lnetctl export` and `lnetctl import` commands save and restore the `latency_stats` setting in the `global` block.
+
 ### Importing YAML Configuration File
 
 Configuration can be described in YAML format and can be fed into the `lnetctl` utility. The `lnetctl` utility parses the YAML file and performs the specified operation on all entities described there in. If no operation is defined in the command as shown below, the default operation is 'add'. The YAML syntax is described in a later section.
@@ -515,6 +610,24 @@ lnetctl export > FILE.yaml
 
 ```console
 lnetctl stats show
+```
+
+For the health counters in this output, refer to [Showing LNet Health Statistics](@/03-administration/l-net-multi-rail.md#mrhealthdisplaystats).
+
+The output also shows two P2P DMA counters. P2P DMA (peer-to-peer DMA) lets the network interface move data directly to and from GPU device memory. When a client does bulk I/O on GPU pages, PtlRPC marks the LNet memory descriptor (MD) of the bulk transfer as P2P DMA memory. The counters show how many messages use such an MD. Use them to make sure that GPU I/O uses P2P DMA.
+
+- `p2pdma_send_count` is the number of messages that LNet sends from P2P DMA memory. LNet counts a PUT that it sends and a GET that it serves from a P2P DMA MD.
+- `p2pdma_recv_count` is the number of messages that LNet receives into P2P DMA memory. LNet counts a PUT that it receives and a REPLY that it receives into a P2P DMA MD.
+
+LNet does not count ACK messages or GET requests, because they do not carry the MD payload. Each counter is a 32-bit value. LNet adds the counters from all CPTs. The same two values are the last two fields in the `/sys/kernel/debug/lnet/stats` file. Example:
+
+```console
+# lnetctl stats show
+statistics:
+    ...
+    drop_length: 0
+    p2pdma_send_count: 1024
+    p2pdma_recv_count: 2048
 ```
 
 ### YAML Syntax
@@ -608,9 +721,11 @@ A `router` checker can be configured to enable Lustre nodes to detect router hea
 
 For a complete reference to the LNet module parameters, see *[Configuration Files and Module Parameters](@/06-reference/configuration-files-module-parameters.md)LNet Options*.
 
-{% note() %}
+{% <note> %}
+
 We recommend that you use 'dotted-quad' notation for IP addresses rather than host names to make it easier to read debug logs and debug configurations with multiple interfaces.
-{% end %}
+
+{% </note> %}
 
 ### Using a Lustre Network Identifier (NID) to Identify a Node
 
@@ -672,9 +787,11 @@ options lnet networks=tcp0(eth2),tcp1(eth3)
 
 When more than one interface is available during the network setup, Lustre chooses the best route based on the hop count. Once the network connection is established, Lustre expects the network to stay connected. In a Lustre network, connections do not fail over to another interface, even if multiple interfaces are available on the same node.
 
-{% note() %}
+{% <note> %}
+
 LNet lines in `lustre.conf` are only used by the local node to determine what to call its interfaces. They are not used for routing decisions.
-{% end %}
+
+{% </note> %}
 
 ### Multihome Server Example
 
@@ -700,13 +817,17 @@ options lnet networks=tcp0(eth0),tcp1(eth1),o2ib
 options lnet networks=o2ib
 ```
 
-{% note() %}
-By default, Lustre ignores the loopback (`lo0`) interface. Lustre does not ignore IP addresses aliased to the loopback. If you alias IP addresses to the loopback interface, you must specify all Lustre networks using the LNet networks parameter.
-{% end %}
+{% <note> %}
 
-{% note() %}
+By default, Lustre ignores the loopback (`lo0`) interface. Lustre does not ignore IP addresses aliased to the loopback. If you alias IP addresses to the loopback interface, you must specify all Lustre networks using the LNet networks parameter.
+
+{% </note> %}
+
+{% <note> %}
+
 If the server has multiple interfaces on the same subnet, the Linux kernel will send all traffic using the first configured interface. This is a limitation of Linux, not Lustre. In this case, network interface bonding should be used. For more information about network interface bonding, see [Setting Up Network Interface Bonding](@/02-installation/setting-up-bonding.md).
-{% end %}
+
+{% </note> %}
 
 ## Setting the LNet Module ip2nets Parameter {#lnet_ip2nets}
 
@@ -736,7 +857,8 @@ Because `svr1` and `svr2` match the first rule, LNet uses `eth0` for `tcp0` on t
 
 The `[2-8/2]` format indicates a range of 2-8 stepped by 2; that is 2,4,6,8. Thus, the clients at `132.6.3.5` will not find a matching o2ib network.
 
-{% note() %}
+{% <note> %}
+
 Multi-rail deprecates the kernel parsing of ip2nets. ip2nets patterns are matched in user space and translated into Network interfaces to be added into the system.
 
 The first interface that matches the IP pattern will be used when adding a network interface.
@@ -770,7 +892,8 @@ ip2nets:
     ip-range:
          0: 192.168.*.*
 ```
-{% end %}
+
+{% </note> %}
 
 ## Setting the LNet Module routes Parameter {#lnet_module_routes}
 
@@ -856,9 +979,12 @@ The router checker parameters are:
   ```console
   options lnet router_ping_timeout=60
   ```
-  {% note() %}
+  {% <note> %}
+
   The `router_ping_timeout` is consistent with the default LND timeouts. You may have to increase it on very large clusters if the LND timeout is also increased. For larger clusters, we suggest increasing the check interval.
-  {% end %}
+
+  {% </note> %}
+
 - `check_routers_before_use` - Specifies that routers are to be checked before use. Set to off by default. If this parameter is set to on, the dead_router_check_interval parameter must be given a positive integer value.
   ```console
   options lnet check_routers_before_use=on

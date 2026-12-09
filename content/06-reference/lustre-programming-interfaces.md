@@ -8,17 +8,21 @@ This chapter describes public programming interfaces to that can be used to cont
 - [User/Group Upcall](@/06-reference/lustre-programming-interfaces.md#identity_upcall)
 - [Data Structures](@/06-reference/lustre-programming-interfaces.md#perm_downcall_data)
 
-{% note() %}
+{% <note> %}
+
 Lustre programming interface man pages are found in the `lustre/doc` folder.
-{% end %}
+
+{% </note> %}
 
 ## User/Group Upcall {#identity_upcall}
 
 This section describes the supplementary user/group upcall, which allows the MDS to retrieve and verify the supplementary groups to which a particular user is assigned. This avoids the need to pass all the supplementary groups from the client to the MDS with every RPC.
 
-{% note() %}
+{% <note> %}
+
 For information about universal UID/GID requirements in a Lustre file system environment, see [Environmental Requirements](@/02-installation/installing-lustre.md#section_rh2_d4w_gk).
-{% end %}
+
+{% </note> %}
 
 ### Synopsis
 

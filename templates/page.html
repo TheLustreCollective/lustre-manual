@@ -58,11 +58,11 @@
       {% set new_sections = page.extra.new_sections | default(value=[]) %}
       <ul>
         {% for h in page.toc %}
-          <li><a href="#{{ h.id }}">{{ h.title }}{% if new_sections is containing(h.id) %}<span class="toc-status-dot new" title="New"></span>{% elif updated_sections is containing(h.id) %}<span class="toc-status-dot updated" title="Updated"></span>{% endif %}</a>
+          <li><a href="#{{ h.id }}">{{ h.title }}{% if h.id in new_sections %}<span class="toc-status-dot new" title="New"></span>{% elif h.id in updated_sections %}<span class="toc-status-dot updated" title="Updated"></span>{% endif %}</a>
             {% if h.children %}
             <ul>
               {% for c in h.children %}
-                <li><a href="#{{ c.id }}">{{ c.title }}{% if new_sections is containing(c.id) %}<span class="toc-status-dot new" title="New"></span>{% elif updated_sections is containing(c.id) %}<span class="toc-status-dot updated" title="Updated"></span>{% endif %}</a></li>
+                <li><a href="#{{ c.id }}">{{ c.title }}{% if c.id in new_sections %}<span class="toc-status-dot new" title="New"></span>{% elif c.id in updated_sections %}<span class="toc-status-dot updated" title="Updated"></span>{% endif %}</a></li>
               {% endfor %}
             </ul>
             {% endif %}

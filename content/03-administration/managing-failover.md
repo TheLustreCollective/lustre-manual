@@ -8,9 +8,11 @@ This chapter describes the multiple-mount protection (MMP) feature, which protec
 - [Overview of Multiple-Mount Protection](@/03-administration/managing-failover.md#overview_mmp)
 - [Working with Multiple-Mount Protection](@/03-administration/managing-failover.md#section_etn_4zf_tl)
 
-{% note() %}
+{% <note> %}
+
 For information about configuring a Lustre file system for failover, see [Configuring Failover in a Lustre File System](@/02-installation/configuring-failover.md)
-{% end %}
+
+{% </note> %}
 
 ## Overview of Multiple-Mount Protection {#overview_mmp}
 
@@ -25,9 +27,11 @@ Even if the MMP block has a clean sequence, `ldiskfs` waits for some interval to
 
 With MMP enabled, mounting a clean file system takes at least 10 seconds. If the file system was not cleanly unmounted, then the file system mount may require additional time.
 
-{% note() %}
+{% <note> %}
+
 The MMP feature is only supported on Linux kernel versions newer than 2.6.9.
-{% end %}
+
+{% </note> %}
 
 ## Working with Multiple-Mount Protection {#section_etn_4zf_tl}
 

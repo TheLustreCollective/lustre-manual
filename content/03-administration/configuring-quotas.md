@@ -17,32 +17,38 @@ Lustre quota enforcement differs from standard Linux quota enforcement in severa
 - Quotas are allocated and consumed in a quantized fashion.
 - Client does not set the `usrquota` or `grpquota` options to mount. Space accounting is enabled by default and quota enforcement can be enabled/disabled on a per-filesystem basis with `lctl set_param -P`.
 
-{% caution() %}
+{% <caution> %}
+
 Although a quota feature is available in the Lustre software, root quotas are NOT enforced.
 
 `lfs setquota -u root` (limits are not enforced)
 
 `lfs quota -u root` (usage includes internal Lustre data that is dynamic in size and does not accurately reflect mount point visible block and inode usage).
-{% end %}
+
+{% </caution> %}
 
 ## Enabling Disk Quotas {#enabling_disk_quotas}
 
 The design of quotas on Lustre has management and enforcement separated from resource usage and accounting. Lustre software is responsible for management and enforcement. The back-end file system is responsible for resource usage and accounting. Because of this, it is necessary to begin enabling quotas by enabling quotas on the back-end disk system.
 
-{% caution() %}
+{% <caution> %}
+
 Quota setup is orchestrated by the MGS and *all setup commands in this section must be run directly on the MGS*. Support for project quotas specifically requires Lustre Release 2.10 or later. A *patched server* may be required, depending on the kernel version and backend filesystem type:
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Configuration** | **Patched Server Required?** |
 | --- | --- |
 | *ldiskfs with kernel version < 4.5* | Yes |
 | *ldiskfs with kernel version >= 4.5* | No |
 | *zfs version >=0.8 with kernel version < 4.5* | Yes |
 | *zfs version >=0.8 with kernel version > 4.5* | No |
-{% end %}
+
+{% </table> %}
 
 *Note: Project quotas are not supported on zfs versions earlier than 0.8.
-{% end %}
+
+{% </caution> %}
 
 Once setup, verification of the quota state must be performed on the MDT. Although quota enforcement is managed by the Lustre software, each OSD implementation relies on the back-end file system to maintain per-user/group/project block and inode usage. Hence, differences exist when setting up quotas with ldiskfs or ZFS back-ends:
 
@@ -51,17 +57,21 @@ Once setup, verification of the quota state must be performed on the MDT. Althou
   1. The ZFS OSD can estimate the number of inodes in-use based on the number of blocks used by a given user or group. This mode can be enabled by running the following command on the server running the target: `lctl set_param osd-zfs.${FSNAME}-${TARGETNAME}.quota_iused_estimate=1`.
   2. Similarly to block accounting, dedicated ZAPs are also created the ZFS OSD to maintain per-user and group inode usage. This is the default mode which corresponds to `quota_iused_estimate` set to 0.
 
-{% note() %}
+{% <note> %}
+
 To (re-)enable space usage quota on ldiskfs filesystems, run `tune2fs -O quota` against all targets. This command sets the QUOTA feature flag in the superblock and runs e2fsck internally. As a result, the target must be offline to build the per-UID/GID disk usage database.
 
 Lustre filesystems formatted with a Lustre release prior to 2.10 can be still safely upgraded to release 2.10, but will not have project quota usage reporting functional until 2.15.0 or `tune2fs -O project` is run against all ldiskfs backend targets. This command sets the PROJECT feature flag in the superblock and runs e2fsck (as a result, the target must be offline). See [Quotas and Version Interoperability](@/03-administration/configuring-quotas.md#quota_interoperability) for further important considerations.
-{% end %}
 
-{% caution() %}
+{% </note> %}
+
+{% <caution> %}
+
 Lustre requires a version of e2fsprogs that supports quota to be installed on the server nodes when using the ldiskfs backend (e2fsprogs is not needed with ZFS backend). In general, we recommend to use the latest e2fsprogs version available on [https://downloads.whamcloud.com/public/e2fsprogs/](https://downloads.whamcloud.com/public/e2fsprogs/).
 
 The ldiskfs OSD relies on the standard Linux quota to maintain accounting information on disk. As a consequence, the Linux kernel running on the Lustre servers using ldiskfs backend must have `CONFIG_QUOTA`, `CONFIG_QUOTACTL` and `CONFIG_QFMT_V2` enabled.
-{% end %}
+
+{% </caution> %}
 
 Quota enforcement is turned on/off independently of space accounting which is always enabled. There is a single per-file system quota parameter controlling inode/block quota enforcement. Like all permanent parameters, this quota parameter can be set via `lctl set_param -P` on the MGS via the command:
 
@@ -302,9 +312,11 @@ To set project 1000 to use the default project quota:
 # lfs setquota -p 1000 --default /mnt/testfs
 ```
 
-{% note() %}
+{% <note> %}
+
 If quota limits are set for some user, group or project, it will use those specific quota limits instead of the default quota. Quota limits for any user, group or project will use the default quota by setting its quota limits with option '`--default`'.
-{% end %}
+
+{% </note> %}
 
 ## Quota Allocation {#quota_allocation}
 
@@ -341,11 +353,13 @@ Values appended with ' `*`' show that the quota limit has been exceeded, causing
 $ cp: writing `/mnt/testfs/foo`: Disk quota exceeded.
 ```
 
-{% note() %}
+{% <note> %}
+
 It is very important to note that the block quota is consumed per OST and the inode quota per MDS. Therefore, when the quota is consumed on one OST (resp. MDT), the client may not be able to create files regardless of the quota available on other OSTs (resp. MDTs).
 
 Setting the quota limit below the minimal qunit size may prevent the user/group from all file creation. It is thus recommended to use soft/hard limits which are a multiple of the number of OSTs * the minimal qunit size.
-{% end %}
+
+{% </note> %}
 
 To determine the total number of inodes, use `lfs df -i`(and also `lctl get_param *.*.filestotal`). For more information on using the `lfs df -i` command and the command output, see [Checking File System Free Space](@/03-administration/managing-striping-free-space.md#file_striping-checking_free_space).
 
@@ -369,11 +383,13 @@ The sequence is:
 
 Because of granted cache, writes always overwrite quota limitations. For example, if you set a 400 GB quota on user A and use IOR to write for user A from a bundle of clients, you will write much more data than 400 GB, and cause an out-of-quota error ( `EDQUOT`).
 
-{% note() %}
+{% <note> %}
+
 The effect of granted cache on quota limits can be mitigated, but not eradicated. Reduce the maximum amount of dirty data on the clients (minimal value is 1MB):
 
 - `lctl set_param osc.*.max_dirty_mb=8`
-{% end %}
+
+{% </note> %}
 
 ## Lustre Quota Statistics {#lustre_quota_statistics}
 
@@ -381,7 +397,8 @@ The Lustre software includes statistics that monitor quota activity, such as the
 
 Each quota statistic consists of a quota event and `min_time`, `max_time` and `sum_time` values for the event.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Quota Event** | **Description** |
 | --- | --- |
 | **sync_acq_req** | Quota slaves send a acquiring_quota request and wait for its return. |
@@ -398,7 +415,8 @@ Each quota statistic consists of a quota event and `min_time`, `max_time` and `s
 | **nowait_for_pending_ino_quota_req (qctxt_wait_pending_dqacq)** | On the MDS, there is one thread sending a quota request for a specific UID/GID for inode quota at any time. When threads enter qctxt_wait_pending_dqacq, they do not need to wait. This is done in the qctxt_wait_pending_dqacq function. |
 | **quota_ctl** | The quota_ctl statistic is generated when lfs `setquota`, `lfs quota` and so on, are issued. |
 | **adjust_qunit** | Each time qunit is adjusted, it is counted. |
-{% end %}
+
+{% </table> %}
 
 ### Interpreting Quota Statistics
 
@@ -449,9 +467,11 @@ The same long option `--pool` is used to setup and report Pool Quotas with `lfs 
 
 Both client and server should have at least Lustre 2.14 to support Pool Quotas.
 
-{% note() %}
+{% <note> %}
+
 Pool Quotas may be able to work with older clients if server supports Pool Quotas. Pool quotas cannot be viewed or modified by older clients. Since the quota enforcement is done on the servers, only a single client is needed to configure the quotas. This could be done by mounting a client directly on the MDS if needed.
-{% end %}
+
+{% </note> %}
 
 ### Pool Quotas Hard Limit setup example
 
@@ -464,9 +484,11 @@ lfs setquota -u ivan -B100T /mnt/testfs
 lfs setquota -u ivan --pool flash_pool -B1T /mnt/testfs
 ```
 
-{% note() %}
+{% <note> %}
+
 System-side hard limit is required before setting Quota Pool limit. If you do not need to limit user at all OSTs and MDTs at system, only per pool, it is recommended to set some unrealistic big hard limit. Without a global limit in place the Quota Pool limit will not be enforced. No matter hard or soft global limit - at least one of them should be set.
-{% end %}
+
+{% </note> %}
 
 ### Pool Quotas Soft Limit setup example
 
@@ -478,3 +500,44 @@ lfs setquota -u ivan --pool flash_pool -b1T /mnt/testfs
 # set block grace 600 s for all users at flash_pool
 lfs setquota -t -u --block-grace 600 --pool flash_pool /mnt/testfs
 ```
+
+## Lustre Quota ID Aggregates {#quota_lqa}
+
+A Lustre Quota ID Aggregate (LQA) is a named set of quota ID ranges. An LQA can contain ranges of user IDs, group IDs or project IDs. You can set one aggregate quota limit for all the IDs in the LQA. This limit is independent of the quota limits of the individual IDs. When both limits apply, the limit that the IDs reach first stops the write.
+
+Use the `lctl lqa` commands to manage the LQAs of a file system. Run these commands as root on the MDS that has MDT0000. The commands send their requests to the quota master target (QMT) device `*fsname*-QMT0000`.
+
+### lctl lqa commands
+
+{% <table widths="50,50"> %}
+
+| **Command** | **Description** |
+| --- | --- |
+| `lqa new --fsname *fsname* --name *lqa_name*` | Creates a new LQA with the name *lqa_name*. |
+| `lqa add --fsname *fsname* --name *lqa_name* --range *start*[-*end*]` | Adds the range of quota IDs from *start* to *end* to the LQA. The range includes the two limits. If you do not give *end*, the range has only the ID *start*. A new range must not overlap a range that the LQA has already. |
+| `lqa remove --fsname *fsname* --name *lqa_name* --range *start*[-*end*]` | Removes a range from the LQA. The *start* and *end* values must be the same as the values of a range that you added. You cannot remove a part of a range. |
+| `lqa destroy --fsname *fsname* --name *lqa_name*` | Destroys the LQA. |
+| `lqa list --fsname *fsname* [--name *lqa_name*]` | Without `--name`, shows the names of all the LQAs in the file system. With `--name`, shows the ranges of the LQA. |
+
+{% </table> %}
+
+An LQA name can contain only letters, digits and the underscore (`_`) character. The maximum length of an LQA name is 15 characters. A quota ID in a range is a number from 0 to 4294967295.
+
+### LQA setup example
+
+This example creates the LQA `tenant1` in the file system `testfs`. The LQA contains two ranges of project IDs. Then the example sets a block limit for all the project IDs in the LQA.
+
+```console
+mds# lctl lqa new --fsname testfs --name tenant1
+mds# lctl lqa add --fsname testfs --name tenant1 --range 100000-199999
+mds# lctl lqa add --fsname testfs --name tenant1 --range 300000-399999
+mds# lctl lqa list --fsname testfs
+name: tenant1
+mds# lctl lqa list --fsname testfs --name tenant1
+name: tenant1
+ranges: 100000-199999, 300000-399999
+client# lfs setquota -P --lqa tenant1 -b 900G -B 1T /mnt/testfs
+client# lfs quota -P --lqa tenant1 /mnt/testfs
+```
+
+The `lfs setquota` and `lfs quota` commands need the `--lqa` option together with one of the `-U`, `-G` or `-P` options. These options select the quota type. Put the quota type option before the `--lqa` option on the command line.

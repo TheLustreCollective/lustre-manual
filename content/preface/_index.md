@@ -16,9 +16,11 @@ This document does not contain information about basic UNIX<sup>*</sup> operatin
 
 - Software documentation that you received with your system
 - Red Hat<sup>*</sup> Enterprise Linux<sup>*</sup> documentation, which is at: [https://docs.redhat.com/docs/en-US/index.html](https://docs.redhat.com/docs/en-US/index.html)
-  {% note() %}
+  {% <note> %}
+
   The Lustre client module is available for many different Linux<sup>*</sup> versions and distributions. The Red Hat Enterprise Linux distribution is the best supported and tested platform for Lustre servers.
-  {% end %}
+
+  {% </note> %}
 
 ### Shell Prompts
 
@@ -26,7 +28,8 @@ The shell prompt used in the example text indicates whether a command can or sho
 
 Some examples are listed below, but other prompt combinations are also used as needed for the example.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Shell** | **Prompt** |
 | --- | --- |
 | Regular user | machine$ |
@@ -35,16 +38,19 @@ Some examples are listed below, but other prompt combinations are also used as n
 | Superuser on the MDS | mds# |
 | Superuser on the OSS | oss# |
 | Superuser on the MGS | mgs# |
-{% end %}
+
+{% </table> %}
 
 ### Related Documentation
 
-{% table(widths="25,25,15,35") %}
+{% <table widths="25,25,15,35"> %}
+
 | **Application** | **Title** | **Format** | **Location** |
 | --- | --- | --- | --- |
 | Latest information | *Lustre Software Release 2.x Change Logs* | Wiki page | Online at [https://wiki.whamcloud.com/display/PUB/Documentation](https://wiki.whamcloud.com/display/PUB/Documentation) |
 | Service | *Lustre Software Release 2.x Operations Manual* | PDF <br> HTML | Online at [https://wiki.whamcloud.com/display/PUB/Documentation](https://wiki.whamcloud.com/display/PUB/Documentation) |
-{% end %}
+
+{% </table> %}
 
 ### Documentation and Support
 

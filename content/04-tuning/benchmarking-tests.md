@@ -55,13 +55,17 @@ Several tips and insights for disk performance measurement are described below. 
 - *Disks and arrays are very sensitive to request size.*
   To identify the optimal request size for a given disk, benchmark the disk with different record sizes ranging from 4 KB to 1 to 2 MB.
 
-{% caution() %}
-The `sgpdd-survey` script overwrites the device being tested, which results in the **LOSS OF ALL DATA** on that device. Exercise caution when selecting the device to be tested.
-{% end %}
+{% <caution> %}
 
-{% note() %}
+The `sgpdd-survey` script overwrites the device being tested, which results in the **LOSS OF ALL DATA** on that device. Exercise caution when selecting the device to be tested.
+
+{% </caution> %}
+
+{% <note> %}
+
 Array performance with all LUNs loaded does not always match the performance of a single LUN when tested in isolation.
-{% end %}
+
+{% </note> %}
 
 **Prerequisites:**
 
@@ -75,9 +79,11 @@ The device(s) being tested must meet one of these two requirements:
 
 Raw and SCSI devices cannot be mixed in the test specification.
 
-{% note() %}
+{% <note> %}
+
 If you need to create raw devices to use the `sgpdd-survey` tool, note that raw device 0 cannot be used due to a bug in certain versions of the "raw" utility (including the version shipped with Red Hat Enterprise Linux 4U4.)
-{% end %}
+
+{% </note> %}
 
 ### Tuning Linux Storage Devices
 
@@ -91,9 +97,11 @@ To get large I/O transfers (1 MB) to disk, it may be necessary to tune several k
 /sys/block/sdN/queue/scheduler
 ```
 
-{% note() %}
+{% <note> %}
+
 Recommended schedulers are **deadline** and **noop**. The scheduler is set by default to **deadline**, unless it has already been set to **noop**.
-{% end %}
+
+{% </note> %}
 
 ### Running sgpdd-survey
 
@@ -154,21 +162,29 @@ The `obdfilter-survey` is used to characterize the performance of the following:
   To run the test against all the local OSCs, pass the parameter `case=netdisk` to the script. Alternately you can pass the target= parameter with one or more OSC devices (e.g., `lustre-OST0000-osc-ffff88007754bc00`) against which the tests are to be run.
   For more details, see [Testing Remote Disk Performance](@/04-tuning/benchmarking-tests.md#benchmark-remote_disk).
 
-{% caution() %}
+{% <caution> %}
+
 The `obdfilter-survey` script is potentially destructive and there is a small risk data may be lost. To reduce this risk, `obdfilter-survey` should not be run on devices that contain data that needs to be preserved. Thus, the best time to run `obdfilter-survey` is before the Lustre file system is put into production. The reason `obdfilter-survey` may be safe to run on a production file system is because it creates objects with object sequence 2. Normal file system objects are typically created with object sequence 0.
-{% end %}
 
-{% note() %}
+{% </caution> %}
+
+{% <note> %}
+
 If the `obdfilter-survey` test is terminated before it completes, some small amount of space is leaked. you can either ignore it or reformat the file system.
-{% end %}
 
-{% note() %}
+{% </note> %}
+
+{% <note> %}
+
 The `obdfilter-survey` script is *NOT* scalable beyond tens of OSTs since it is only intended to measure the I/O performance of individual storage subsystems, not the scalability of the entire system.
-{% end %}
 
-{% note() %}
+{% </note> %}
+
+{% <note> %}
+
 The `obdfilter-survey` script must be customized, depending on the components under test and where the script's working files should be kept. Customization variables are described at the beginning of the `obdfilter-survey` script. In particular, pay attention to the listed maximum values listed for each parameter in the script.
-{% end %}
+
+{% </note> %}
 
 ### Testing Local Disk Performance {#local_disk_performance}
 
@@ -183,65 +199,65 @@ To run the `obdfilter-survey` script, create a standard Lustre file system confi
 **To perform an automatic run:**
 
 1. Start the Lustre OSTs.
-  The Lustre OSTs should be mounted on the OSS node(s) to be tested. The Lustre client is not required to be mounted at this time.
+   The Lustre OSTs should be mounted on the OSS node(s) to be tested. The Lustre client is not required to be mounted at this time.
 2. Verify that the obdecho module is loaded. Run:
-  ```console
-  modprobe obdecho
-  ```
+   ```console
+   modprobe obdecho
+   ```
 3. Run the `obdfilter-survey` script with the parameter `case=disk`.
-  For example, to run a local test with up to two objects (nobjhi), up to two threads (thrhi), and 1024 MB transfer size (size):
-  ```console
-  $ nobjhi=2 thrhi=2 size=1024 case=disk sh obdfilter-survey
-  ```
+   For example, to run a local test with up to two objects (nobjhi), up to two threads (thrhi), and 1024 MB transfer size (size):
+   ```console
+   $ nobjhi=2 thrhi=2 size=1024 case=disk sh obdfilter-survey
+   ```
 4. Performance measurements for write, rewrite, read etc are provided below:
-  ```console
-  # example output
-  Fri Sep 25 11:14:03 EDT 2015 Obdfilter-survey for case=disk from hds1fnb6123
-  ost 10 sz 167772160K rsz 1024K obj   10 thr   10 write 10982.73 [ 601.97,2912.91] rewrite 15696.54 [1160.92,3450.85] read 12358.60 [ 938.96,2634.87]
-  ...
-  ```
-  The file `./lustre-iokit/obdfilter-survey/README.obdfilter-survey `provides an explaination for the output as follows:
-  ```console
-  ost 10          is the total number of OSTs under test.
-  sz 167772160K   is the total amount of data read or written (in bytes).
-  rsz 1024K       is the record size (size of each echo_client I/O, in bytes).
-  obj    10       is the total number of objects over all OSTs
-  thr    10       is the total number of threads over all OSTs and objects
-  write           is the test name.  If more tests have been specified they
-             all appear on the same line.
-  10982.73        is the aggregate bandwidth over all OSTs measured by
-             dividing the total number of MB by the elapsed time.
-  [601.97,2912.91] are the minimum and maximum instantaneous bandwidths seen on
-             any individual OST.
-  Note that although the numbers of threads and objects are specifed per-OST
-  in the customization section of the script, results are reported aggregated
-  over all OSTs.
-  ```
+   ```console
+   # example output
+   Fri Sep 25 11:14:03 EDT 2015 Obdfilter-survey for case=disk from hds1fnb6123
+   ost 10 sz 167772160K rsz 1024K obj   10 thr   10 write 10982.73 [ 601.97,2912.91] rewrite 15696.54 [1160.92,3450.85] read 12358.60 [ 938.96,2634.87]
+   ...
+   ```
+   The file `./lustre-iokit/obdfilter-survey/README.obdfilter-survey `provides an explaination for the output as follows:
+   ```console
+   ost 10          is the total number of OSTs under test.
+   sz 167772160K   is the total amount of data read or written (in bytes).
+   rsz 1024K       is the record size (size of each echo_client I/O, in bytes).
+   obj    10       is the total number of objects over all OSTs
+   thr    10       is the total number of threads over all OSTs and objects
+   write           is the test name.  If more tests have been specified they
+              all appear on the same line.
+   10982.73        is the aggregate bandwidth over all OSTs measured by
+              dividing the total number of MB by the elapsed time.
+   [601.97,2912.91] are the minimum and maximum instantaneous bandwidths seen on
+              any individual OST.
+   Note that although the numbers of threads and objects are specifed per-OST
+   in the customization section of the script, results are reported aggregated
+   over all OSTs.
+   ```
 
 *To perform a manual run:*
 
 1. Start the Lustre OSTs.
-  The Lustre OSTs should be mounted on the OSS node(s) to be tested. The Lustre client is not required to be mounted at this time.
+   The Lustre OSTs should be mounted on the OSS node(s) to be tested. The Lustre client is not required to be mounted at this time.
 2. Verify that the `obdecho` module is loaded. Run:
-  ```console
-  modprobe obdecho
-  ```
+   ```console
+   modprobe obdecho
+   ```
 3. Determine the OST names.
-  On the OSS nodes to be tested, run the `lctl dl` command. The OST device names are listed in the fourth column of the output. For example:
-  ```console
-  $ lctl dl |grep obdfilter
-  0 UP obdfilter lustre-OST0001 lustre-OST0001_UUID 1159
-  2 UP obdfilter lustre-OST0002 lustre-OST0002_UUID 1159
-  ...
-  ```
+   On the OSS nodes to be tested, run the `lctl dl` command. The OST device names are listed in the fourth column of the output. For example:
+   ```console
+   $ lctl dl |grep obdfilter
+   0 UP obdfilter lustre-OST0001 lustre-OST0001_UUID 1159
+   2 UP obdfilter lustre-OST0002 lustre-OST0002_UUID 1159
+   ...
+   ```
 4. List all OSTs you want to test.
-  Use the `targets=parameter` to list the OSTs separated by spaces. List the individual OSTs by name using the format ` *fsname*-*OSTnumber* ` (for example, `lustre-OST0001`). You do not have to specify an MDS or LOV.
+   Use the `targets=parameter` to list the OSTs separated by spaces. List the individual OSTs by name using the format ` *fsname*-*OSTnumber* ` (for example, `lustre-OST0001`). You do not have to specify an MDS or LOV.
 5. Run the `obdfilter-survey` script with the `targets=parameter`.
-  For example, to run a local test with up to two objects (`nobjhi`), up to two threads ( `thrhi`), and 1024 Mb (size) transfer size:
-  ```console
-  $ nobjhi=2 thrhi=2 size=1024 targets="lustre-OST0001 \
-            lustre-OST0002" sh obdfilter-survey
-  ```
+   For example, to run a local test with up to two objects (`nobjhi`), up to two threads ( `thrhi`), and 1024 Mb (size) transfer size:
+   ```console
+   $ nobjhi=2 thrhi=2 size=1024 targets="lustre-OST0001 \
+             lustre-OST0002" sh obdfilter-survey
+   ```
 
 ### Testing Network Performance {#benchmark-network}
 
@@ -252,25 +268,25 @@ To run the network test, a specific Lustre file system setup is needed. Make sur
 **To perform an automatic run:**
 
 1. Start the Lustre OSTs.
-  The Lustre OSTs should be mounted on the OSS node(s) to be tested. The Lustre client is not required to be mounted at this time.
+   The Lustre OSTs should be mounted on the OSS node(s) to be tested. The Lustre client is not required to be mounted at this time.
 2. Verify that the `obdecho` module is loaded. Run:
-  ```console
-  modprobe obdecho
-  ```
+   ```console
+   modprobe obdecho
+   ```
 3. Start `lctl` and check the device list, which must be empty. Run:
-  ```console
-  lctl dl
-  ```
+   ```console
+   lctl dl
+   ```
 4. Run the `obdfilter-survey` script with the parameters `case=network` and `targets=*hostname|ip_of_server* `. For example:
-  ```console
-  $ nobjhi=2 thrhi=2 size=1024 targets="oss0 oss1" \
-              case=network sh obdfilter-survey
-  ```
+   ```console
+   $ nobjhi=2 thrhi=2 size=1024 targets="oss0 oss1" \
+               case=network sh obdfilter-survey
+   ```
 5. On the server side, view the statistics at:
-  ```console
-  lctl get_param obdecho.echo_srv.stats
-  ```
-  where `*echo_srv*` is the `obdecho` server created by the script.
+   ```console
+   lctl get_param obdecho.echo_srv.stats
+   ```
+   where `*echo_srv*` is the `obdecho` server created by the script.
 
 ### Testing Remote Disk Performance {#benchmark-remote_disk}
 
@@ -279,60 +295,64 @@ The `obdfilter-survey` script can be run automatically or manually against a net
 **To perform an automatic run:**
 
 1. Start the Lustre OSTs.
-  The Lustre OSTs should be mounted on the OSS node(s) to be tested. The Lustre client is not required to be mounted at this time.
+   The Lustre OSTs should be mounted on the OSS node(s) to be tested. The Lustre client is not required to be mounted at this time.
 2. Verify that the `obdecho` module is loaded. Run:
-  ```console
-  modprobe obdecho
-  ```
+   ```console
+   modprobe obdecho
+   ```
 3. Run the `obdfilter-survey` script with the parameter `case=netdisk`. For example:
-  ```console
-  $ nobjhi=2 thrhi=2 size=1024 case=netdisk sh obdfilter-survey
-  ```
+   ```console
+   $ nobjhi=2 thrhi=2 size=1024 case=netdisk sh obdfilter-survey
+   ```
 
 **To perform a manual run:**
 
 1. Start the Lustre OSTs.
-  The Lustre OSTs should be mounted on the OSS node(s) to be tested. The Lustre client is not required to be mounted at this time.
+   The Lustre OSTs should be mounted on the OSS node(s) to be tested. The Lustre client is not required to be mounted at this time.
 2. Verify that the `obdecho` module is loaded. Run:
-  modprobe obdecho
+   modprobe obdecho
 3. Determine the OSC names.
-  On the OSS nodes to be tested, run the `lctl dl` command. The OSC device names are listed in the fourth column of the output. For example:
-  ```console
-  $ lctl dl |grep obdfilter
-  3 UP osc lustre-OST0000-osc-ffff88007754bc00 \
-             54b91eab-0ea9-1516-b571-5e6df349592e 5
-  4 UP osc lustre-OST0001-osc-ffff88007754bc00 \
-             54b91eab-0ea9-1516-b571-5e6df349592e 5
-  ...
-  ```
+   On the OSS nodes to be tested, run the `lctl dl` command. The OSC device names are listed in the fourth column of the output. For example:
+   ```console
+   $ lctl dl |grep obdfilter
+   3 UP osc lustre-OST0000-osc-ffff88007754bc00 \
+              54b91eab-0ea9-1516-b571-5e6df349592e 5
+   4 UP osc lustre-OST0001-osc-ffff88007754bc00 \
+              54b91eab-0ea9-1516-b571-5e6df349592e 5
+   ...
+   ```
 4. List all OSCs you want to test.
-  Use the `targets=parameter` to list the OSCs separated by spaces. List the individual OSCs by name separated by spaces using the format ` *fsname*-*OST_name*-osc-*instance* ` (for example, `lustre-OST0000-osc-ffff88007754bc00`). You *do not have to specify an MDS or LOV.*
+   Use the `targets=parameter` to list the OSCs separated by spaces. List the individual OSCs by name separated by spaces using the format ` *fsname*-*OST_name*-osc-*instance* ` (for example, `lustre-OST0000-osc-ffff88007754bc00`). You *do not have to specify an MDS or LOV.*
 5. Run the `obdfilter-survey` script with the `targets=*osc*` and `case=netdisk`.
-  An example of a local test run with up to two objects (`nobjhi`), up to two threads (`thrhi`), and 1024 Mb (size) transfer size is shown below:
-  ```console
-  $ nobjhi=2 thrhi=2 size=1024 \
-  targets="lustre-OST0000-osc-ffff88007754bc00 \
-  lustre-OST0001-osc-ffff88007754bc00" sh obdfilter-survey
-  ```
+   An example of a local test run with up to two objects (`nobjhi`), up to two threads (`thrhi`), and 1024 Mb (size) transfer size is shown below:
+   ```console
+   $ nobjhi=2 thrhi=2 size=1024 \
+   targets="lustre-OST0000-osc-ffff88007754bc00 \
+   lustre-OST0001-osc-ffff88007754bc00" sh obdfilter-survey
+   ```
 
 ### Output Files
 
 When the `obdfilter-survey` script runs, it creates a number of working files and a pair of result files. All files start with the prefix defined in the variable `${rslt}`.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **File** | **Description** |
 | --- | --- |
 | `${rslt}.summary` | Same as stdout |
 | `${rslt}.script_*` | Per-host test script files |
 | `${rslt}.detail_tmp*` | Per-OST result files |
 | `${rslt}.detail` | Collected result files for post-mortem |
-{% end %}
+
+{% </table> %}
 
 The `obdfilter-survey` script iterates over the given number of threads and objects performing the specified tests and checks that all test processes have completed successfully.
 
-{% note() %}
+{% <note> %}
+
 The `obdfilter-survey` script may not clean up properly if it is aborted or if it encounters an unrecoverable error. In this case, a manual cleanup may be required, possibly including killing any running instances of `lctl` (local or remote), removing `echo_client` instances created by the script and unloading `obdecho`.
-{% end %}
+
+{% </note> %}
 
 #### Script Output
 
@@ -344,7 +364,8 @@ ost 8 sz 67108864K rsz 1024 obj 8 thr 8 write 613.54 [ 64.00, 82.00]
 
 Where:
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter and value** | **Description** |
 | --- | --- |
 | ost 8 | Total number of OSTs being tested. |
@@ -355,11 +376,14 @@ Where:
 | write | Test name. If more tests have been specified, they all appear on the same line. |
 | 613.54 | Aggregate bandwidth over all OSTs (measured by dividing the total number of MB by the elapsed time). |
 | [64, 82.00] | Minimum and maximum instantaneous bandwidths on an individual OST. |
-{% end %}
 
-{% note() %}
+{% </table> %}
+
+{% <note> %}
+
 Although the numbers of threads and objects are specified per-OST in the customization section of the script, the reported results are aggregated over all OSTs.
-{% end %}
+
+{% </note> %}
 
 #### Visualizing Results
 
@@ -373,9 +397,11 @@ The `plot-obdfilter` script included in the I/O toolkit is an example of process
 
 The `ost-survey` tool is a shell script that uses `lfs setstripe` to perform I/O against a single OST. The script writes a file (currently using `dd`) to each OST in the Lustre file system, and compares read and write speeds. The `ost-survey` tool is used to detect anomalies between otherwise identical disk subsystems.
 
-{% note() %}
+{% <note> %}
+
 We have frequently discovered wide performance variations across all LUNs in a cluster. This may be caused by faulty disks, RAID parity reconstruction during the test, or faulty network hardware.
-{% end %}
+
+{% </note> %}
 
 To run the `ost-survey` script, supply a file size (in KB) and the Lustre file system mount point. For example, run:
 
@@ -419,53 +445,57 @@ This script can also create OST objects by providing stripe_count greater than z
 **To perform a run:**
 
 1. Start the Lustre MDT.
-  The Lustre MDT should be mounted on the MDS node to be tested.
+   The Lustre MDT should be mounted on the MDS node to be tested.
 2. Start the Lustre OSTs (optional, only required when test with OST objects)
-  The Lustre OSTs should be mounted on the OSS node(s).
+   The Lustre OSTs should be mounted on the OSS node(s).
 3. Run the `mds-survey` script as explain below
-  The script must be customized according to the components under test and where it should keep its working files. Customization variables are described as followed:
-  - `thrlo` - threads to start testing. skipped if less than `dir_count`
-  - `thrhi` - maximum number of threads to test
-  - `targets` - MDT instance
-  - `file_count` - number of files per thread to test
-  - `dir_count` - total number of directories to test. Must be less than or equal to `thrhi`
-  - `stripe_count `- number stripe on OST objects
-  - `tests_str` - test operations. Must have at least "create" and "destroy"
-  - `start_number` - base number for each thread to prevent name collisions
-  - `layer` - MDS stack's layer to be tested
-  Run without OST objects creation:
-  Setup the Lustre MDS without OST mounted. Then invoke the `mds-survey` script
-  ```console
-  $ thrhi=64 file_count=200000 sh mds-survey
-  ```
-  Run with OST objects creation:
-  Setup the Lustre MDS with at least one OST mounted. Then invoke the `mds-survey` script with `stripe_count` parameter
-  ```console
-  $ thrhi=64 file_count=200000 stripe_count=2 sh mds-survey
-  ```
-  Note: a specific MDT instance can be specified using targets variable.
-  ```console
-  $ targets=lustre-MDT0000 thrhi=64 file_count=200000 stripe_count=2 sh mds-survey
-  ```
+   The script must be customized according to the components under test and where it should keep its working files. Customization variables are described as followed:
+   - `thrlo` - threads to start testing. skipped if less than `dir_count`
+   - `thrhi` - maximum number of threads to test
+   - `targets` - MDT instance
+   - `file_count` - number of files per thread to test
+   - `dir_count` - total number of directories to test. Must be less than or equal to `thrhi`
+   - `stripe_count `- number stripe on OST objects
+   - `tests_str` - test operations. Must have at least "create" and "destroy"
+   - `start_number` - base number for each thread to prevent name collisions
+   - `layer` - MDS stack's layer to be tested
+   Run without OST objects creation:
+   Setup the Lustre MDS without OST mounted. Then invoke the `mds-survey` script
+   ```console
+   $ thrhi=64 file_count=200000 sh mds-survey
+   ```
+   Run with OST objects creation:
+   Setup the Lustre MDS with at least one OST mounted. Then invoke the `mds-survey` script with `stripe_count` parameter
+   ```console
+   $ thrhi=64 file_count=200000 stripe_count=2 sh mds-survey
+   ```
+   Note: a specific MDT instance can be specified using targets variable.
+   ```console
+   $ targets=lustre-MDT0000 thrhi=64 file_count=200000 stripe_count=2 sh mds-survey
+   ```
 
 ### Output Files
 
 When the `mds-survey` script runs, it creates a number of working files and a pair of result files. All files start with the prefix defined in the variable `${rslt}`.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **File** | **Description** |
 | --- | --- |
 | `${rslt}.summary` | Same as stdout |
 | `${rslt}.script_*` | Per-host test script files |
 | `${rslt}.detail_tmp*` | Per-mdt result files |
 | `${rslt}.detail` | Collected result files for post-mortem |
-{% end %}
+
+{% </table> %}
 
 The `mds-survey` script iterates over the given number of threads performing the specified tests and checks that all test processes have completed successfully.
 
-{% note() %}
+{% <note> %}
+
 The `mds-survey` script may not clean up properly if it is aborted or if it encounters an unrecoverable error. In this case, a manual cleanup may be required, possibly including killing any running instances of `lctl`, removing `echo_client` instances created by the script and unloading `obdecho`.
-{% end %}
+
+{% </note> %}
 
 ### Script Output
 
@@ -477,7 +507,8 @@ mdt 1 file 100000 dir 4 thr 4 create 5652.05 [ 999.01,46940.48] destroy 5797.79 
 
 Where:
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Parameter and value** | **Description** |
 | --- | --- |
 | mdt 1 | Total number of MDT under test |
@@ -487,8 +518,11 @@ Where:
 | create, destroy | Tests name. More tests will be displayed on the same line. |
 | 565.05 | Aggregate operations over MDT measured by dividing the total number of operations by the elapsed time. |
 | [999.01,46940.48] | Minimum and maximum instantaneous operation seen on any individual MDT |
-{% end %}
 
-{% note() %}
+{% </table> %}
+
+{% <note> %}
+
 If script output has "ERROR", this usually means there is issue during the run such as running out of space on the MDT and/or OST. More detailed debug information is available in the ${rslt}.detail file
-{% end %}
+
+{% </note> %}

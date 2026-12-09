@@ -22,7 +22,8 @@ Part III provides information about tools and procedures to use to administer a 
 - [Managing Security in a Lustre File System](@/03-administration/managing-security.md)
 - [Lustre ZFS Snapshots](@/03-administration/zfs-snapshots.md)
 
-{% tip() %}
+{% <tip> %}
+
 The starting point for administering a Lustre file system is to monitor all logs and console logs for system health:
 
 - Monitor logs on all servers and all clients.
@@ -30,4 +31,5 @@ The starting point for administering a Lustre file system is to monitor all logs
 - Invest in tools that allow you to condense logs from multiple systems.
 
 - Use the logging resources provided in the Linux distribution.
-{% end %}
+
+{% </tip> %}

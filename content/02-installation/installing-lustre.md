@@ -22,7 +22,8 @@ To install the Lustre software from RPMs, the following are required:
 
 - **Lustre server packages**. The required packages for Lustre 2.9 EL7 servers are listed in the table below, where *ver* refers to the Lustre release and kernel version (e.g., 2.9.0-1.el7) and *arch* refers to the processor architecture (e.g., x86_64). These packages are available in the [Lustre Releases](https://wiki.whamcloud.com/display/PUB/Lustre+Releases) repository, and may differ depending on your distro and version.
   <a id="table-installed_server_pkg"></a>
-  {% table(widths="54,46") %}
+  {% <table widths="54,46"> %}
+
   | Package Name | Description |
   | --- | --- |
   | `kernel-*ver*_lustre.*arch*` | Linux kernel with Lustre software patches (often referred to as "patched kernel") |
@@ -34,35 +35,48 @@ To install the Lustre software from RPMs, the following are required:
   | `lustre-osd-zfs-mount-*ver*.*arch*` | Helper library for `mount.lustre` and `mkfs.lustre` for ZFS-based servers (zfs utilities available separately). |
   | `e2fsprogs` | Utilities to maintain Lustre ldiskfs back-end file system(s) |
   | `lustre-tests-*ver*_lustre.*arch*` | Scripts and programs used for running regression tests for Lustre, but likely only of interest to Lustre developers or testers. |
-  {% end %}
+
+  {% </table> %}
+
   *Packages Installed on Lustre Servers*
 - **Lustre client packages**. The required packages for Lustre 2.9 EL7 clients are listed in the table below, where *ver* refers to the Linux distribution (e.g., 3.6.18-348.1.1.el5). These packages are available in the [Lustre Releases](https://wiki.whamcloud.com/display/PUB/Lustre+Releases) repository.
   <a id="table-installed_client_pkg"></a>
-  {% table(widths="50,50") %}
+  {% <table widths="50,50"> %}
+
   | Package Name | Description |
   | --- | --- |
   | `kmod-lustre-client-*ver*.*arch*` | Patchless kernel modules for client |
   | `lustre-client-*ver*.*arch*` | Client command line tools |
   | `lustre-client-dkms-*ver*.*arch*` | Alternate client RPM to kmod-lustre-client with Dynamic Kernel Module Support (DKMS) installation. This avoids the need to install a new RPM for each kernel update, but requires a full build environment on the client. |
-  {% end %}
+
+  {% </table> %}
+
   *Packages Installed on Lustre Clients*
-  {% note() %}
+  {% <note> %}
+
   The version of the kernel running on a Lustre client must be the same as the version of the `kmod-lustre-client-*ver*` package being installed, unless the DKMS package is installed. If the kernel running on the client is not compatible, a kernel that is compatible must be installed on the client before the Lustre file system software is used.
-  {% end %}
+
+  {% </note> %}
+
 - **Lustre LNet network driver (LND)**. The Lustre LNDs provided with the Lustre software are listed in the table below. For more information about Lustre LNet, see [Understanding Lustre Networking (LNet)](@/01-introduction/understanding-lustre-networking.md).
   <a id="supported_network_types"></a>
-  {% table(widths="34,66") %}
+  {% <table widths="34,66"> %}
+
   | Supported Network Types | Notes |
   | --- | --- |
   | TCP | Any network carrying TCP traffic, including GigE, 10GigE, and IPoIB |
   | InfiniBand network | OpenFabrics OFED (o2ib) |
   | gni | Gemini (Cray) |
-  {% end %}
+
+  {% </table> %}
+
   *Network Types Supported by Lustre LNDs*
 
-{% note() %}
+{% <note> %}
+
 The InfiniBand and TCP Lustre LNDs are routinely tested during release cycles. The other LNDs are maintained by their respective owners
-{% end %}
+
+{% </note> %}
 
 - **High availability software**. If needed, install third party high-availability software. For more information, see [Preparing a Lustre File System for Failover](@/02-installation/configuring-failover.md#failover_setup).
 - **Optional packages.**Optional packages provided in the [Lustre Releases](https://wiki.whamcloud.com/display/PUB/Lustre+Releases) repository may include the following (depending on the operating system and platform):
@@ -85,46 +99,51 @@ Before installing the Lustre software, make sure the following environmental req
 
 ## Lustre Software Installation Procedure {#lustre_installation}
 
-{% caution() %}
+{% <caution> %}
+
 Before installing the Lustre software, back up ALL data. The Lustre software contains kernel modifications that interact with storage devices and may introduce security issues and data loss if not installed, configured, or administered properly.
-{% end %}
+
+{% </caution> %}
 
 To install the Lustre software from RPMs, complete the steps below.
 
 1. Verify that all Lustre installation requirements have been met.
-  - For hardware requirements, see [Determining Hardware Configuration Requirements and Formatting Options](@/02-installation/setting-up-lustre-system.md).
-  - For software and environmental requirements, see the section [Preparing to Install the Lustre Software](@/02-installation/installing-lustre.md#preparing_installation)above.
+   - For hardware requirements, see [Determining Hardware Configuration Requirements and Formatting Options](@/02-installation/setting-up-lustre-system.md).
+   - For software and environmental requirements, see the section [Preparing to Install the Lustre Software](@/02-installation/installing-lustre.md#preparing_installation)above.
 2. Download the `e2fsprogs` RPMs for your platform from the [Lustre Releases](https://wiki.whamcloud.com/display/PUB/Lustre+Releases) repository.
 3. Download the Lustre server RPMs for your platform from the [Lustre Releases](https://wiki.whamcloud.com/display/PUB/Lustre+Releases) repository. See [Packages Installed on Lustre Servers](@/02-installation/installing-lustre.md#table-installed_server_pkg)for a list of required packages.
 4. Install the Lustre server and `e2fsprogs` packages on all Lustre servers (MGS, MDSs, and OSSs).
 
-  1. Log onto a Lustre server as the `root` user
-  2. Use the `yum` command to install the packages:
-    ```console
-    # yum --nogpgcheck install pkg1.rpm pkg2.rpm ...
-    ```
-  3. Verify the packages are installed correctly:
-    ```console
-    rpm -qa|egrep "lustre|wc"|sort
-    ```
-  4. Reboot the server.
-  5. Repeat these steps on each Lustre server.
+   1. Log onto a Lustre server as the `root` user
+   2. Use the `yum` command to install the packages:
+      ```console
+      # yum --nogpgcheck install pkg1.rpm pkg2.rpm ...
+      ```
+   3. Verify the packages are installed correctly:
+      ```console
+      rpm -qa|egrep "lustre|wc"|sort
+      ```
+   4. Reboot the server.
+   5. Repeat these steps on each Lustre server.
 5. Download the Lustre client RPMs for your platform from the [Lustre Releases](https://wiki.whamcloud.com/display/PUB/Lustre+Releases) repository. See [Packages Installed on Lustre Clients](@/02-installation/installing-lustre.md#table-installed_client_pkg)for a list of required packages.
 6. Install the Lustre client packages on all Lustre clients.
 
-  {% note() %}
-  The version of the kernel running on a Lustre client must be the same as the version of the `lustre-client-modules-` *ver* package being installed. If not, a compatible kernel must be installed on the client before the Lustre client packages are installed.
-  {% end %}
-  1. Log onto a Lustre client as the root user.
-  2. Use the `yum` command to install the packages:
-    ```console
-    # yum --nogpgcheck install pkg1.rpm pkg2.rpm ...
-    ```
-  3. Verify the packages were installed correctly:
-    ```console
-    # rpm -qa|egrep "lustre|kernel"|sort
-    ```
-  4. Reboot the client.
-  5. Repeat these steps on each Lustre client.
+   {% <note> %}
+
+   The version of the kernel running on a Lustre client must be the same as the version of the `lustre-client-modules-` *ver* package being installed. If not, a compatible kernel must be installed on the client before the Lustre client packages are installed.
+
+   {% </note> %}
+
+   1. Log onto a Lustre client as the root user.
+   2. Use the `yum` command to install the packages:
+      ```console
+      # yum --nogpgcheck install pkg1.rpm pkg2.rpm ...
+      ```
+   3. Verify the packages were installed correctly:
+      ```console
+      # rpm -qa|egrep "lustre|kernel"|sort
+      ```
+   4. Reboot the client.
+   5. Repeat these steps on each Lustre client.
 
 To configure LNet, go to [Configuring Lustre Networking (LNet)](@/02-installation/configuring-l-net.md). If default settings will be used for LNet, go to [Configuring a Lustre File System](@/02-installation/configuring-lustre.md).

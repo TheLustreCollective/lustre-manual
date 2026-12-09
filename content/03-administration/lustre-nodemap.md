@@ -23,9 +23,11 @@ When the nodemap feature is enabled, client file system access to a Lustre syste
 
 In order for nodemap to function properly, the MGS, MDS, and OSS systems must all have a version of Lustre which supports nodemap. Clients operate transparently and do not require special configuration or knowledge of the nodemap setup.
 
-{% note() %}
+{% <note> %}
+
 A nodemap name has a maximum length of 16 characters, and can contain only alphanumeric characters and '_'.
-{% end %}
+
+{% </note> %}
 
 ### Deciding on NID Ranges
 
@@ -65,6 +67,12 @@ mgs# lctl nodemap_modify --name TrustedSystems --property admin --value 1
 mgs# lctl nodemap_modify --name TrustedSystems --property trusted --value 1
 ```
 
+In Lustre 2.17 and later, the `lctl nodemap_new` command also creates a nodemap. The `lctl nodemap new` command is the same command. These commands use the same options as `lctl nodemap_add`. Use `nodemap_new` to create a nodemap. The `nodemap_add` command is kept for compatibility. For example:
+
+```console
+mgs# lctl nodemap_new --name TrustedSystems
+```
+
 ### Describing and Deploying a Sample Mapping
 
 Deploy nodemap by first considering which users need to be mapped, and what sets of network addresses or ranges are involved. Issues of visibility between users must be examined as well.
@@ -83,9 +91,11 @@ Later, additional sensors were added that use addresses in the range `192.168.10
         mgs# lctl nodemap_add_range --name BirdResearchSite --range 192.168.0.[101-150]@tcp
 ```
 
-{% note() %}
+{% <note> %}
+
 A NID cannot be in more than one policy group. Assign a NID to a new policy group by first removing it from the existing group.
-{% end %}
+
+{% </note> %}
 
 The researchers use the following identifiers on their host system:
 
@@ -170,7 +180,7 @@ Once an offset is set on a nodemap, please make sure the explicit mappings are d
 If not zero, the mapping offset is always applied as the last stage of the mapping process. [Flow chart: nodemap identity mapping](@/03-administration/lustre-nodemap.md#settingamapping-fig-id_mapping_flow_chart) gives a simplified view of the identity mapping process that happens when nodemap is activated, to convert a client id to a file system canonical id.
 
 <a id="settingamapping-fig-id_mapping_flow_chart"></a>
-{{ figure(src="/figures/id_mapping_flow_chart.png", caption="Flow chart: nodemap identity mapping", alt="Flow chart: nodemap identity mapping") }}
+{{ <figure src="/figures/id_mapping_flow_chart.png" caption="Flow chart: nodemap identity mapping" alt="Flow chart: nodemap identity mapping" /> }}
 
 To deactivate id mapping offset, use the `nodemap_del_offset` command.
 
@@ -178,9 +188,11 @@ To deactivate id mapping offset, use the `nodemap_del_offset` command.
 lctl nodemap del_offset --name NAME
 ```
 
-{% note() %}
+{% <note> %}
+
 As when changing the ID offset value, deleting the ID offset *will not remap files created with the offset IDs*. It is up to the storage administrator to delete or reset UID/GID/PROJID for files that were created with the mapped IDs. Generally, an ID offset should remain unchanged for the entire nodemap lifetime and not be deleted without a clear understanding of the operational impact.
-{% end %}
+
+{% </note> %}
 
 ## Removing Nodemaps {#nodemapdel}
 
@@ -212,9 +224,12 @@ Several properties exist, off by default, which change client behavior: `admin`,
 - The `trusted` property permits members of a policy group to see the file system's canonical identifiers. In the above example, UID 11002 and GID 11001 will be seen without translation. This can be utilized when local UID and GID sets already map directly to the specified users.
 - The `map_mode` property lets control the way mapping is carried out. By default it is set to `all` which means the nodemap will map UIDs, GIDs, and PROJIDs. If set to `uid_only` or just `uid`, only UIDs will be mapped. If set to `gid_only` or just `gid`, only GIDs will be mapped. If set to `projid_only` or just `projid`, only PROJIDs will be mapped. If set to `both`, both UIDs and GIDs will be mapped. Multiple values can be specified, comma separated.
 - The properties `squash_uid`, ` squash_gid` and `squash_projid` define the default UID, GID and PROJID respectively that users will be squashed to if unmapped, unless the deny_unknown flag is set, in which case access will still be denied.
-  {% note() %}
+  {% <note> %}
+
   The `squash_projid` property was introduced in Lustre 2.15
-  {% end %}
+
+  {% </note> %}
+
 - The property `deny_unknown` denies all access to users not mapped in a particular nodemap. This is useful if a site is concerned about unmapped users accessing the file system in order to satisfy security requirements.
 - The property `audit_mode` lets control which Lustre client nodes can trigger the recording of file system access events to the Changelogs. When this flag is set to 1, clients will be able to record file system access events to the Changelogs, if Changelogs are otherwise activated. When set to 0, events are not logged into the Changelogs, no matter if Changelogs are activated or not. By default, this flag is set to 1 in newly created nodemap entries. And it is also set to 1 in 'default' nodemap.
 - The property `forbid_encryption` prevents clients from using encryption.
@@ -230,6 +245,20 @@ Several properties exist, off by default, which change client behavior: `admin`,
 
   The default value for this property is `all`, which means all roles are allowed. Multiple values among those listed above can be specified, comma separated. Apart from all, any role not explicitly specified is forbidden. And to forbid all roles, use `none` value.
 - The property `deny_mount` controls whether nodes assigned to the nodemap are allowed to mount new Lustre clients. By default this is allowed and the property is set to 0. Set it to 1 to prevent nodes from establishing new client mounts. Note that existing client mounts are not evicted and will continue to work until a remount is attempted.
+- The property `gssonly_identification` controls how the servers identify the clients of the nodemap. The default value is 0. With this value, the servers identify clients by their NIDs. Set it to 1 to identify clients by the GSS token that they use to authenticate. A client uses a GSS token when the file system enforces a Shared-Secret Key (SSK) or a Kerberos security flavor. Refer to [Configuring Shared-Secret Key (SSK) Security](@/03-administration/lustre-shared-secret-key.md) and [Configuring Kerberos (KRB) Security](@/03-administration/managing-security.md#managingSecurity-kerberos).
+  Each client that authenticates with the GSS token of the nodemap is then a member of the nodemap. The GSS token gives the nodemap name as follows:
+  - With SSK, the key file contains the nodemap name. Refer to [Role of Nodemap in SSK](@/03-administration/lustre-shared-secret-key.md#ssknodemaprole) and [SSK Key Files](@/03-administration/lustre-shared-secret-key.md#sskkeyfiles).
+  - With Kerberos, the servers get the nodemap name from the client principal. The principal has one of these forms:
+    ```console
+    lustre_root/hostname/nodemap_name@REALM
+    lustre_role/nodemap_name@REALM
+    ```
+    For example, `lustre_root/lhost-vm12/nodemap0@DOMAINXYZ.COM` or `lustre_role/nodemap1@DOMAINXYZ.COM`. A `lustre_role` principal has no host name, so any client node can use it. The servers accept a `lustre_role` principal only when its nodemap has `gssonly_identification` set.
+  You cannot set this property on the `default` nodemap. You cannot set this property on a nodemap that has NID ranges. You cannot add a NID range to a nodemap that has this property set. To read the value of this property, use this command:
+  ```console
+  mgs# lctl get_param nodemap.BirdResearchSite.gssonly_identification
+  nodemap.BirdResearchSite.gssonly_identification=1
+  ```
 
 Alter values to either true (1) or false (0) on the MGS:
 
@@ -245,9 +274,11 @@ Change values during system downtime to minimize the chance of any ownership or 
 
 With both `admin` and `trusted` properties set, the policy group has full access, as if nodemap was turned off, to the Lustre file system. The administrative site for the Lustre file system needs at least one group with both properties in order to perform maintenance or to perform administrative tasks.
 
-{% warning() %}
+{% <warning> %}
+
 Lustre server nodes **must** be in a policy group with both these properties set to 1. It is recommended to use a policy group labeled `TrustedSystems` or some identifier that makes the association clear.
-{% end %}
+
+{% </warning> %}
 
 If a policy group has the `admin` property set, but does not have the property `trusted` set, root is mapped directly to root, any explicitly specified UID and GID idmaps are honored, and other access is squashed. If root alters ownership to UIDs or GIDs which are locally known from that host but not part of an idmap, root effectively changes ownership of those files to the default squashed UID and GID.
 
@@ -295,9 +326,11 @@ Because of its special role, only some parameters can be set on the `default` no
 
 In particular, no UID/GID mapping can be defined on the `default` nodemap.
 
-{% note() %}
+{% <note> %}
+
 Be careful when altering the `admin` and `trusted` properties of the `default` nodemap, especially if your Lustre servers fall into this nodemap.
-{% end %}
+
+{% </note> %}
 
 ## Verifying Settings {#verifyingsettings}
 

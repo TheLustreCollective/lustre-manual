@@ -22,7 +22,8 @@ The changelogs feature records events that change the file system namespace or f
 
 Changelogs record types are:
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Value** | **Description** |
 | --- | --- |
 | MARK | Internal recordkeeping |
@@ -50,11 +51,14 @@ Changelogs record types are:
 | RESYNC | File Level Replication: file re-synced |
 | GXATR * | Extended attribute access (getxattr) |
 | NOPEN * | Denied open |
-{% end %}
 
-{% note() %}
+{% </table> %}
+
+{% <note> %}
+
 Event types marked with * are not recorded by default. Refer to [Setting the Changelog Mask](@/03-administration/lustre-monitoring.md#modifyChangelogMask) for instructions on modifying the Changelogs mask.
-{% end %}
+
+{% </note> %}
 
 FID-to-full-pathname and pathname-to-FID functions are also included to map target and parent FIDs into the file system namespace.
 
@@ -210,9 +214,11 @@ client# lfs changelog lustre-MDT0000
 u=500:500 nid=0@<0:0> p=[0:0x50:0xb] mdd_obd-lustre-MDT0000-0
 ```
 
-{% note() %}
+{% <note> %}
+
 MARK records typically indicate changelog recording status changes.
-{% end %}
+
+{% </note> %}
 
 #### Displaying the Changelog Index and Registered Users
 
@@ -247,9 +253,11 @@ $ cp /etc/hosts /mnt/lustre/mydir/foo/file
 $ ln /mnt/lustre/mydir/foo/file /mnt/lustre/mydir/myhardlink
 ```
 
-{% note() %}
+{% <note> %}
+
 Note that setting `changelog_mask` explicitly is deprecated and using the `--mask` argument when registering a new user is preferred.
-{% end %}
+
+{% </note> %}
 
 Only item types that are in the mask appear in the changelog.
 
@@ -417,7 +425,8 @@ The `lctl set_param` setting is not persistent, and will be reset if the global 
 
 The following table shows the environment variables which are set by various job schedulers. Set `jobid_var` to the value for your job scheduler to collect statistics on a per job basis.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Job Scheduler** | **Environment Variable** |
 | --- | --- |
 | Simple Linux Utility for Resource Management (SLURM) | SLURM_JOB_ID |
@@ -426,7 +435,8 @@ The following table shows the environment variables which are set by various job
 | Loadleveler | LOADL_STEP_ID |
 | Portable Batch Scheduler (PBS)/MAUI | PBS_JOBID |
 | Cray Application Level Placement Scheduler (ALPS) | ALPS_APP_ID |
-{% end %}
+
+{% </table> %}
 
 ```console
 mgs# lctl set_param -P jobid_var=disable

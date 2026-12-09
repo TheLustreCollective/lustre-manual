@@ -22,9 +22,11 @@ Implementing ACLs varies between operating systems. Systems that support the Por
 
 We have implemented ACLs according to this model. The Lustre software works with the standard Linux ACL tools, setfacl, getfacl, and the historical chacl, normally installed with the ACL package.
 
-{% note() %}
+{% <note> %}
+
 ACL support is a system-range feature, meaning that all clients have ACL enabled or not. You cannot specify which clients should enable ACL.
-{% end %}
+
+{% </note> %}
 
 ### Using ACLs with the Lustre Software {#managingSecurity-acl-using}
 
@@ -104,9 +106,11 @@ mgs# lctl nodemap_set_fileset --name tenant1 --fileset '/dir1'
 
 So all clients matching the `tenant1` nodemap are presented the fileset `/dir1` when mounting. This means these clients are doing an implicit subdirectory mount on the subdirectory `/dir1`.
 
-{% note() %}
+{% <note> %}
+
 If subdirectory defined as fileset does not exist on the filesystem, it will prevent any client belonging to the nodemap from mounting Lustre.
-{% end %}
+
+{% </note> %}
 
 To delete the fileset parameter, just set it to an empty string:
 
@@ -116,9 +120,11 @@ mgs# lctl nodemap_set_fileset --name tenant1 --fileset ''
 
 Using `lctl nodemap_set_fileset` automatically distributes the fileset to all servers and makes isolation permanent. **As of Lustre 2.18**, `lctl nodemap_set_fileset` is deprecated in favor of `lctl nodemap_fileset_{add,del,modify}`. Note that `lctl nodemap_set_fileset` can only set the primary fileset and cannot set it as read-only.
 
-{% note() %}
+{% <note> %}
+
 **Before Lustre 2.17**, making isolation permanent requires running `lctl set_param -P` on the MGS node: `mgs# lctl set_param nodemap.tenant1.fileset=/dir1` `mgs# lctl set_param -P nodemap.tenant1.fileset=/dir1` This stores the fileset parameter in the Lustre config logs, allowing the servers to retrieve this information after a restart. **As of Lustre 2.17**, this command is deprecated and discouraged and only `lctl nodemap_set_fileset` should be used.
-{% end %}
+
+{% </note> %}
 
 ### Multiple Filesets {#managingSecurity-isolation-multifilesets}
 
@@ -257,13 +263,15 @@ This feature is implemented directly at the Lustre client level. Lustre client-s
 
 For full details, please refer to documentation available with the Lustre sources, under the `Documentation/client_side_encryption` directory.
 
-{% note() %}
+{% <note> %}
+
 The client-side encryption feature is available natively on Lustre clients running a Linux distribution with at least kernel 5.4. It is also available thanks to an additional kernel library provided by Lustre, on clients that run a Linux distribution with basic support for encryption, including:
 
 - CentOS/RHEL 8.1 and later;
 - Ubuntu 18.04 and later;
 - SLES 15 SP2 and later.
-{% end %}
+
+{% </note> %}
 
 ### Client-side encryption access semantics {#managingSecurity-clientencryption-semantics}
 
@@ -272,9 +280,12 @@ Only Lustre clients need access to encryption master keys. Keys are added to the
 - **With the key**
   With the encryption key, encrypted regular files, directories, and symlinks behave very similarly to their unencrypted counterparts --- after all, the encryption is intended to be transparent. However, astute users may notice some differences in behavior:
   - Unencrypted files, or files encrypted with a different encryption policy (i.e. different key, modes, or flags), cannot be renamed or linked into an encrypted directory. However, encrypted files can be renamed within an encrypted directory, or into an unencrypted directory.
-    {% note() %}
+    {% <note> %}
+
     "moving" an unencrypted file into an encrypted directory, e.g. with the `mv` program, is implemented in userspace by a copy followed by a delete. Be aware the original unencrypted data may remain recoverable from free space on the disk; it is best to keep all files encrypted from the very beginning.
-    {% end %}
+
+    {% </note> %}
+
   - On Lustre, Direct I/O is supported for encrypted files.
   - The `fallocate()` operations `FALLOC_FL_COLLAPSE_RANGE`, `FALLOC_FL_INSERT_RANGE`, and `FALLOC_FL_ZERO_RANGE` are not supported on encrypted files and will fail with `EOPNOTSUPP`.
   - DAX (Direct Access) is not supported on encrypted files.
@@ -309,11 +320,14 @@ To "unlock" an encrypted directory tree, userspace must provide the appropriate 
 
 If unsure, you should use the (AES-256-XTS, AES-256-CTS-CBC) pair.
 
-{% warning() %}
-In Lustre 2.14, client-side encryption only supports content encryption, and not filename encryption. As a consequence, only content encryption mode will be taken into account, and filename encryption mode will be ignored to leave filenames in clear text.
-{% end %}
+{% <warning> %}
 
-{% warning() %}
+In Lustre 2.14, client-side encryption only supports content encryption, and not filename encryption. As a consequence, only content encryption mode will be taken into account, and filename encryption mode will be ignored to leave filenames in clear text.
+
+{% </warning> %}
+
+{% <warning> %}
+
 When Lustre client is built against the embedded kernel library instead of the in-kernel fscrypt, the ability to encrypt file and directory names is governed by new llite parameter named `enable_filename_encryption`, introduced in 2.15, and set to 0 by default. When this parameter is 0, new empty directories configured as encrypted use content encryption only, and not name encryption. This mode is inherited for all subdirectories and files. When `enable_filename_encryption` parameter is set to 1, new empty directories configured as encrypted use full encryption capabilities by encrypting file content and also file and directory names. This mode is inherited for all subdirectories and files. To set the `enable_filename_encryption` parameter globally for all clients, one can do on the MGS:
 
 ```console
@@ -326,7 +340,8 @@ Be aware that the `enable_filename_encryption` tuning parameter is not available
 2. unlock the old encrypted directory.
 3. copy all files and directories recursively from the old encrypted directory to the newly created encrypted directory. Note that this operation will re-encrypt all files contents in addition to names.
 4. remove the old encrypted directory.
-{% end %}
+
+{% </warning> %}
 
 ### Client-side encryption threat model {#managingSecurity-clientencryption-threatmodel}
 
@@ -345,9 +360,11 @@ Be aware that the `enable_filename_encryption` tuning parameter is not available
 
 By default, Lustre client-side encryption is enabled, letting users define encryption policies on a per-directory basis.
 
-{% note() %}
+{% <note> %}
+
 Administrators can decide to prevent a Lustre client mount-point from using encryption by specifying the `noencrypt` client mount option. This can be also enforced from server side thanks to the `forbid_encryption` property on nodemaps. See [Altering Properties](@/03-administration/lustre-nodemap.md#alteringproperties) for how to manage nodemaps.
-{% end %}
+
+{% </note> %}
 
 `fscrypt` userspace tool can be used to manage encryption policies. See https://github.com/google/fscrypt for comprehensive explanations. Below are examples on how to use this tool with Lustre. If not told otherwise, commands must be run on Lustre client side.
 
@@ -364,9 +381,12 @@ Administrators can decide to prevent a Lustre client mount-point from using encr
   Metadata directories created at "/mnt/lustre/.fscrypt"
   ```
   This second command has to be run on just one Lustre client.
-  {% note() %}
+  {% <note> %}
+
   The file `/etc/fscrypt.conf` can be edited. It is strongly recommended to set `policy_version` to 2, so that `fscrypt` wipes files from memory when the encryption key is removed.
-  {% end %}
+
+  {% </note> %}
+
 - Now a regular user is able to select a directory to encrypt:
   ```console
   $ fscrypt encrypt /mnt/lustre/vault
@@ -381,9 +401,12 @@ Administrators can decide to prevent a Lustre client mount-point from using encr
   "/mnt/lustre/vault" is now encrypted, unlocked, and ready for use.
   ```
   Starting from here, all files and directories created under `/mnt/lustre/vault` will be encrypted, according to the policy defined at the previsous step.
-  {% note() %}
+  {% <note> %}
+
   The encryption policy is inherited by all subdirectories. It is not possible to change the policy for a subdirectory.
-  {% end %}
+
+  {% </note> %}
+
 - Another user can decide to encrypt a different directory with its own protector:
   ```console
   $ fscrypt encrypt /mnt/lustre/private
@@ -553,7 +576,8 @@ For environmental requirements in general, and clock synchronization in particul
     ```
   - Install the keytab on the client node.
 
-{% note() %}
+{% <note> %}
+
 - The *host.domain* should be the FQDN in your network, otherwise server might not recognize any GSS request.
 - As an alternative for the client keytab, if you want to save the trouble of assigning unique keytab for each client node, you can create a general lustre_root principal and its keytab, and install the same keytab on as many client nodes as you want. *Be aware that in this way one compromised client means all clients are insecure*.
   ```console
@@ -565,7 +589,8 @@ For environmental requirements in general, and clock synchronization in particul
 - Lustre support following *enctypes* for MIT Kerberos 5 version 1.3 or higher:
   - *aes128-cts*
   - *aes256-cts*
-{% end %}
+
+{% </note> %}
 
 ### Networking {#managingSecurity-kerberos-network}
 
@@ -658,11 +683,13 @@ Security flavors can be set by defining sptlrpc rules on the MGS. These rules ar
   msg> lctl get_param mgs.MGS.live.<fs-name> | grep "srpc.flavor"
   ```
 
-{% note() %}
+{% <note> %}
+
 - If nothing is specified, by default all RPC connections will use `null` flavor, which means no security.
 - After you change a rule, it usually takes a few minutes to apply the new rule to all nodes, depending on global system load.
 - Before you change a rule, make sure affected nodes are ready for the new security flavor. E.g. if you change flavor from `null` to `krb5p` but GSS/Kerberos environment is not properly configured on affected nodes, those nodes might be evicted because they cannot communicate with each other.
-{% end %}
+
+{% </note> %}
 
 #### Rules Syntax & Examples {#managingSecurity-kerberos-running-rulessyntaxexamples}
 

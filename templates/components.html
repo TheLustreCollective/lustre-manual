@@ -1,0 +1,19 @@
+{#- Tera components used from Markdown content (Zola >= 0.23 replaced shortcodes).
+
+    Each component renders on a single line so it stays inside its Markdown
+    container (e.g. a list item) when used indented. Block components expect
+    blank lines around their body, which Zola then parses as normal Markdown:
+
+        {% <note> %}
+
+        Body *markdown*.
+
+        {% </note> %}
+-#}
+{% component note() %}<div class="admonition note"><p class="admonition-title">Note</p><div class="admonition-content">{{ body }}</div></div>{% endcomponent note %}
+{% component tip() %}<div class="admonition tip"><p class="admonition-title">Tip</p><div class="admonition-content">{{ body }}</div></div>{% endcomponent tip %}
+{% component important() %}<div class="admonition important"><p class="admonition-title">Important</p><div class="admonition-content">{{ body }}</div></div>{% endcomponent important %}
+{% component caution() %}<div class="admonition caution"><p class="admonition-title">Caution</p><div class="admonition-content">{{ body }}</div></div>{% endcomponent caution %}
+{% component warning() %}<div class="admonition warning"><p class="admonition-title">Warning</p><div class="admonition-content">{{ body }}</div></div>{% endcomponent warning %}
+{% component table(widths: string) %}<div class="sized-table" style="{% for w in widths | split(pat=",") %}--col-{{ loop.index }}: {{ w | trim }}%;{% endfor %}">{{ body }}</div>{% endcomponent table %}
+{% component figure(src: string, caption: string = "", alt: string = "") %}<figure class="doc-figure"><img src="{{ get_url(path=src) }}" alt="{{ alt }}" loading="lazy">{% if caption %}<figcaption>{{ caption }}</figcaption>{% endif %}</figure>{% endcomponent figure %}

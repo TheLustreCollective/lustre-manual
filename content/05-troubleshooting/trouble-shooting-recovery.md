@@ -59,7 +59,7 @@ In cases where an ldiskfs MDT or OST becomes corrupt, you need to run `e2fsck` t
 
 1. Stop the Lustre file system.
 2. Run `e2fsck -f` on the individual MDT/OST that had problems to fix any local file system damage.
-  We recommend running `e2fsck` under script, to create a log of changes made to the file system in case it is needed later. After `e2fsck` is run, bring up the file system, if necessary, to reduce the outage window.
+   We recommend running `e2fsck` under script, to create a log of changes made to the file system in case it is needed later. After `e2fsck` is run, bring up the file system, if necessary, to reduce the outage window.
 
 ### Working with Orphaned Objects {#orphan_objects}
 
@@ -75,13 +75,17 @@ During recovery, clients reconnect and replay their requests serially, in the sa
 
 If some clients fail to replay their requests during the recovery period, this will not stop the recovery from completing. You may have a situation where the OST recovers, but some clients are not able to participate in recovery (e.g. network problems or client failure), so they are evicted and their requests are not replayed. This would result in any operations on the evicted clients failing, including in-progress writes, which would cause cached writes to be lost. This is a normal outcome; the recovery cannot wait indefinitely, or the file system would be hung any time a client failed. The lost transactions are an unfortunate result of the recovery process.
 
-{% note() %}
-The failure of client recovery does not indicate or lead to filesystem corruption. This is a normal event that is handled by the MDT and OST, and should not result in any inconsistencies between servers.
-{% end %}
+{% <note> %}
 
-{% note() %}
+The failure of client recovery does not indicate or lead to filesystem corruption. This is a normal event that is handled by the MDT and OST, and should not result in any inconsistencies between servers.
+
+{% </note> %}
+
+{% <note> %}
+
 The version-based recovery (VBR) feature enables a failed client to be ''skipped'', so remaining clients can replay their requests, resulting in a more successful recovery from a downed OST. For more information about the VBR feature, see [Lustre File System Recovery](@/06-reference/lustre-recovery.md)(Version-based Recovery).
-{% end %}
+
+{% </note> %}
 
 ## Checking the file system with LFSCK {#lfsckadmin}
 
@@ -125,7 +129,8 @@ lctl lfsck_start <-M | --device [MDT,OST]_device> \
 
 The various `lfsck_start` options are listed and described below. For a complete list of available options, type `lctl lfsck_start -h`.
 
-{% table(widths="30,70") %}
+{% <table widths="30,70"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `-M \| --device` | The MDT or OST target to start LFSCK on. |
@@ -141,7 +146,8 @@ The various `lfsck_start` options are listed and described below. For a complete
 | `-s \| --speed` | Set the upper speed limit of LFSCK processing in objects per second. If it is not specified, the saved value (when resuming from checkpoint) or default value of 0 (0 = run as fast as possible) is used. Speed can be adjusted while LFSCK is running with the adjustment interface. |
 | `-t \| --type` | The type of checking/repairing that should be performed. The new LFSCK framework provides a single interface for a variety of system consistency checking/repairing operations including: <br> Without a specified option, the LFSCK component(s) which ran last time and did not finish or the component(s) corresponding to some known system inconsistency, will be started. Anytime the LFSCK is triggered, the OI scrub will run automatically, so there is no need to specify OI_scrub in that case. <br> `namespace`: check and repair FID-in-dirent and LinkEA consistency. <br> Lustre-2.7 enhances namespace consistency verification under DNE mode. <br> `layout`: check and repair MDT-OST inconsistency. |
 | `-w \| --window_size` | The window size for the async request pipeline. The LFSCK async request pipeline's input/output may have quite different processing speeds, and there may be too many requests in the pipeline as to cause abnormal memory/network pressure. If not specified, then the default window size for the async request pipeline is 1024. |
-{% end %}
+
+{% </table> %}
 
 #### Manually Stopping LFSCK
 
@@ -161,13 +167,15 @@ lctl lfsck_stop <-M | --device [MDT,OST]_device> \
 
 The various `lfsck_stop` options are listed and described below. For a complete list of available options, type `lctl lfsck_stop -h`.
 
-{% table(widths="30,70") %}
+{% <table widths="30,70"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `-M \| --device` | The MDT or OST target to stop LFSCK on. |
 | `-A \| --all` | Stop LFSCK on all targets on all servers simultaneously. |
 | `-h \| --help` | Operating help information. |
-{% end %}
+
+{% </table> %}
 
 ### Check the LFSCK global status
 
@@ -188,14 +196,16 @@ lctl lfsck_query <-M | --device MDT_device> \
 
 The various `lfsck_query` options are listed and described below. For a complete list of available options, type `lctl lfsck_query -h`.
 
-{% table(widths="30,70") %}
+{% <table widths="30,70"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `-M \| --device` | The device to query for LFSCK status. |
 | `-h \| --help` | Operating help information. |
 | `-t \| --type` | The LFSCK type(s) that should be queried, including: layout, namespace. |
 | `-w \| --wait` | will wait if the LFSCK is in scanning. |
-{% end %}
+
+{% </table> %}
 
 ### LFSCK status interface
 
@@ -213,12 +223,14 @@ lctl get_param -n osd-ldiskfs.FSNAME-[MDT_target|OST_target].oi_scrub
 
 ##### Output
 
-{% table(widths="30,70") %}
+{% <table widths="30,70"> %}
+
 | **Information** | **Detail** |
 | --- | --- |
 | General Information | Name: OI_scrub. <br> OI scrub magic id (an identifier unique to OI scrub). <br> OI files count. <br> Status: one of the status - `init`, `scanning`, `completed`, `failed`, `stopped`, `paused`, or `crashed`. <br> Flags: including - `recreated`(OI file(s) is/are removed/recreated), `inconsistent`(restored from file-level backup), `auto`(triggered by non-UI mechanism), and `upgrade`(from Lustre software release 1.8 IGIF format.) <br> Parameters: OI scrub parameters, like `failout`. <br> Time Since Last Completed. <br> Time Since Latest Start. <br> Time Since Last Checkpoint. <br> Latest Start Position: the position for the latest scrub started from. <br> Last Checkpoint Position. <br> First Failure Position: the position for the first object to be repaired. <br> Current Position. |
 | Statistics | `Checked` total number of objects scanned. <br> `Updated` total number of objects repaired. <br> `Failed` total number of objects that failed to be repaired. <br> `No Scrub` total number of objects marked `LDISKFS_STATE_LUSTRE_NOSCRUB and skipped`. <br> `IGIF` total number of objects IGIF scanned. <br> `Prior Updated` how many objects have been repaired which are triggered by parallel RPC. <br> `Success Count` total number of completed OI_scrub runs on the target. <br> `Run Time` how long the scrub has run, tally from the time of scanning from the beginning of the specified MDT target, not include the paused/failure time among checkpoints. <br> `Average Speed` calculated by dividing `Checked` by `run_time`. <br> `Real-Time Speed` the speed since last checkpoint if the OI_scrub is running. <br> `Scanned` total number of objects under /lost+found that have been scanned. <br> `Repaired` total number of objects under /lost+found that have been recovered. <br> `Failed` total number of objects under /lost+found failed to be scanned or failed to be recovered. |
-{% end %}
+
+{% </table> %}
 
 #### LFSCK status of namespace via `procfs`
 
@@ -236,12 +248,14 @@ lctl get_param -n mdd. FSNAME-MDT_target.lfsck_namespace
 
 ##### Output
 
-{% table(widths="30,70") %}
+{% <table widths="30,70"> %}
+
 | **Information** | **Detail** |
 | --- | --- |
 | General Information | Name: `lfsck_namespace` <br> LFSCK namespace magic. <br> LFSCK namespace version.. <br> Status: one of the status - `init`, `scanning-phase1`, `scanning-phase2`, `completed`, `failed`, `stopped`, `paused`, `partial`, `co-failed`, `co-stopped` or `co-paused`. <br> Flags: including - `scanned-once`(the first cycle scanning has been completed), `inconsistent`(one or more inconsistent FID-in-dirent or LinkEA entries that have been discovered), `upgrade`(from Lustre software release 1.8 IGIF format.) <br> Parameters: including `dryrun`, `all_targets`, `failout`, `broadcast`, `orphan`, `create_ostobj` and `create_mdtobj`. <br> Time Since Last Completed. <br> Time Since Latest Start. <br> Time Since Last Checkpoint. <br> Latest Start Position: the position the checking began most recently. <br> Last Checkpoint Position. <br> First Failure Position: the position for the first object to be repaired. <br> Current Position. |
 | Statistics | `Checked Phase1` total number of objects scanned during `scanning-phase1`. <br> `Checked Phase2` total number of objects scanned during `scanning-phase2`. <br> `Updated Phase1` total number of objects repaired during `scanning-phase1`. <br> `Updated Phase2` total number of objects repaired during `scanning-phase2`. <br> `Failed Phase1` total number of objets that failed to be repaired during `scanning-phase1`. <br> `Failed Phase2` total number of objets that failed to be repaired during `scanning-phase2`. <br> `directories` total number of directories scanned. <br> `multiple_linked_checked` total number of multiple-linked objects that have been scanned. <br> `dirent_repaired` total number of FID-in-dirent entries that have been repaired. <br> `linkea_repaired` total number of linkEA entries that have been repaired. <br> `unknown_inconsistency` total number of undefined inconsistencies found in scanning-phase2. <br> `unmatched_pairs_repaired` total number of unmatched pairs that have been repaired. <br> `dangling_repaired` total number of dangling name entries that have been found/repaired. <br> `multi_referenced_repaired` total number of multiple referenced name entries that have been found/repaired. <br> `bad_file_type_repaired` total number of name entries with bad file type that have been repaired. <br> `lost_dirent_repaired` total number of lost name entries that have been re-inserted. <br> `striped_dirs_scanned` total number of striped directories (master) that have been scanned. <br> `striped_dirs_repaired` total number of striped directories (master) that have been repaired. <br> `striped_dirs_failed` total number of striped directories (master) that have failed to be verified. <br> `striped_dirs_disabled` total number of striped directories (master) that have been disabled. <br> `striped_dirs_skipped` total number of striped directories (master) that have been skipped (for shards verification) because of lost master LMV EA. <br> `striped_shards_scanned` total number of striped directory shards (slave) that have been scanned. <br> `striped_shards_repaired` total number of striped directory shards (slave) that have been repaired. <br> `striped_shards_failed` total number of striped directory shards (slave) that have failed to be verified. <br> `striped_shards_skipped` total number of striped directory shards (slave) that have been skipped (for name hash verification) because LFSCK does not know whether the slave LMV EA is valid or not. <br> `name_hash_repaired` total number of name entries under striped directory with bad name hash that have been repaired. <br> `nlinks_repaired` total number of objects with nlink fixed. <br> `mul_linked_repaired` total number of multiple-linked objects that have been repaired. <br> `local_lost_found_scanned` total number of objects under /lost+found that have been scanned. <br> `local_lost_found_moved` total number of objects under /lost+found that have been moved to namespace visible directory. <br> `local_lost_found_skipped` total number of objects under /lost+found that have been skipped. <br> `local_lost_found_failed` total number of objects under /lost+found that have failed to be processed. <br> `Success Count` the total number of completed LFSCK runs on the target. <br> `Run Time Phase1` the duration of the LFSCK run during `scanning-phase1`. Excluding the time spent paused between checkpoints. <br> `Run Time Phase2` the duration of the LFSCK run during `scanning-phase2`. Excluding the time spent paused between checkpoints. <br> `Average Speed Phase1` calculated by dividing `checked_phase1` by `run_time_phase1`. <br> `Average Speed Phase2` calculated by dividing `checked_phase2` by `run_time_phase1`. <br> `Real-Time Speed Phase1` the speed since the last checkpoint if the LFSCK is running `scanning-phase1`. <br> `Real-Time Speed Phase2` the speed since the last checkpoint if the LFSCK is running `scanning-phase2`. |
-{% end %}
+
+{% </table> %}
 
 #### LFSCK status of layout via `procfs`
 
@@ -264,12 +278,14 @@ OST_target.lfsck_layout
 
 ##### Output
 
-{% table(widths="30,70") %}
+{% <table widths="30,70"> %}
+
 | **Information** | **Detail** |
 | --- | --- |
 | General Information | Name: `lfsck_layout` <br> LFSCK namespace magic. <br> LFSCK namespace version.. <br> Status: one of the status - `init`, `scanning-phase1`, `scanning-phase2`, `completed`, `failed`, `stopped`, `paused`, `crashed`, `partial`, `co-failed`, `co-stopped`, or `co-paused`. <br> Flags: including - `scanned-once`(the first cycle scanning has been completed), `inconsistent`(one or more MDT-OST inconsistencies have been discovered), `incomplete`(some MDT or OST did not participate in the LFSCK or failed to finish the LFSCK) or `crashed_lastid`(the lastid files on the OST crashed and needs to be rebuilt). <br> Parameters: including `dryrun`, `all_targets` and `failout`. <br> Time Since Last Completed. <br> Time Since Latest Start. <br> Time Since Last Checkpoint. <br> Latest Start Position: the position the checking began most recently. <br> Last Checkpoint Position. <br> First Failure Position: the position for the first object to be repaired. <br> Current Position. |
 | Statistics | `Success Count:` the total number of completed LFSCK runs on the target. <br> `Repaired Dangling:` total number of MDT-objects with dangling reference have been repaired in the scanning-phase1. <br> `Repaired Unmatched Pairs` total number of unmatched MDT and OST-object pairs have been repaired in the scanning-phase1 <br> `Repaired Multiple Referenced` total number of OST-objects with multiple reference have been repaired in the scanning-phase1. <br> `Repaired Orphan` total number of orphan OST-objects have been repaired in the scanning-phase2. <br> `Repaired Inconsistent Owner` total number.of OST-objects with incorrect owner information have been repaired in the scanning-phase1. <br> `Repaired Others` total number of.other inconsistency repaired in the scanning phases. <br> `Skipped` Number of skipped objects. <br> `Failed Phase1` total number of objects that failed to be repaired during `scanning-phase1`. <br> `Failed Phase2` total number of objects that failed to be repaired during `scanning-phase2`. <br> `Checked Phase1` total number of objects scanned during `scanning-phase1`. <br> `Checked Phase2` total number of objects scanned during `scanning-phase2`. <br> `Run Time Phase1` the duration of the LFSCK run during `scanning-phase1`. Excluding the time spent paused between checkpoints. <br> `Run Time Phase2` the duration of the LFSCK run during `scanning-phase2`. Excluding the time spent paused between checkpoints. <br> `Average Speed Phase1` calculated by dividing `checked_phase1` by `run_time_phase1`. <br> `Average Speed Phase2` calculated by dividing `checked_phase2` by `run_time_phase1`. <br> `Real-Time Speed Phase1` the speed since the last checkpoint if the LFSCK is running `scanning-phase1`. <br> `Real-Time Speed Phase2` the speed since the last checkpoint if the LFSCK is running `scanning-phase2`. |
-{% end %}
+
+{% </table> %}
 
 ### LFSCK adjustment interface
 
@@ -290,12 +306,14 @@ N
 
 ##### Values
 
-{% table(widths="30,70") %}
+{% <table widths="30,70"> %}
+
 |  |  |
 | --- | --- |
 | 0 | No speed limit (run at maximum speed.) |
 | positive integer | Maximum number of objects to scan per second. |
-{% end %}
+
+{% </table> %}
 
 #### Auto scrub {#lfsck_auto_scrub}
 
@@ -313,15 +331,19 @@ lctl set_param osd_ldiskfs.${FSNAME}-${MDT_target}.auto_scrub=N
 
 where *N* is an integer as described below.
 
-{% note() %}
+{% <note> %}
+
 Lustre software 2.5 and later supports `-P` option that makes the `set_param` permanent.
-{% end %}
+
+{% </note> %}
 
 ##### Values
 
-{% table(widths="30,70") %}
+{% <table widths="30,70"> %}
+
 |  |  |
 | --- | --- |
 | 0 | Do not start OI Scrub automatically. |
 | positive integer | Automatically start OI Scrub if inconsistency is detected during OI lookup. |
-{% end %}
+
+{% </table> %}

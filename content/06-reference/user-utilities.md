@@ -62,13 +62,17 @@ lfs setquota -t -u|-g|-p [-b block_grace] [-i inode_grace]
 lfs help
 ```
 
-{% note() %}
-In the above example, the ` */mount_point* ` parameter refers to the mount point of the Lustre file system.
-{% end %}
+{% <note> %}
 
-{% note() %}
+In the above example, the ` */mount_point* ` parameter refers to the mount point of the Lustre file system.
+
+{% </note> %}
+
+{% <note> %}
+
 By default the `lfs quota` command provides aggregated cluster-wide statistics. To obtain the detailed report of cluster-wide limits, usage and statistics, use the `lfs quota -v` command. To see the detailed report of per-user limits and usage, use the `lfs quota -a` command.
-{% end %}
+
+{% </note> %}
 
 ### Description
 
@@ -78,7 +82,8 @@ The `lfs` utility is used to create a new file with a specific striping pattern,
 
 The various `lfs` options are described below. For a complete list of available options, type help at the `lfs` prompt.
 
-{% table(widths="20,30,50") %}
+{% <table widths="20,30,50"> %}
+
 | **Option** | **Description** |  |
 | --- | --- | --- |
 | `changelog` | Shows the metadata changes on an MDT. Start and end points are optional. The `--follow` option blocks on new changes; this option is only valid when run directly on the MDT node. |  |
@@ -127,7 +132,8 @@ The various `lfs` options are described below. For a complete list of available 
 | `setquota -t -u\|-g\|-p [--block-grace *block_grace*] [--inode-grace *inode_grace*] */mount_point*` | Sets the file system quota grace times for users or groups. Grace time is specified in ' `XXwXXdXXhXXmXXs`' format or as an integer seconds value. See [Examples](@/06-reference/user-utilities.md#setquota_grace_time_example). |  |
 | `help` | Provides brief help on various `lfs` arguments. |  |
 | `exit/quit` | Quits the interactive `lfs` session. |  |
-{% end %}
+
+{% </table> %}
 
 ### Examples {#setquota_grace_time_example}
 
@@ -298,27 +304,34 @@ lfs_migrate [lfs_setstripe_options]
 
 The `lfs_migrate` utility is a tool to assist migration of file data between Lustre OSTs. The utility copies each specified file to a temporary file using supplied `lfs setstripe` options, if any, optionally verifies the file contents have not changed, and then swaps the layout (OST objects) from the temporary file and the original file (for Lustre 2.5 and later), or renames the temporary file to the original filename. This allows the user/administrator to balance space usage between OSTs, or move files off OSTs that are starting to show hardware problems (though are still functional) or will be removed.
 
-{% warning() %}
+{% <warning> %}
+
 For versions of Lustre before 2.5, `lfs_migrate` was not integrated with the MDS at all. That made it UNSAFE for use on files that were being modified by other applications, since the file was migrated through a copy and rename of the file. With Lustre 2.5 and later, the new file layout is swapped with the existing file layout, which ensures that the user-visible inode number is kept, and open file handles and locks on the file are kept.
-{% end %}
+
+{% </warning> %}
 
 Files to be migrated can be specified as command-line arguments. If a directory is specified on the command-line then all files within the directory are migrated. If no files are specified on the command-line, then a list of files is read from the standard input, making `lfs_migrate` suitable for use with `lfs find` to locate files on specific OSTs and/or matching other file attributes, and other tools that generate a list of files on standard output.
 
 Unless otherwise specified through command-line options, the file allocation policies on the MDS dictate where the new files are placed, taking into account whether specific OSTs have been disabled on the MDS via `lctl` (preventing new files from being allocated there), whether some OSTs are overly full (reducing the number of files placed on those OSTs), or if there is a specific default file striping for the parent directory (potentially changing the stripe count, stripe size, OST pool, or OST index of a new file).
 
-{% note() %}
-The `lfs_migrate` utility can also be used in some cases to reduce file fragmentation. File fragmentation will typically reduce Lustre file system performance. File fragmentation may be observed on an aged file system and will commonly occur if the file was written by many threads. Provided there is sufficient free space (or if it was written when the file system was nearly full) that is less fragmented than the file being copied, re-writing a file with `lfs_migrate` will result in a migrated file with reduced fragmentation. The tool `filefrag` can be used to report file fragmentation. See [filefrag](@/06-reference/user-utilities.md#filefrag)
-{% end %}
+{% <note> %}
 
-{% note() %}
+The `lfs_migrate` utility can also be used in some cases to reduce file fragmentation. File fragmentation will typically reduce Lustre file system performance. File fragmentation may be observed on an aged file system and will commonly occur if the file was written by many threads. Provided there is sufficient free space (or if it was written when the file system was nearly full) that is less fragmented than the file being copied, re-writing a file with `lfs_migrate` will result in a migrated file with reduced fragmentation. The tool `filefrag` can be used to report file fragmentation. See [filefrag](@/06-reference/user-utilities.md#filefrag)
+
+{% </note> %}
+
+{% <note> %}
+
 As long as a file has extent lengths of tens of megabytes ( *read_bandwidth * seek_time*) or more, the read performance for the file will not be significantly impacted by fragmentation, since the read pipeline can be filled by large reads from disk even with an occasional disk seek.
-{% end %}
+
+{% </note> %}
 
 ### Options
 
 Options supporting `lfs_migrate` are described below.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `-c *stripecount*` | Restripe file using the specified stripe count. This option may not be specified at the same time as the `-R` option. |
@@ -330,7 +343,8 @@ Options supporting `lfs_migrate` are described below.
 | `-s` | Skip file data comparison after migrate. Default is to compare migrated file against original to verify correctness. |
 | `-y` | Answer ' `y`' to usage warning without prompting (for scripts, use with caution). |
 | `-0` | Expect NUL-terminated filenames on standard input, as generated by `lfs find -print0` or `find -print0`. This allows filenames with embedded newlines to be handled correctly. |
-{% end %}
+
+{% </table> %}
 
 ### Examples
 
@@ -366,9 +380,11 @@ The `filefrag` utility reports the extent of fragmentation in a given file. The 
 
 In default mode (The default mode is faster than the verbose/extent mode since it only counts the number of extents.), `filefrag` prints the number of physically discontiguous extents in the file. In extent or verbose mode, each extent is printed with details such as the blocks allocated on each OST. For a Lustre file system, the extents are printed in device offset order (i.e. all of the extents for one OST first, then the next OST, etc.), not file logical offset order. If the file logical offset order was used, the Lustre striping would make the output very verbose and difficult to see if there was file fragmentation or not.
 
-{% note() %}
+{% <note> %}
+
 Note that as long as a file has extent lengths of tens of megabytes or more (i.e. *read_bandwidth * seek_time > extent_length*), the read performance for the file will not be significantly impacted by fragmentation, since file readahead can fully utilize the disk disk bandwidth even with occasional seeks.
-{% end %}
+
+{% </note> %}
 
 In default mode (The default mode is faster than the verbose/extent mode.), `filefrag` returns the number of physically discontiguous extents in the file. In extent or verbose mode, each extent is printed with details. For a Lustre file system, the extents are printed in device offset order, not logical offset order.
 
@@ -376,7 +392,8 @@ In default mode (The default mode is faster than the verbose/extent mode.), `fil
 
 The options and descriptions for the `filefrag` utility are listed below.
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `-b` | Uses the 1024-byte blocksize for the output. By default, this blocksize is used by the Lustre file system, since OSTs may use different block sizes. |
@@ -384,7 +401,8 @@ The options and descriptions for the `filefrag` utility are listed below.
 | `-l` | Displays extents in LUN offset order. This is the only available mode for Lustre. |
 | `-s` | Synchronizes any unwritten file data to disk before requesting the mapping. |
 | `-v` | Prints the file's layout in verbose mode when checking file fragmentation, including the logical to physical mapping for each extent in the file and the OST index. |
-{% end %}
+
+{% </table> %}
 
 ### Examples
 
@@ -422,7 +440,8 @@ File size of /mnt/lustre/foo is 1468297786 (1433888 blocks of 1024 bytes)
 
 The standard `mount(8)` Linux command is used to mount a Lustre file system. When mounting a Lustre file system, mount(8) executes the `/sbin/mount.lustre` command to complete the mount. The mount command supports these options specific to a Lustre file system:
 
-{% table(widths="50,50") %}
+{% <table widths="50,50"> %}
+
 | **Server options** | **Description** |
 | --- | --- |
 | `abort_recov` | Aborts recovery when starting a target |
@@ -430,16 +449,19 @@ The standard `mount(8)` Linux command is used to mount a Lustre file system. Whe
 | `nomgs` | Start a MDT with a co-located MGS without starting the MGS |
 | `exclude` | Starts with a dead OST |
 | `md_stripe_cache_size` | Sets the stripe cache size for server side disk with a striped raid configuration |
-{% end %}
 
-{% table(widths="50,50") %}
+{% </table> %}
+
+{% <table widths="50,50"> %}
+
 | **Client options** | **Description** |
 | --- | --- |
 | `flock/noflock/localflock` | Enables/disables global flock or local flock support |
 | `user_xattr/nouser_xattr` | Enables/disables user-extended attributes |
 | `user_fid2path/nouser_fid2path` | Enables/disables FID to path translation by regular users |
 | `retry=` | Number of times a client will retry to mount the file system |
-{% end %}
+
+{% </table> %}
 
 ## Handling Timeouts {#handling_timeouts}
 

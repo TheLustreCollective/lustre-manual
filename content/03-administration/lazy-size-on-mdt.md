@@ -37,13 +37,15 @@ lfs getsom [-s] [-b] [-f] <filename>
 
 The various `lfs getsom` options are listed and described below.
 
-{% table(widths="30,70") %}
+{% <table widths="30,70"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `-s` | Only show the size value of the LSoM data for a given file. This is an optional flag |
 | `-b` | Only show the blocks value of the LSoM data for a given file. This is an optional flag |
 | `-f` | Only show the flag value of the LSoM data for a given file. This is an optional flag. Valid flags are: <br> SOM_FL_UNKNOWN = 0x0000 - Unknown or no SoM data, must get size from OSTs. <br> SOM_FL_STRICT = 0x0001 - Known strictly correct, FLR file (SoM guaranteed) <br> SOM_FL_STALE = 0x0002 - Known stale -was right at some point in the past, but it is known (or likely) to be incorrect now (e.g. opened for write) <br> SOM_FL_LAZY= 0x0004 - Approximate, may never have been strictly correct, need to sync SOM data to achieve eventual consistency. |
-{% end %}
+
+{% </table> %}
 
 ### Syncing LSoM data
 
@@ -59,7 +61,8 @@ llsom_sync --mdt|-m <mdt> --user|-u <user_id>
 
 The various `llsom_sync` options are listed and described below.
 
-{% table(widths="30,70") %}
+{% <table widths="30,70"> %}
+
 | **Option** | **Description** |
 | --- | --- |
 | `--mdt \| -m <mdt>` | The metadata device which need to be synced the LSoM xattr of files. A changelog user must be registered for this device.Required flag. |
@@ -70,4 +73,5 @@ The various `llsom_sync` options are listed and described below.
 | `--min-age \| -a` | Optional flag for the time that `llsom_sync` tool will not try to sync the LSoM data for any files closed less than this many seconds old. The default min-age value is 600s(10 minutes). |
 | `--max-cache \| -c` | Optional flag for the total memory used for the FID cache which can be with a suffix [KkGgMm].The default max-cache value is 256MB. For the parameter value < 100, it is taken as the percentage of total memory size used for the FID cache instead of the cache size. |
 | `--sync \| -s` | Optional flag to sync file data to make the dirty data out of cache to ensure the blocks count is correct when update the file LSoM xattr. This option could hurt server performance significantly if thousands of fsync requests are sent. |
-{% end %}
+
+{% </table> %}
